@@ -1,0 +1,82 @@
+import uuid
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import Mapped, mapped_column
+from app.models.base import Base, UUIDPrimaryKey, TimestampMixin
+
+class User(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='users'
+    email: Mapped[str|None]=mapped_column(String(320), unique=True)
+    password_hash: Mapped[str|None]=mapped_column(String(255))
+    preferred_language: Mapped[str]=mapped_column(String(2), default='uz', nullable=False)
+class Game(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='games'
+    slug: Mapped[str]=mapped_column(String(80), unique=True, nullable=False)
+    is_active: Mapped[bool]=mapped_column(Boolean, default=False, nullable=False)
+class GameTranslation(UUIDPrimaryKey, Base):
+    __tablename__='game_translations'; __table_args__=(UniqueConstraint('game_id','language'),)
+    game_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True), ForeignKey('games.id'))
+    language: Mapped[str]=mapped_column(String(2)); name: Mapped[str]=mapped_column(String(120))
+class Supplier(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='suppliers'
+    name: Mapped[str]=mapped_column(String(120)); code: Mapped[str]=mapped_column(String(60), unique=True)
+    is_active: Mapped[bool]=mapped_column(Boolean, default=False)
+class Product(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='products'; __table_args__=(CheckConstraint('price_uzs >= 0',name='price_nonnegative'),)
+    game_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('games.id'))
+    sku: Mapped[str]=mapped_column(String(100),unique=True); name: Mapped[str]=mapped_column(String(160))
+    price_uzs: Mapped[int]=mapped_column(BigInteger); is_active: Mapped[bool]=mapped_column(Boolean,default=False)
+class SupplierProduct(UUIDPrimaryKey, Base):
+    __tablename__='supplier_products'; __table_args__=(UniqueConstraint('supplier_id','supplier_sku'),CheckConstraint('cost_uzs >= 0',name='cost_nonnegative'))
+    supplier_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('suppliers.id'))
+    product_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('products.id'))
+    supplier_sku: Mapped[str]=mapped_column(String(120)); cost_uzs: Mapped[int]=mapped_column(BigInteger)
+    is_active: Mapped[bool]=mapped_column(Boolean,default=False)
+class Order(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='orders'; __table_args__=(UniqueConstraint('user_id','idempotency_key'),)
+    user_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('users.id'))
+    idempotency_key: Mapped[str]=mapped_column(String(120)); status: Mapped[str]=mapped_column(String(32),default='created')
+    total_uzs: Mapped[int]=mapped_column(BigInteger)
+class OrderItem(UUIDPrimaryKey, Base):
+    __tablename__='order_items'
+    order_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('orders.id'))
+    product_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('products.id'))
+    product_name_snapshot: Mapped[str]=mapped_column(String(160)); unit_price_uzs: Mapped[int]=mapped_column(BigInteger)
+    quantity: Mapped[int]=mapped_column(Integer,default=1); supplier_sku_snapshot: Mapped[str|None]=mapped_column(String(120))
+class Payment(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='payments'; __table_args__=(UniqueConstraint('provider','provider_txn_id'),CheckConstraint('amount_uzs >= 0',name='amount_nonnegative'))
+    order_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('orders.id'))
+    provider: Mapped[str]=mapped_column(String(40)); provider_txn_id: Mapped[str|None]=mapped_column(String(160))
+    status: Mapped[str]=mapped_column(String(40),default='pending'); amount_uzs: Mapped[int]=mapped_column(BigInteger)
+class Fulfillment(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='fulfillments'; __table_args__=(UniqueConstraint('order_item_id','attempt_group'),)
+    order_item_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('order_items.id'))
+    supplier_id: Mapped[uuid.UUID|None]=mapped_column(UUID(as_uuid=True),ForeignKey('suppliers.id'))
+    attempt_group: Mapped[int]=mapped_column(Integer); supplier_request_key: Mapped[str]=mapped_column(String(160),unique=True)
+    status: Mapped[str]=mapped_column(String(32),default='queued'); provider_order_id: Mapped[str|None]=mapped_column(String(160))
+class Refund(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='refunds'; __table_args__=(CheckConstraint('amount_uzs > 0',name='amount_positive'),)
+    payment_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('payments.id')); amount_uzs: Mapped[int]=mapped_column(BigInteger); status: Mapped[str]=mapped_column(String(32),default='pending')
+class LedgerEntry(UUIDPrimaryKey, Base):
+    __tablename__='ledger_entries'; __table_args__=(CheckConstraint('amount_uzs > 0',name='amount_positive'),)
+    txn_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),index=True); account: Mapped[str]=mapped_column(String(60))
+    direction: Mapped[str]=mapped_column(String(6)); amount_uzs: Mapped[int]=mapped_column(BigInteger)
+    currency: Mapped[str]=mapped_column(String(3),default='UZS'); ref_type: Mapped[str]=mapped_column(String(40)); ref_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True))
+class PromoCode(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='promo_codes'
+    code: Mapped[str]=mapped_column(String(60),unique=True); discount_uzs: Mapped[int]=mapped_column(BigInteger); is_active: Mapped[bool]=mapped_column(Boolean,default=False)
+class PromoRedemption(UUIDPrimaryKey, Base):
+    __tablename__='promo_redemptions'; __table_args__=(UniqueConstraint('user_id','promo_code_id'),UniqueConstraint('order_id'))
+    user_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('users.id')); promo_code_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('promo_codes.id')); order_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('orders.id'))
+class WebhookEvent(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='webhook_events'; __table_args__=(UniqueConstraint('provider','event_id'),)
+    provider: Mapped[str]=mapped_column(String(40)); event_id: Mapped[str]=mapped_column(String(180)); raw_body: Mapped[bytes]=mapped_column(); signature_valid: Mapped[bool|None]=mapped_column(Boolean); processed: Mapped[bool]=mapped_column(Boolean,default=False)
+    occurred_at: Mapped[object|None]=mapped_column(); provider_sequence: Mapped[str|None]=mapped_column(String(100))
+class AdminUser(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='admin_users'; user_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('users.id'),unique=True); role: Mapped[str]=mapped_column(String(40))
+class AdminLog(UUIDPrimaryKey, Base):
+    __tablename__='admin_logs'; admin_user_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('admin_users.id')); action: Mapped[str]=mapped_column(String(100)); target_type: Mapped[str]=mapped_column(String(60)); target_id: Mapped[uuid.UUID|None]=mapped_column(UUID(as_uuid=True)); details: Mapped[dict]=mapped_column(JSONB,default=dict)
+class SupportTicket(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='support_tickets'; user_id: Mapped[uuid.UUID]=mapped_column(UUID(as_uuid=True),ForeignKey('users.id')); order_id: Mapped[uuid.UUID|None]=mapped_column(UUID(as_uuid=True),ForeignKey('orders.id')); status: Mapped[str]=mapped_column(String(30),default='open'); subject: Mapped[str]=mapped_column(String(160)); message: Mapped[str]=mapped_column(Text)
+class SystemSetting(UUIDPrimaryKey, TimestampMixin, Base):
+    __tablename__='system_settings'; key: Mapped[str]=mapped_column(String(100),unique=True); value: Mapped[str]=mapped_column(Text)
