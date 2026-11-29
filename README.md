@@ -5,7 +5,7 @@ A modular FastAPI-based game top-up platform for Uzbekistan.
 ## Stack
 
 Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and vanilla JavaScript.
-The Telegram bot will be a thin authenticated HTTP API client. No frontend framework is planned.
+The Telegram bot is a thin Aiogram client attached to FastAPI through a webhook. No frontend framework is planned.
 
 ## Local development (Windows)
 
@@ -34,28 +34,35 @@ exist; see `docs/FRONTEND_INTEGRATION.md`. UI text lives in `app/web/locales/*.j
 
 Health endpoint: `/health`; readiness (requires PostgreSQL): `/health/ready`.
 
+## Telegram preview bot and Mini App
+
+The Telegram experience is preview-only and shares the same five launch games as the storefront.
+Prices are illustrative, not live offers. The bot does not create orders, accept payments, call
+suppliers or perform top-ups.
+
+Configure these environment variables on the **same Render Web Service** as the FastAPI app:
+
+- `BOT_TOKEN`: token from Telegram's official BotFather.
+- `TELEGRAM_WEBHOOK_SECRET`: a private random string of 1-256 letters, digits, underscores or hyphens.
+- `TELEGRAM_WEBHOOK_URL`: the full HTTPS endpoint, for example
+  `https://your-service.onrender.com/telegram/webhook`.
+- `MINI_APP_URL`: the full HTTPS Mini App URL, for example
+  `https://your-service.onrender.com/uz/miniapp`.
+
+After saving these variables, redeploy the Web Service. At startup the app registers the webhook
+with Telegram; incoming updates are authenticated using Telegram's
+`X-Telegram-Bot-Api-Secret-Token` header. Do not run the old polling process at the same time.
+Render's free Web Service may sleep when idle, so the first Telegram message after inactivity can
+take longer while the service wakes up.
+
+Open the Mini App directly at `/uz/miniapp`, `/ru/miniapp` or `/en/miniapp` for browser preview.
+The Mini App currently displays demo data only; Telegram `initData` is not used for authentication.
+Before adding real accounts, orders or payments, validate Telegram `initData` server-side and add
+appropriate authorization, CSRF and rate-limit protections. Never trust client-provided Telegram
+user data.
+
 ## Safety
 
 No payment or supplier integration is enabled. Never commit real credentials.
 
 See `docs/` for architecture, database, security and development notes.
-
-
-## Telegram preview bot and Mini App
-
-The Telegram experience is preview-only and shares the same five launch games as the storefront.
-It uses an illustrative demo catalog; prices are not live offers. The bot does not create orders,
-accept payments, call suppliers or perform top-ups.
-
-- Set `BOT_TOKEN` to a bot token created with Telegram's official BotFather.
-- Set `MINI_APP_URL` to the public HTTPS URL for the Mini App, for example
-  `https://your-domain.example/uz/miniapp`.
-- Start the API as usual, then run the bot as a **separate process/service**:
-  `python -m app.telegram.bot`.
-- Open the Mini App directly at `/{uz|ru|en}/miniapp` for browser preview.
-
-Do not put bot tokens in source control or share them in chat. The Mini App currently displays
-only demo data; Telegram `initData` is not used for authentication. Before adding real accounts,
-orders or payments, the backend must validate Telegram `initData` server-side and define the
-appropriate authorization, CSRF and rate-limit protections. Never treat client-provided Telegram
-user data as trusted.
