@@ -3,27 +3,21 @@
 Prices and package quantities are illustrative only. They are not live offers.
 """
 
+import json
+from pathlib import Path
+
+_CATALOG_PATH = Path(__file__).resolve().parents[1] / "web" / "static" / "data" / "demo-catalog.json"
+_CATALOG = json.loads(_CATALOG_PATH.read_text(encoding="utf-8"))
 GAMES = {
-    "pubg-mobile": {
-        "name": "PUBG Mobile", "emoji": "🎯",
-        "packages": [("pubg-60", "60 UC", 15000), ("pubg-325", "325 UC", 75000), ("pubg-660", "660 UC", 145000)],
-    },
-    "mobile-legends": {
-        "name": "Mobile Legends", "emoji": "⚔️",
-        "packages": [("ml-86", "86 Diamonds", 18000), ("ml-172", "172 Diamonds", 35000), ("ml-257", "257 Diamonds", 52000)],
-    },
-    "free-fire": {
-        "name": "Free Fire", "emoji": "🔥",
-        "packages": [("ff-100", "100 Diamonds", 16000), ("ff-310", "310 Diamonds", 47000), ("ff-520", "520 Diamonds", 77000)],
-    },
-    "roblox": {
-        "name": "Roblox", "emoji": "🧱",
-        "packages": [("rbx-80", "80 Robux", 18000), ("rbx-400", "400 Robux", 85000), ("rbx-800", "800 Robux", 165000)],
-    },
-    "brawl-stars": {
-        "name": "Brawl Stars", "emoji": "⭐",
-        "packages": [("bs-30", "30 Gems", 18000), ("bs-80", "80 Gems", 42000), ("bs-170", "170 Gems", 85000)],
-    },
+    game["slug"]: {
+        "name": game["name"],
+        "emoji": game["emoji"],
+        "packages": [
+            (package["id"], package["name"], package["price_uzs"])
+            for package in game["packages"]
+        ],
+    }
+    for game in _CATALOG["games"]
 }
 
 TEXT = {
