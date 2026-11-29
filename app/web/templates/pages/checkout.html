@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import field, choice, notice with context %}
+{% set noindex = true %}
+{% block title %}{{ t('meta.checkout.title', site=site_name) }}{% endblock %}
+{% block description %}{{ t('meta.checkout.description') }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ t('checkout.title') }}</h1>
+<p class="mt-2 text-muted">{{ t('checkout.guest') }}</p>
+
+<form class="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr]" novalidate data-checkout-form data-action="createOrder"
+      data-msg-required="{{ t('form.required') }}" data-msg-email="{{ t('form.email') }}"
+      data-msg-contact="{{ t('form.contact') }}" data-msg-payment="{{ t('form.payment') }}">
+  <div class="space-y-10">
+    <fieldset class="space-y-4">
+      <legend class="section-title">{{ t('checkout.contact.title') }}</legend>
+      <p class="text-muted">{{ t('checkout.contact.hint') }}</p>
+      {{ field("contact-phone", "phone", t('checkout.contact.phone'), type="tel", inputmode="tel", autocomplete="tel", maxlength=32, group="contact") }}
+      {{ field("contact-email", "email", t('checkout.contact.email'), type="email", autocomplete="email", maxlength=320, group="contact") }}
+    </fieldset>
+
+    <fieldset class="space-y-4" data-payment>
+      <legend class="section-title">{{ t('checkout.payment.title') }}</legend>
+      <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ t('checkout.payment.title') }}">
+        {{ choice("payment", "click", t('pay.click'), t('pay.click.desc')) }}
+        {{ choice("payment", "payme", t('pay.payme'), t('pay.payme.desc')) }}
+      </div>
+      <p class="field-error" data-payment-error hidden></p>
+    </fieldset>
+
+    <fieldset class="space-y-3">
+      <legend class="section-title">{{ t('checkout.promo.label') }}</legend>
+      <div class="flex gap-3">
+        <div class="field grow" data-field>
+          <label for="promo" class="sr-only">{{ t('checkout.promo.label') }}</label>
+          <input id="promo" name="promo" class="input" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <button type="button" class="btn btn-secondary" data-promo-apply>{{ t('checkout.promo.apply') }}</button>
+      </div>
+      <p class="text-sm text-muted" role="status" data-promo-status data-message="{{ t('checkout.promo.unavailable') }}"></p>
+    </fieldset>
+  </div>
+
+  <aside class="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="section-title">{{ t('checkout.summary.title') }}</h2>
+    <div data-summary-empty class="mt-4 space-y-3">
+      <p class="font-semibold">{{ t('checkout.summary.empty.title') }}</p>
+      <p class="text-muted">{{ t('checkout.summary.empty.body') }}</p>
+      <a class="btn btn-secondary" href="/{{ lang }}/#games">{{ t('checkout.summary.empty.cta') }}</a>
+    </div>
+    <dl data-summary-filled class="mt-4 space-y-3" hidden data-currency-unit="{{ currency_unit }}">
+      <div class="summary-row"><dt>{{ t('checkout.summary.game') }}</dt><dd data-s-game></dd></div>
+      <div class="summary-row"><dt>{{ t('checkout.summary.package') }}</dt><dd data-s-package></dd></div>
+      <div class="summary-row" data-s-account-row hidden><dt>{{ t('checkout.summary.account') }}</dt><dd data-s-account></dd></div>
+      <div class="summary-row summary-total"><dt>{{ t('checkout.summary.total') }}</dt><dd data-s-total></dd></div>
+    </dl>
+    <button type="submit" class="btn btn-primary mt-6 w-full">{{ t('checkout.submit') }}</button>
+    <div class="mt-4" data-status hidden>
+      {{ notice(t('checkout.unavailable.title'), t('checkout.unavailable.body'), 'warning') }}
+    </div>
+  </aside>
+</form>
+{% endblock %}

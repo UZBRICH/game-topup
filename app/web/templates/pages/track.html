@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import field, notice with context %}
+{% set noindex = true %}
+{% block title %}{{ t('meta.track.title', site=site_name) }}{% endblock %}
+{% block description %}{{ t('meta.track.description') }}{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+  <h1 class="page-title">{{ t('track.title') }}</h1>
+  <p class="mt-2 text-muted">{{ t('track.lead') }}</p>
+  <form class="mt-8 space-y-5" novalidate data-form data-action="trackOrder"
+        data-msg-required="{{ t('form.required') }}">
+    {{ field("order-number", "order_number", t('track.order'), required=true, maxlength=64) }}
+    {{ field("track-contact", "contact", t('track.contact'), required=true, maxlength=320, autocomplete="on") }}
+    <button type="submit" class="btn btn-primary">{{ t('track.submit') }}</button>
+    <div data-status hidden>{{ notice(t('track.unavailable'), none, 'warning') }}</div>
+  </form>
+</div>
+{% endblock %}

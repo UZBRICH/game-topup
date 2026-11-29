@@ -4,5 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
+# Build the storefront CSS (downloads the pinned, checksum-verified Tailwind CLI; removed afterwards).
+RUN python scripts/build_css.py && rm -rf bin
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('meta.error.title', site=site_name) }}{% endblock %}
+{% block description %}{{ t('error.404.body') }}{% endblock %}
+{% block content %}
+<div class="max-w-xl space-y-5 py-8">
+  <p class="font-display text-6xl font-extrabold text-signal" aria-hidden="true">404</p>
+  <h1 class="page-title">{{ t('error.404.title') }}</h1>
+  <p class="text-muted">{{ t('error.404.body') }}</p>
+  <a class="btn btn-primary" href="/{{ lang }}/">{{ t('error.404.cta') }}</a>
+</div>
+{% endblock %}

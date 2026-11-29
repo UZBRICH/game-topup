@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import icon, game_card with context %}
+{% block content %}
+<section class="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end" aria-labelledby="hero-title">
+  <div class="space-y-6">
+    <h1 id="hero-title" class="hero-title">{{ t('hero.title') }}</h1>
+    <p class="max-w-prose text-lg text-muted">{{ t('hero.lead') }}</p>
+    <a class="btn btn-primary" href="#games">{{ t('hero.cta') }}</a>
+  </div>
+  <ul class="trust-list">
+    <li>{{ icon("check") }}<span>{{ t('hero.trust.pay') }}</span></li>
+    <li>{{ icon("check") }}<span>{{ t('hero.trust.currency') }}</span></li>
+    <li>{{ icon("check") }}<span>{{ t('hero.trust.guest') }}</span></li>
+  </ul>
+</section>
+
+<section id="games" class="mt-14 scroll-mt-6" aria-labelledby="games-title" data-catalog>
+  <h2 id="games-title" class="section-title">{{ t('catalog.title') }}</h2>
+
+  <div class="js-only mt-5 space-y-4">
+    <div class="field">
+      <label for="game-search" class="field-label">{{ t('catalog.search.label') }}</label>
+      <div class="search">
+        {{ icon("search") }}
+        <input id="game-search" class="input search-input" type="search" data-search
+               placeholder="{{ t('catalog.search.placeholder') }}" autocomplete="off">
+      </div>
+    </div>
+    <div role="group" aria-label="{{ t('catalog.filter.label') }}" class="flex flex-wrap gap-2">
+      <button type="button" class="chip" data-filter="" aria-pressed="true">{{ t('catalog.filter.all') }}</button>
+      {% for genre in genres %}
+      <button type="button" class="chip" data-filter="{{ genre }}" aria-pressed="false">{{ t('genre.' ~ genre) }}</button>
+      {% endfor %}
+    </div>
+    <p class="text-sm text-muted" role="status" aria-live="polite" data-count
+       data-template="{{ t('catalog.count', count='{count}') }}"></p>
+  </div>
+
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>
+    {% for game in games %}{{ game_card(game) }}{% endfor %}
+  </ul>
+  <p class="mt-6 rounded-lg border border-dashed border-line p-6 text-muted" data-empty hidden>{{ t('catalog.empty') }}</p>
+</section>
+{% endblock %}
