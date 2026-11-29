@@ -1,8 +1,8 @@
 const language = document.body.dataset.lang || "uz";
 const copy = {
-  uz: {title:"O‘yinni tanlang", package:"Paket", player:"O‘yinchi ID (namuna)", preview:"Buyurtmani ko‘rish", demo:"DEMO — haqiqiy to‘lov yoki top-up mavjud emas", total:"Namunaviy narx", done:"Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi."},
-  ru: {title:"Выберите игру", package:"Пакет", player:"ID игрока (пример)", preview:"Предпросмотр заказа", demo:"ДЕМО — реальные платежи и пополнения отключены", total:"Примерная цена", done:"Это только пример. Заказ не создан, оплата не выполнялась."},
-  en: {title:"Choose a game", package:"Package", player:"Player ID (sample)", preview:"Preview order", demo:"DEMO — real payments and top-ups are disabled", total:"Sample price", done:"Preview only. No order was created and no payment was made."}
+  uz: {title:"O‘yinni tanlang", package:"Paket", player:"O‘yinchi ID (namuna)", playerNote:"Faqat namuna ma’lumotidan foydalaning — ID hech qayerga yuborilmaydi.", preview:"Buyurtmani ko‘rish", demo:"DEMO — haqiqiy to‘lov yoki top-up mavjud emas", total:"Namunaviy narx", done:"Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi."},
+  ru: {title:"Выберите игру", package:"Пакет", player:"ID игрока (пример)", playerNote:"Используйте только пример — ID никуда не отправляется.", preview:"Предпросмотр заказа", demo:"ДЕМО — реальные платежи и пополнения отключены", total:"Примерная цена", done:"Это только пример. Заказ не создан, оплата не выполнялась."},
+  en: {title:"Choose a game", package:"Package", player:"Player ID (sample)", playerNote:"Use sample data only — your ID is not sent anywhere.", preview:"Preview order", demo:"DEMO — real payments and top-ups are disabled", total:"Sample price", done:"Preview only. No order was created and no payment was made."}
 };
 const t = copy[language] || copy.uz;
 const money = value => new Intl.NumberFormat(language === "en" ? "en-US" : language === "ru" ? "ru-RU" : "uz-UZ").format(value) + " UZS";
@@ -26,6 +26,7 @@ document.querySelector("#demo-banner").textContent = t.demo;
 document.querySelector("#game-label").textContent = t.title;
 document.querySelector("#package-label").textContent = t.package;
 document.querySelector("#player-label").textContent = t.player;
+document.querySelector("#player-note").textContent = t.playerNote;
 document.querySelector("#preview-button").textContent = t.preview;
 gameSelect.setAttribute("aria-label", t.title);
 packageSelect.setAttribute("aria-label", t.package);
