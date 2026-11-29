@@ -1,0 +1,52 @@
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.telegram.demo_catalog import GAMES, TEXT
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_demo_catalog_has_five_games_and_valid_sample_packages():
+    assert len(GAMES) == 5
+    package_ids = []
+    for game in GAMES.values():
+        assert game["name"]
+        assert game["packages"]
+        for package_id, name, price in game["packages"]:
+            package_ids.append(package_id)
+            assert name
+            assert isinstance(price, int) and price > 0
+    assert len(package_ids) == len(set(package_ids))
+
+
+def test_bot_and_mini_app_use_the_same_demo_catalog():
+    data = json.loads(
+        (ROOT / "app" / "web" / "static" / "data" / "demo-catalog.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert set(GAMES) == {game["slug"] for game in data["games"]}
+    for game in data["games"]:
+        bot_packages = GAMES[game["slug"]]["packages"]
+        assert bot_packages == [
+            (item["id"], item["name"], item["price_uzs"]) for item in game["packages"]
+        ]
+
+
+def test_bot_copy_supports_all_three_languages_and_marks_demo():
+    assert set(TEXT) == {"uz", "ru", "en"}
+    for language in TEXT.values():
+        assert "DEMO" in language["preview"]
+        assert "welcome" in language
+
+
+def test_telegram_mini_app_page_is_rendered_with_embedding_policy():
+    with TestClient(app) as client:
+        response = client.get("/uz/miniapp")
+    assert response.status_code == 200
+    assert "telegram-web-app.js" in response.text
+    assert "frame-ancestors https://web.telegram.org" in response.headers["content-security-policy"]
+    assert 'name="robots" content="noindex"' in response.text
