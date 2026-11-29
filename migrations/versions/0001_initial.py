@@ -4,8 +4,8 @@ This migration is intentionally explicit: historical migrations must not read th
 current ORM metadata, because model changes belong in later revisions.
 """
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 

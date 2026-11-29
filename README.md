@@ -4,7 +4,7 @@ A modular FastAPI-based game top-up platform for Uzbekistan.
 
 ## Stack
 
-Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and vanilla JavaScript. The Telegram bot will be a thin authenticated HTTP API client. No frontend framework is planned.
+Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and vanilla JavaScript.\nThe Telegram bot will be a thin authenticated HTTP API client. No frontend framework is planned.
 
 ## Local development (Windows)
 
@@ -22,6 +22,6 @@ Health endpoint: `/health`; readiness (requires PostgreSQL): `/health/ready`.
 
 ## Safety
 
-No payment or supplier integration is enabled. Never commit real credentials. This branch is a draft foundation and requires PostgreSQL verification before merge.
+No payment or supplier integration is enabled. Never commit real credentials.\nThis branch is a draft foundation and requires PostgreSQL verification before merge.
 
 See `docs/` for architecture, database, security and development notes.
