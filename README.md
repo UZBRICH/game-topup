@@ -39,3 +39,23 @@ Health endpoint: `/health`; readiness (requires PostgreSQL): `/health/ready`.
 No payment or supplier integration is enabled. Never commit real credentials.
 
 See `docs/` for architecture, database, security and development notes.
+
+
+## Telegram preview bot and Mini App
+
+The Telegram experience is preview-only and shares the same five launch games as the storefront.
+It uses an illustrative demo catalog; prices are not live offers. The bot does not create orders,
+accept payments, call suppliers or perform top-ups.
+
+- Set `BOT_TOKEN` to a bot token created with Telegram's official BotFather.
+- Set `MINI_APP_URL` to the public HTTPS URL for the Mini App, for example
+  `https://your-domain.example/uz/miniapp`.
+- Start the API as usual, then run the bot as a **separate process/service**:
+  `python -m app.telegram.bot`.
+- Open the Mini App directly at `/{uz|ru|en}/miniapp` for browser preview.
+
+Do not put bot tokens in source control or share them in chat. The Mini App currently displays
+only demo data; Telegram `initData` is not used for authentication. Before adding real accounts,
+orders or payments, the backend must validate Telegram `initData` server-side and define the
+appropriate authorization, CSRF and rate-limit protections. Never treat client-provided Telegram
+user data as trusted.
