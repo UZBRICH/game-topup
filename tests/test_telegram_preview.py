@@ -50,3 +50,27 @@ def test_telegram_mini_app_page_is_rendered_with_embedding_policy():
     assert "telegram-web-app.js" in response.text
     assert "frame-ancestors https://web.telegram.org" in response.headers["content-security-policy"]
     assert 'name="robots" content="noindex"' in response.text
+
+
+def test_webhook_rejects_requests_when_bot_is_not_configured():
+    with TestClient(app) as client:
+        response = client.post("/telegram/webhook", json={"update_id": 1})
+    assert response.status_code == 503
+
+
+def test_webhook_rejects_incorrect_secret_when_configured():
+    app.state.telegram_bot = object()
+    app.state.telegram_dispatcher = object()
+    app.state.telegram_webhook_secret = "expected-secret"
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/telegram/webhook",
+                headers={"X-Telegram-Bot-Api-Secret-Token": "wrong-secret"},
+                json={"update_id": 1},
+            )
+        assert response.status_code == 403
+    finally:
+        app.state.telegram_bot = None
+        app.state.telegram_dispatcher = None
+        app.state.telegram_webhook_secret = None
