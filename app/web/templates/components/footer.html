@@ -1,0 +1,18 @@
+<footer class="mt-8 border-t border-line bg-white">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr]">
+    <div class="space-y-3">
+      <p class="font-display text-lg font-bold">{{ site_name }}</p>
+      <p class="text-muted">{{ t('footer.tagline') }}</p>
+      <p class="font-semibold">{{ t('footer.pay') }}</p>
+      <p class="max-w-prose text-sm text-muted">{{ t('footer.trademark') }}</p>
+    </div>
+    <nav aria-label="{{ t('footer.nav') }}">
+      <ul class="space-y-2">
+        <li><a class="link" href="/{{ lang }}/#games">{{ t('nav.games') }}</a></li>
+        <li><a class="link" href="/{{ lang }}/track">{{ t('nav.track') }}</a></li>
+        <li><a class="link" href="/{{ lang }}/support">{{ t('nav.support') }}</a></li>
+        <li><a class="link" href="/{{ lang }}/account">{{ t('nav.account') }}</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>

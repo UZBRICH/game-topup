@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import notice with context %}
+{% set noindex = true %}
+{% block title %}{{ t('meta.account.title', site=site_name) }}{% endblock %}
+{% block description %}{{ t('meta.account.description') }}{% endblock %}
+{% block content %}
+<div class="max-w-xl space-y-6">
+  <h1 class="page-title">{{ t('account.title') }}</h1>
+  <p class="text-muted">{{ t('account.lead') }}</p>
+  <div class="flex flex-wrap gap-3">
+    <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
+    <a class="btn btn-secondary" href="/{{ lang }}/account/register">{{ t('account.register') }}</a>
+  </div>
+  {{ notice(t('account.unavailable.title'), t('account.unavailable.body'), 'warning') }}
+</div>
+{% endblock %}

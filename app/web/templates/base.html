@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('meta.home.title', site=site_name) }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ t('meta.home.description') }}{% endblock %}">
+  {% if noindex %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  {% for code in languages %}
+  <link rel="alternate" hreflang="{{ code }}" href="{{ absolute_alternates[code] }}">
+  {% endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ absolute_alternates['uz'] }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:title" content="{{ self.title()|trim }}">
+  <meta property="og:description" content="{{ self.description()|trim }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta name="theme-color" content="#4b36f5">
+  <link rel="preload" href="/static/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/boot.js"></script>
+  <script type="module" src="/static/js/main.js"></script>
+</head>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+  <a class="skip-link" href="#main">{{ t('nav.skip') }}</a>
+  {% if not ordering_enabled %}
+  <div class="bg-ink text-white" role="note">
+    <p class="mx-auto max-w-6xl px-4 py-2 text-sm sm:px-6">{{ t('notice.preview') }}</p>
+  </div>
+  {% endif %}
+  {% include "components/header.html" %}
+  <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "components/footer.html" %}
+</body>
+</html>

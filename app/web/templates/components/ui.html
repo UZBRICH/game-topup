@@ -1,0 +1,76 @@
+{# Reusable components. Import with context: {% from "components/ui.html" import field with context %} #}
+
+{% macro icon(name) -%}
+{%- if name == "check" -%}
+<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- elif name == "menu" -%}
+<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+{%- elif name == "close" -%}
+<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+{%- elif name == "search" -%}
+<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{# Text/email/password input with label, optional hint and an error slot that forms.js fills. #}
+{% macro field(id, name, label, type="text", required=false, maxlength=none, minlength=none,
+               autocomplete="off", inputmode=none, hint=none, match=none, group=none) %}
+<div class="field" data-field>
+  <label for="{{ id }}" class="field-label">{{ label }}</label>
+  {% if hint %}<p class="field-hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+  <input class="input" id="{{ id }}" name="{{ name }}" type="{{ type }}"
+         {% if required %}required{% endif %}
+         {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+         {% if minlength %}minlength="{{ minlength }}"{% endif %}
+         {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
+         {% if match %}data-match="{{ match }}"{% endif %}
+         {% if group %}data-group="{{ group }}"{% endif %}
+         autocomplete="{{ autocomplete }}" autocapitalize="off" spellcheck="false"
+         {% if hint %}aria-describedby="{{ id }}-hint"{% endif %}>
+  <p class="field-error" id="{{ id }}-error" data-error hidden></p>
+</div>
+{% endmacro %}
+
+{% macro textarea(id, name, label, required=false, maxlength=2000) %}
+<div class="field" data-field>
+  <label for="{{ id }}" class="field-label">{{ label }}</label>
+  <textarea class="input min-h-32" id="{{ id }}" name="{{ name }}" rows="5" maxlength="{{ maxlength }}"
+            {% if required %}required{% endif %}></textarea>
+  <p class="field-error" id="{{ id }}-error" data-error hidden></p>
+</div>
+{% endmacro %}
+
+{# A selectable card (radio) used for packages and payment methods. #}
+{% macro choice(name, value, title, detail=none, extra=none, attrs="") %}
+<label class="choice">
+  <input class="choice-input" type="radio" name="{{ name }}" value="{{ value }}" {{ attrs|safe }}>
+  <span class="choice-body">
+    <span class="choice-title">{{ title }}</span>
+    {% if detail %}<span class="choice-detail">{{ detail }}</span>{% endif %}
+  </span>
+  {% if extra %}<span class="choice-extra">{{ extra }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{# Status message. kind: info | warning. Filled and shown by forms.js when data-status is used. #}
+{% macro notice(title, body=none, kind="info") %}
+<div class="notice notice-{{ kind }}" role="status">
+  <p class="notice-title">{{ title }}</p>
+  {% if body %}<p class="notice-body">{{ body }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{# Game cartridge card for the catalog. Brand logos are not used; initials stand in. #}
+{% macro game_card(game) %}
+<li data-game-card data-name="{{ game.name|lower }}" data-genre="{{ game.genre }}">
+  <a class="tile tone-{{ game.slug }}" href="/{{ lang }}/games/{{ game.slug }}">
+    <span class="tile-band" aria-hidden="true"><span class="tile-mark">{{ game.initials }}</span></span>
+    <span class="tile-body">
+      <span class="tile-genre">{{ t('genre.' ~ game.genre) }}</span>
+      <span class="tile-name">{{ game.name }}</span>
+      <span class="tile-blurb">{{ t('game.' ~ game.slug ~ '.blurb') }}</span>
+      <span class="tile-cta">{{ t('catalog.card.cta') }}</span>
+    </span>
+  </a>
+</li>
+{% endmacro %}

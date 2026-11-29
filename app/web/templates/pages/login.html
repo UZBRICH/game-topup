@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import field, notice with context %}
+{% set noindex = true %}
+{% block title %}{{ t('login.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('meta.account.description') }}{% endblock %}
+{% block content %}
+<div class="max-w-md">
+  <h1 class="page-title">{{ t('login.title') }}</h1>
+  <form class="mt-8 space-y-5" novalidate data-form data-action="signIn"
+        data-msg-required="{{ t('form.required') }}" data-msg-email="{{ t('form.email') }}">
+    {{ field("login-email", "email", t('login.email'), type="email", required=true, autocomplete="email", maxlength=320) }}
+    {{ field("login-password", "password", t('login.password'), type="password", required=true, autocomplete="current-password", maxlength=256) }}
+    <button type="submit" class="btn btn-primary w-full">{{ t('login.submit') }}</button>
+    <div data-status hidden>{{ notice(t('account.unavailable.title'), t('account.unavailable.body'), 'warning') }}</div>
+  </form>
+  <p class="mt-6 text-muted">{{ t('login.no_account') }} <a class="link" href="/{{ lang }}/account/register">{{ t('account.register') }}</a></p>
+</div>
+{% endblock %}
