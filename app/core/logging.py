@@ -2,7 +2,7 @@ import logging
 import re
 
 _SECRET_PATTERN = re.compile(
-    r"(?i)\b(token|secret|password|api[_-]?key)\b(\s*[=:]\s*)([^\s&,;]+)"
+    r"""(?i)\b(token|secret|password|api[_-]?key)\b(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s&,;]+)"""
 )
 
 
