@@ -11,7 +11,7 @@ Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and
 1. Install Python 3.12, Git and Docker Desktop (WSL 2 backend).
 2. Copy `.env.example` to `.env` and set a local-only `APP_SECRET_KEY`.
 3. Create a virtual environment: `py -3.12 -m venv .venv`.
-4. Activate it: `.venv\\Scripts\\Activate.ps1`.
+4. Activate it: `.venv\Scripts\Activate.ps1`.
 5. Install dependencies: `pip install -r requirements-dev.txt`.
 6. Start infrastructure: `docker compose up -d db redis`.
 7. Apply migrations: `alembic upgrade head`.
