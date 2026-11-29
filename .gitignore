@@ -7,3 +7,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
+
+# Frontend build artefacts
+bin/
+app/web/static/css/app.css

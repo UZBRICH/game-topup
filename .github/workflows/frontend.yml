@@ -1,0 +1,25 @@
+name: Frontend
+
+on:
+  push:
+    branches:
+      - main
+      - feature/frontend-storefront
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  css:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Tailwind CSS with the pinned standalone CLI
+        run: python scripts/build_css.py
+      - name: Check the built stylesheet
+        run: test -s app/web/static/css/app.css
