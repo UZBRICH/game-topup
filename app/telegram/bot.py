@@ -1,19 +1,20 @@
-"""Aiogram polling entry point and demo storefront handlers."""
-
+"""Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
 import os
+from datetime import datetime, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import CommandStart
 from aiogram.types import (
-    CallbackQuery,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    Message,
-    WebAppInfo,
+    CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
+    Message, ReplyKeyboardMarkup, ReplyKeyboardRemove, WebAppInfo,
 )
+from sqlalchemy import select
 
+from app.database import SessionLocal
+from app.models.entities import User
+from app.models.telegram_identity import TelegramIdentity
 from app.telegram.demo_catalog import GAMES, TEXT
 
 router = Router(name="game-topup-preview")
@@ -40,6 +41,66 @@ def _language_keyboard() -> InlineKeyboardMarkup:
 
 @router.message(CommandStart())
 async def start(message: Message) -> None:
+    keyboard = ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text="📱 Share my phone number / Telefon raqamimni ulashish", request_contact=True)]],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+    await message.answer(
+        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\n"
+        "Game Top-Up akkauntini yaratish uchun pastdagi tugma orqali o‘z telefon raqamingizni ulashing.",
+        reply_markup=keyboard,
+    )
+
+
+@router.message(F.contact)
+async def verify_contact(message: Message) -> None:
+    contact = message.contact
+    sender = message.from_user
+    if sender is None or contact is None or contact.user_id != sender.id:
+        await message.answer(
+            "Please use the button to share your own Telegram phone number. Boshqa odamning raqami qabul qilinmaydi.",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+        return
+
+    phone = contact.phone_number.strip()
+    async with SessionLocal() as session:
+        existing = await session.execute(
+            select(TelegramIdentity).where(TelegramIdentity.telegram_user_id == sender.id)
+        )
+        identity = existing.scalar_one_or_none()
+        phone_owner = await session.execute(
+            select(TelegramIdentity).where(TelegramIdentity.phone_number == phone)
+        )
+        other_identity = phone_owner.scalar_one_or_none()
+        if other_identity is not None and other_identity.telegram_user_id != sender.id:
+            await message.answer(
+                "This phone number is already linked to another account. Please contact support.",
+                reply_markup=ReplyKeyboardRemove(),
+            )
+            return
+
+        if identity is None:
+            user = User(preferred_language="uz")
+            session.add(user)
+            await session.flush()
+            identity = TelegramIdentity(
+                user_id=user.id,
+                telegram_user_id=sender.id,
+                phone_number=phone,
+                phone_verified_at=datetime.now(timezone.utc),
+            )
+            session.add(identity)
+        else:
+            identity.phone_number = phone
+            identity.phone_verified_at = datetime.now(timezone.utc)
+        await session.commit()
+
+    await message.answer(
+        "✅ Your demo account is verified! Endi tilni tanlang:",
+        reply_markup=ReplyKeyboardRemove(),
+    )
     await message.answer(
         "🌐 Choose your language / Tilni tanlang / Выберите язык:",
         reply_markup=_language_keyboard(),
@@ -117,5 +178,4 @@ async def main() -> None:
 
 if __name__ == "__main__":
     import asyncio
-
     asyncio.run(main())

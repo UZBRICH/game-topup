@@ -22,6 +22,36 @@ function fillPackages() {
   result.classList.add("hidden");
 }
 
+async function loadAccount() {
+  const status = document.querySelector("#account-status");
+  const wallet = document.querySelector("#wallet-panel");
+  const help = document.querySelector("#account-help");
+  const initData = window.Telegram?.WebApp?.initData || "";
+  if (!initData) {
+    status.textContent = "Open this page from the Game Top-Up Telegram bot to sign in.";
+    return;
+  }
+  try {
+    const response = await fetch("/api/miniapp/account", {
+      headers: { Authorization: "tma " + initData },
+      credentials: "same-origin"
+    });
+    if (!response.ok) throw new Error("Account verification unavailable");
+    const account = await response.json();
+    if (!account.registered) {
+      status.textContent = "Account not registered yet.";
+      help.textContent = account.message || "Start the bot and share your own phone number.";
+      return;
+    }
+    status.textContent = "✅ Phone verified. Welcome, " + (account.first_name || "player") + "!";
+    document.querySelector("#wallet-balance").textContent = money(account.demo_wallet.balance_uzs);
+    wallet.classList.remove("hidden");
+    help.textContent = account.demo_wallet.label;
+  } catch {
+    status.textContent = "Could not load your account. Please reopen the Mini App from Telegram.";
+  }
+}
+
 document.querySelector("#demo-banner").textContent = t.demo;
 document.querySelector("#game-label").textContent = t.title;
 document.querySelector("#package-label").textContent = t.package;
@@ -77,3 +107,4 @@ if (window.Telegram?.WebApp) {
   window.Telegram.WebApp.ready();
   window.Telegram.WebApp.expand();
 }
+loadAccount();

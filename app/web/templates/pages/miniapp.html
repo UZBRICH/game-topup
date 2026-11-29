@@ -8,12 +8,26 @@
   <title>Game Top-Up — Telegram Mini App Demo</title>
   <link rel="stylesheet" href="/static/css/app.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/static/js/theme.js"></script>
   <script type="module" src="/static/js/miniapp.js"></script>
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased" data-lang="{{ lang }}">
   <main class="mx-auto w-full max-w-xl px-4 pb-10 pt-6">
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold">Game Top-Up</h1>
+      <button type="button" class="chip" data-theme-toggle aria-pressed="false">🌙 Dark mode</button>
+    </div>
     <p class="mb-4 rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-950" id="demo-banner"></p>
-    <h1 class="mb-5 text-2xl font-bold">Game Top-Up</h1>
+    <section class="mb-5 rounded-2xl border border-line bg-white p-4" aria-live="polite">
+      <h2 class="mb-2 text-lg font-bold" id="account-title">Your account</h2>
+      <p class="mb-3 text-sm text-muted" id="account-status">Checking Telegram account…</p>
+      <div id="wallet-panel" class="hidden rounded-xl bg-ink p-4 text-white">
+        <p class="text-sm text-slate-300">Demo wallet balance</p>
+        <p class="text-2xl font-bold" id="wallet-balance">50,000 UZS</p>
+        <p class="mt-1 text-xs text-slate-300">Illustrative only — not real or spendable money</p>
+      </div>
+      <p class="mt-2 text-xs text-muted" id="account-help">To register, start the bot and share your own phone number.</p>
+    </section>
     <label class="mb-2 block text-sm font-semibold" for="game-select" id="game-label"></label>
     <select id="game-select" class="mb-5 w-full rounded-xl border border-line bg-white p-3"></select>
     <label class="mb-2 block text-sm font-semibold" for="package-select" id="package-label"></label>

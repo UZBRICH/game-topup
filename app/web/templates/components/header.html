@@ -3,13 +3,11 @@
 <header class="site-header">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6">
     <a class="brand" href="/{{ lang }}/" aria-label="{{ t('nav.home', site=site_name) }}">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">{{ site_name }}</span>
+      <span class="brand-mark" aria-hidden="true"></span><span class="brand-name">{{ site_name }}</span>
     </a>
     <button type="button" class="menu-button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"
             data-label-open="{{ t('nav.open') }}" data-label-close="{{ t('nav.close') }}">
-      <span data-nav-icon-open>{{ icon("menu") }}</span>
-      <span data-nav-icon-close hidden>{{ icon("close") }}</span>
+      <span data-nav-icon-open>{{ icon("menu") }}</span><span data-nav-icon-close hidden>{{ icon("close") }}</span>
       <span class="sr-only" data-nav-label>{{ t('nav.open') }}</span>
     </button>
     <div id="site-nav" class="site-nav" data-nav-panel>
@@ -24,13 +22,12 @@
       <nav aria-label="{{ t('nav.language') }}">
         <ul class="lang-list">
           {% for code in languages %}
-          <li>
-            <a href="{{ alternates[code] }}" hreflang="{{ code }}" lang="{{ code }}"
-               {% if code == lang %}aria-current="true"{% endif %}>{{ code|upper }}<span class="sr-only"> {{ language_names[code] }}</span></a>
-          </li>
+          <li><a href="{{ alternates[code] }}" hreflang="{{ code }}" lang="{{ code }}"
+                 {% if code == lang %}aria-current="true"{% endif %}>{{ code|upper }}<span class="sr-only"> {{ language_names[code] }}</span></a></li>
           {% endfor %}
         </ul>
       </nav>
+      <button type="button" class="chip my-2" data-theme-toggle aria-pressed="false">🌙 Dark mode</button>
     </div>
   </div>
 </header>
