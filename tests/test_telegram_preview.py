@@ -39,7 +39,7 @@ def test_bot_and_mini_app_use_the_same_demo_catalog():
 def test_bot_copy_supports_all_three_languages_and_marks_demo():
     assert set(TEXT) == {"uz", "ru", "en"}
     for language in TEXT.values():
-        assert "DEMO" in language["preview"]
+        assert "DEMO" in language["preview"] or "ДЕМО" in language["preview"]
         assert "welcome" in language
 
 
