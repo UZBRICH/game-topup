@@ -30,7 +30,7 @@ JavaScript and Tailwind CSS built by the standalone CLI (no Node.js needed). Fon
 CSS is built at deploy time (the `Dockerfile` runs `scripts/build_css.py`) and is not committed.
 
 Ordering, payments, accounts, tracking and support are interface only until the backend contracts
-exist; see `docs/FRONTEND_INTEGRATION.md`. UI text lives in `app/web/locales/*.json`.
+exist; see `docs/FRONTEND_INTEGRATION.md`, which also lists the Render settings (`PORT`, `FORWARDED_ALLOW_IPS`). UI text lives in `app/web/locales/*.json`.
 
 Health endpoint: `/health`; readiness (requires PostgreSQL): `/health/ready`.
 
