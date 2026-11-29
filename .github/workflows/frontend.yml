@@ -23,3 +23,43 @@ jobs:
         run: python scripts/build_css.py
       - name: Check the built stylesheet
         run: test -s app/web/static/css/app.css
+
+  docker:
+    name: docker image
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: game-topup:ci
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build the image from the existing Dockerfile
+        run: docker build --tag "$IMAGE" .
+      - name: Image runs Python 3.12
+        run: |
+          docker run --rm "$IMAGE" python -c \
+            "import sys; assert sys.version_info[:2] == (3, 12), sys.version; print(sys.version)"
+      - name: Tailwind CSS was generated inside the image
+        run: |
+          docker run --rm "$IMAGE" sh -c '
+            test -s app/web/static/css/app.css &&
+            grep -q "tailwindcss v4" app/web/static/css/app.css &&
+            grep -q "\.tile" app/web/static/css/app.css &&
+            test ! -e bin'
+      - name: Container serves the storefront and its stylesheet
+        run: |
+          docker run -d --name storefront -p 8000:8000 \
+            -e APP_ENV=test \
+            -e APP_SECRET_KEY=ci-only-secret-key-not-for-production \
+            -e DATABASE_URL=postgresql+asyncpg://test:test@localhost:5432/test_db \
+            -e REDIS_URL=redis://localhost:6379/15 \
+            "$IMAGE"
+          for _ in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8000/uz/ | grep -q '<html lang="uz">'
+          curl -fsS -D - -o /dev/null http://localhost:8000/static/css/app.css | grep -qi 'content-type: text/css'
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs storefront || true

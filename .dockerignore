@@ -1,0 +1,15 @@
+# Keep secrets, VCS data and local build output out of the image. The image builds its own CSS.
+.git
+.github
+.venv
+venv
+__pycache__/
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+.env
+.env.*
+bin/
+app/web/static/css/app.css
+docs/screenshots
