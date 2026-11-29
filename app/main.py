@@ -1,16 +1,80 @@
+"""FastAPI application and optional Telegram webhook lifecycle."""
+
 from contextlib import asynccontextmanager
+import logging
+import os
+
+from aiogram import Bot, Dispatcher
 from fastapi import FastAPI
+
 from app.api.health import router as health_router
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
+from app.telegram.bot import router as telegram_bot_router
+from app.telegram.webhook import router as telegram_webhook_router
 from app.web import install_web
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    configure_logging()
-    yield
+logger = logging.getLogger(__name__)
+WEBHOOK_SECRET_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
 
-app=FastAPI(title='Game Top-Up API',version='0.1.0',lifespan=lifespan)
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    configure_logging()
+    application.state.telegram_bot = None
+    application.state.telegram_dispatcher = None
+    application.state.telegram_webhook_secret = None
+
+    token = os.getenv("BOT_TOKEN", "").strip()
+    webhook_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    webhook_url = os.getenv("TELEGRAM_WEBHOOK_URL", "").strip()
+
+    if any((token, webhook_secret, webhook_url)):
+        if not all((token, webhook_secret, webhook_url)):
+            raise RuntimeError(
+                "Telegram webhook requires BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET "
+                "and TELEGRAM_WEBHOOK_URL."
+            )
+        if not webhook_url.startswith("https://"):
+            raise RuntimeError("TELEGRAM_WEBHOOK_URL must be an HTTPS URL.")
+        if not (1 <= len(webhook_secret) <= 256) or any(
+            char not in WEBHOOK_SECRET_CHARACTERS for char in webhook_secret
+        ):
+            raise RuntimeError(
+                "TELEGRAM_WEBHOOK_SECRET must be 1-256 characters using "
+                "letters, digits, underscores or hyphens."
+            )
+
+        bot = Bot(token=token)
+        dispatcher = Dispatcher()
+        dispatcher.include_router(telegram_bot_router)
+        try:
+            await bot.set_webhook(
+                url=webhook_url,
+                secret_token=webhook_secret,
+                allowed_updates=dispatcher.resolve_used_update_types(),
+            )
+        except Exception:
+            await bot.session.close()
+            logger.exception("Could not register the Telegram webhook.")
+            raise
+
+        application.state.telegram_bot = bot
+        application.state.telegram_dispatcher = dispatcher
+        application.state.telegram_webhook_secret = webhook_secret
+        logger.info("Telegram preview webhook registered.")
+    else:
+        logger.info("Telegram preview bot is disabled; BOT_TOKEN is not configured.")
+
+    try:
+        yield
+    finally:
+        if application.state.telegram_bot is not None:
+            await application.state.telegram_bot.session.close()
+
+
+app = FastAPI(title="Game Top-Up API", version="0.1.0", lifespan=lifespan)
 install_error_handlers(app)
 app.include_router(health_router)
+app.include_router(telegram_webhook_router)
 install_web(app)
