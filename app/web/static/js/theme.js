@@ -17,6 +17,7 @@
   }
 
   apply(preferred);
+  document.addEventListener("DOMContentLoaded", () => apply(preferred), { once: true });
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-theme-toggle]");
     if (!button) return;

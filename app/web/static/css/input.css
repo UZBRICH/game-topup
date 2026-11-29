@@ -30,6 +30,7 @@
   .dark .choice:has(:checked) { background: #292448; }
   .dark .lang-list a[aria-current="true"], .dark .nav-list a[aria-current="page"] { color: #fff; }
   .dark .bg-white { background-color: #1c1a2b; }
+  .dark .bg-ink { background-color: #242139; }
   .dark .text-ink { color: #f1efff; }
   .dark .text-muted { color: #b4b0c9; }
   .dark .border-line { border-color: #403c56; }
