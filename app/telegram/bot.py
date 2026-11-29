@@ -1,0 +1,115 @@
+"""Aiogram polling entry point and demo storefront handlers."""
+
+from __future__ import annotations
+
+import os
+
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.filters import CommandStart
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+    WebAppInfo,
+)
+
+from app.telegram.demo_catalog import GAMES, TEXT
+
+router = Router(name="game-topup-preview")
+
+
+def _games_keyboard(lang: str) -> InlineKeyboardMarkup:
+    rows = [
+        [InlineKeyboardButton(text=f"{item['emoji']} {item['name']}", callback_data=f"game:{lang}:{slug}")]
+        for slug, item in GAMES.items()
+    ]
+    mini_app_url = os.getenv("MINI_APP_URL", "").strip()
+    if mini_app_url.startswith("https://"):
+        rows.append([InlineKeyboardButton(text=TEXT[lang]["open"], web_app=WebAppInfo(url=mini_app_url))])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def _language_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇺🇿 Oʻzbekcha", callback_data="lang:uz"),
+         InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang:ru"),
+         InlineKeyboardButton(text="🇬🇧 English", callback_data="lang:en")]
+    ])
+
+
+@router.message(CommandStart())
+async def start(message: Message) -> None:
+    await message.answer("🌐 Choose your language / Tilni tanlang / Выберите язык:", reply_markup=_language_keyboard())
+
+
+@router.callback_query(F.data.startswith("lang:"))
+async def choose_language(callback: CallbackQuery) -> None:
+    lang = callback.data.split(":")[1]
+    if lang not in TEXT:
+        await callback.answer("Unknown language", show_alert=True)
+        return
+    await callback.message.edit_text(TEXT[lang]["welcome"], reply_markup=_games_keyboard(lang))
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("game:"))
+async def choose_game(callback: CallbackQuery) -> None:
+    _, lang, slug = callback.data.split(":", 2)
+    game = GAMES.get(slug)
+    if lang not in TEXT or game is None:
+        await callback.answer("Unavailable", show_alert=True)
+        return
+    rows = [
+        [InlineKeyboardButton(text=f"{name} — {price:,} UZS (DEMO)", callback_data=f"pack:{lang}:{slug}:{package_id}")]
+        for package_id, name, price in game["packages"]
+    ]
+    rows.append([InlineKeyboardButton(text=TEXT[lang]["back"], callback_data=f"back:{lang}")])
+    await callback.message.edit_text(TEXT[lang]["packages"].format(game=game["name"]), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("pack:"))
+async def preview_package(callback: CallbackQuery) -> None:
+    _, lang, slug, package_id = callback.data.split(":", 3)
+    game = GAMES.get(slug)
+    if lang not in TEXT or game is None:
+        await callback.answer("Unavailable", show_alert=True)
+        return
+    package = next((p for p in game["packages"] if p[0] == package_id), None)
+    if package is None:
+        await callback.answer("Unavailable", show_alert=True)
+        return
+    _, name, price = package
+    text = TEXT[lang]["preview"].format(game=game["name"], package=name, price=price)
+    await callback.message.edit_text(text, reply_markup=_games_keyboard(lang))
+    await callback.answer("DEMO only")
+
+
+@router.callback_query(F.data.startswith("back:"))
+async def back_to_games(callback: CallbackQuery) -> None:
+    lang = callback.data.split(":", 1)[1]
+    if lang not in TEXT:
+        await callback.answer("Unknown language", show_alert=True)
+        return
+    await callback.message.edit_text(TEXT[lang]["choose"], reply_markup=_games_keyboard(lang))
+    await callback.answer()
+
+
+async def main() -> None:
+    token = os.getenv("BOT_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("BOT_TOKEN is required to run the Telegram preview bot.")
+    bot = Bot(token=token)
+    dispatcher = Dispatcher()
+    dispatcher.include_router(router)
+    try:
+        await dispatcher.start_polling(bot)
+    finally:
+        await bot.session.close()
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    asyncio.run(main())
