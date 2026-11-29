@@ -15,6 +15,7 @@ from app.telegram.webhook import router as telegram_webhook_router
 from app.web import install_web
 
 logger = logging.getLogger(__name__)
+WEBHOOK_SECRET_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
 
 
 @asynccontextmanager
@@ -36,8 +37,8 @@ async def lifespan(application: FastAPI):
             )
         if not webhook_url.startswith("https://"):
             raise RuntimeError("TELEGRAM_WEBHOOK_URL must be an HTTPS URL.")
-        if not (1 <= len(webhook_secret) <= 256) or not all(
-            char.isalnum() or char in "_-" for char in webhook_secret
+        if not (1 <= len(webhook_secret) <= 256) or any(
+            char not in WEBHOOK_SECRET_CHARACTERS for char in webhook_secret
         ):
             raise RuntimeError(
                 "TELEGRAM_WEBHOOK_SECRET must be 1-256 characters using "
