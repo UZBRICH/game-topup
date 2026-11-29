@@ -1,0 +1,106 @@
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.web.games import GAMES
+from app.web.i18n import LANGUAGES
+
+PAGES = ["/", "/checkout", "/track", "/account", "/account/login", "/account/register", "/support"]
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app, follow_redirects=False) as test_client:
+        yield test_client
+
+
+def test_root_redirects_to_default_language(client):
+    response = client.get("/")
+    assert response.status_code == 302
+    assert response.headers["location"] == "/uz/"
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+@pytest.mark.parametrize("page", PAGES)
+def test_every_page_renders_in_every_language(client, lang, page):
+    response = client.get(f"/{lang}{page}")
+    assert response.status_code == 200
+    assert f'<html lang="{lang}">' in response.text
+
+
+def test_unsupported_language_is_not_found(client):
+    assert client.get("/de/").status_code == 404
+
+
+@pytest.mark.parametrize("game", GAMES, ids=lambda game: game.slug)
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_game_pages_exist_for_all_launch_games(client, lang, game):
+    response = client.get(f"/{lang}/games/{game.slug}")
+    assert response.status_code == 200
+    assert game.name in response.text
+
+
+def test_unknown_game_and_unknown_page_render_the_html_404(client):
+    for path in ("/en/games/not-a-game", "/ru/nothing-here"):
+        response = client.get(path)
+        assert response.status_code == 404
+        assert response.headers["content-type"].startswith("text/html")
+        assert "noindex" in response.text
+
+
+def test_home_lists_all_five_games_in_every_language(client):
+    for lang in LANGUAGES:
+        html = client.get(f"/{lang}/").text
+        for game in GAMES:
+            assert f'href="/{lang}/games/{game.slug}"' in html
+
+
+def test_language_switcher_keeps_the_current_page(client):
+    html = client.get("/ru/games/roblox").text
+    assert 'href="/uz/games/roblox"' in html
+    assert 'href="/en/games/roblox"' in html
+
+
+def test_hreflang_and_canonical_links(client):
+    html = client.get("/en/games/free-fire").text
+    for code in LANGUAGES:
+        assert re.search(rf'hreflang="{code}" href="http://testserver/{code}/games/free-fire"', html)
+    assert 'hreflang="x-default" href="http://testserver/uz/games/free-fire"' in html
+    assert 'rel="canonical" href="http://testserver/en/games/free-fire"' in html
+
+
+def test_transactional_pages_are_noindex_and_catalog_pages_are_not(client):
+    for page in ("/checkout", "/track", "/account", "/support"):
+        assert 'name="robots" content="noindex"' in client.get(f"/uz{page}").text
+    assert "noindex" not in client.get("/uz/").text
+    assert "noindex" not in client.get("/uz/games/roblox").text
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_security_headers_and_no_inline_code(client, page):
+    response = client.get(f"/en{page}")
+    csp = response.headers["content-security-policy"]
+    assert "script-src 'self'" in csp and "'unsafe-inline'" not in csp
+    assert response.headers["x-content-type-options"] == "nosniff"
+    html = response.text
+    # Every <script> must load a file, so the strict CSP above never blocks the page.
+    for tag in re.findall(r"<script\b[^>]*>", html):
+        assert "src=" in tag
+    assert not re.search(r"\sstyle=", html)
+    assert not re.search(r"\son[a-z]+=", html)
+
+
+def test_robots_and_sitemap(client):
+    robots = client.get("/robots.txt").text
+    assert "Disallow: /uz/checkout" in robots
+    assert "Sitemap: http://testserver/sitemap.xml" in robots
+    sitemap = client.get("/sitemap.xml").text
+    for lang in LANGUAGES:
+        assert f"<loc>http://testserver/{lang}/games/pubg-mobile</loc>" in sitemap
+
+
+def test_backend_routes_are_not_shadowed(client):
+    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/openapi.json").status_code == 200
