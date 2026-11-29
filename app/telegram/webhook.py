@@ -24,7 +24,7 @@ async def telegram_webhook(request: Request) -> JSONResponse:
         return JSONResponse({"detail": "Telegram webhook is not configured"}, status_code=503)
 
     supplied_secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
-    if not hmac.compare_digest(supplied_secret, secret):
+    if not hmac.compare_digest(supplied_secret.encode("utf-8"), secret.encode("utf-8")):
         return JSONResponse({"detail": "Invalid webhook secret"}, status_code=403)
 
     try:
