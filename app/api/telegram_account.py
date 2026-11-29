@@ -26,8 +26,7 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
     if len(values) != len(pairs) or "hash" not in values or "auth_date" not in values or "user" not in values:
         raise ValueError("Malformed Telegram initData")
     supplied_hash = values.pop("hash")
-    check_string = "\\n".join(f"{key}={value}" for key, value in sorted(values.items()))
-    # Telegram's documented WebAppData derivation uses the bot token as the HMAC key.
+    check_string = "\n".join(f"{key}={value}" for key, value in sorted(values.items()))
     secret_key = hmac.new(bot_token.encode(), b"WebAppData", hashlib.sha256).digest()
     expected_hash = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected_hash, supplied_hash):
@@ -48,7 +47,6 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
 
 @router.get("/account")
 async def miniapp_account(authorization: str = Header(default="")) -> dict:
-    """Return the verified account and a clearly non-spendable demo wallet preview."""
     token = os.getenv("BOT_TOKEN", "").strip()
     if not token:
         raise HTTPException(status_code=503, detail="Telegram account login is not configured")
