@@ -1,0 +1,114 @@
+{
+  "games": [
+    {
+      "slug": "pubg-mobile",
+      "name": "PUBG Mobile",
+      "emoji": "🎯",
+      "packages": [
+        {
+          "id": "pubg-60",
+          "name": "60 UC",
+          "price_uzs": 15000
+        },
+        {
+          "id": "pubg-325",
+          "name": "325 UC",
+          "price_uzs": 75000
+        },
+        {
+          "id": "pubg-660",
+          "name": "660 UC",
+          "price_uzs": 145000
+        }
+      ]
+    },
+    {
+      "slug": "mobile-legends",
+      "name": "Mobile Legends",
+      "emoji": "⚔️",
+      "packages": [
+        {
+          "id": "ml-86",
+          "name": "86 Diamonds",
+          "price_uzs": 18000
+        },
+        {
+          "id": "ml-172",
+          "name": "172 Diamonds",
+          "price_uzs": 35000
+        },
+        {
+          "id": "ml-257",
+          "name": "257 Diamonds",
+          "price_uzs": 52000
+        }
+      ]
+    },
+    {
+      "slug": "free-fire",
+      "name": "Free Fire",
+      "emoji": "🔥",
+      "packages": [
+        {
+          "id": "ff-100",
+          "name": "100 Diamonds",
+          "price_uzs": 16000
+        },
+        {
+          "id": "ff-310",
+          "name": "310 Diamonds",
+          "price_uzs": 47000
+        },
+        {
+          "id": "ff-520",
+          "name": "520 Diamonds",
+          "price_uzs": 77000
+        }
+      ]
+    },
+    {
+      "slug": "roblox",
+      "name": "Roblox",
+      "emoji": "🧱",
+      "packages": [
+        {
+          "id": "rbx-80",
+          "name": "80 Robux",
+          "price_uzs": 18000
+        },
+        {
+          "id": "rbx-400",
+          "name": "400 Robux",
+          "price_uzs": 85000
+        },
+        {
+          "id": "rbx-800",
+          "name": "800 Robux",
+          "price_uzs": 165000
+        }
+      ]
+    },
+    {
+      "slug": "brawl-stars",
+      "name": "Brawl Stars",
+      "emoji": "⭐",
+      "packages": [
+        {
+          "id": "bs-30",
+          "name": "30 Gems",
+          "price_uzs": 18000
+        },
+        {
+          "id": "bs-80",
+          "name": "80 Gems",
+          "price_uzs": 42000
+        },
+        {
+          "id": "bs-170",
+          "name": "170 Gems",
+          "price_uzs": 85000
+        }
+      ]
+    }
+  ]
+}

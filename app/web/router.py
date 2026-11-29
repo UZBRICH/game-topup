@@ -101,6 +101,19 @@ async def game_page(request: Request, slug: str):
     return render(request, "pages/game.html", game=game, packages=packages)
 
 
+@router.get("/miniapp", response_class=HTMLResponse)
+async def telegram_miniapp(request: Request):
+    """Telegram Web App preview; it never creates orders or initiates payments."""
+    response = render(request, "pages/miniapp.html", noindex=True)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
+        "script-src 'self' https://telegram.org; font-src 'self'; connect-src 'self'; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; "
+        "frame-ancestors https://web.telegram.org https://*.telegram.org https://t.me"
+    )
+    return response
+
+
 @router.get("/checkout", response_class=HTMLResponse)
 async def checkout(request: Request):
     return render(request, "pages/checkout.html")
