@@ -40,7 +40,10 @@ def _language_keyboard() -> InlineKeyboardMarkup:
 
 @router.message(CommandStart())
 async def start(message: Message) -> None:
-    await message.answer("🌐 Choose your language / Tilni tanlang / Выберите язык:", reply_markup=_language_keyboard())
+    await message.answer(
+        "🌐 Choose your language / Tilni tanlang / Выберите язык:",
+        reply_markup=_language_keyboard(),
+    )
 
 
 @router.callback_query(F.data.startswith("lang:"))
@@ -65,7 +68,10 @@ async def choose_game(callback: CallbackQuery) -> None:
         for package_id, name, price in game["packages"]
     ]
     rows.append([InlineKeyboardButton(text=TEXT[lang]["back"], callback_data=f"back:{lang}")])
-    await callback.message.edit_text(TEXT[lang]["packages"].format(game=game["name"]), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+    await callback.message.edit_text(
+        TEXT[lang]["packages"].format(game=game["name"]),
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+    )
     await callback.answer()
 
 
