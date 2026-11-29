@@ -9,7 +9,7 @@ from app.core.logging import RedactingFilter
     ("message", "expected"),
     [
         ("token=abcsdef", "token=[REDACTED]"),
-        ("password:\"correct horse\"", "password:[REDACTED]"),
+        ('password:"correct horse"', "password:[REDACTED]"),
         ("API_KEY = abc123&next=value", "API_KEY = [REDACTED]&next=value"),
         ("secret=one;other=two", "secret=[REDACTED];other=two"),
         ("ordinary=value", "ordinary=value"),
