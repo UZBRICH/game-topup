@@ -121,16 +121,79 @@ sign out, current user, order history. The UI needs to know:
 
 ## Cross-cutting requests
 
-- **Proxy headers.** The storefront builds absolute URLs (canonical, hreflang, sitemap) from the
-  request. Behind Render's proxy, run uvicorn with `--proxy-headers` and `--forwarded-allow-ips`
-  set appropriately, otherwise those URLs will say `http://`.
+- **Proxy headers and port on Render:** see [Render deployment configuration](#render-deployment-configuration).
 - **`ALLOWED_HOSTS`** exists in config but is not enforced; consider `TrustedHostMiddleware`.
 - **Rate limiting** for tracking, promo and player validation (all are guessable-input endpoints).
 - **Logging:** player IDs and contact details should not be logged in clear text.
 - **Publisher assets:** official logos and artwork are not included; tiles use brand-colour
   placeholders. The owner should supply licensed images before launch.
 
+## Render deployment configuration
+
+Scope: what the *Docker web service on Render* needs so the storefront works. Nothing here is applied
+automatically; it is for whoever creates or edits the service. No `render.yaml` is committed.
+
+### What was verified, and how
+
+| Claim | Evidence |
+| --- | --- |
+| Render ends TLS at its edge and forwards plain HTTP to the container | Render docs, "Web services" tutorial |
+| A web service must listen on `0.0.0.0:$PORT`; `PORT` defaults to `10000` and can be overridden with an environment variable | Render docs, "Web Services → Port binding" |
+| If the app listens elsewhere, Render's port scan "will scan 10000 and find nothing" | Render tutorial, "Boot and port binding" |
+| Uvicorn reads proxy headers by default (`--proxy-headers`), but only from addresses in `--forwarded-allow-ips`, which defaults to `$FORWARDED_ALLOW_IPS` or `127.0.0.1`; `*` trusts every sender | Uvicorn settings and source |
+| From a sender that is not `127.0.0.1`, `X-Forwarded-Proto: https` is ignored by default and honoured with `FORWARDED_ALLOW_IPS=*` | Run locally against this app: canonical URL was `http://shop.example.com/en/` by default and `https://shop.example.com/en/` with `FORWARDED_ALLOW_IPS=*` |
+| Render sets `X-Forwarded-Proto` | **Not confirmed in the Render documentation I found.** Check after the first deploy (below) |
+
+### Service settings
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Runtime | Docker, using the repository `Dockerfile` | The image builds the Tailwind CSS (downloads the pinned CLI from GitHub, so the build needs outbound internet) |
+| Health check path | `/health` | Does not touch the database; `/health/ready` does |
+| `PORT` | `8000` | The `Dockerfile` starts uvicorn on 8000, but Render expects `$PORT` (default 10000). Setting `PORT=8000` is the smallest fix and needs no code change |
+| `FORWARDED_ALLOW_IPS` | `*` | Lets uvicorn use `X-Forwarded-Proto`, so canonical, `hreflang`, `og:url`, `sitemap.xml` and the `robots.txt` sitemap line use `https://` and the public host |
+| `APP_ENV` | `production` | |
+| `APP_SECRET_KEY` | a long random value (Render "Generate" is fine) | Required by `Settings` |
+| `DATABASE_URL` | the Render Postgres *internal* URL, in the `postgresql+asyncpg://` form shown in `.env.example` | Render shows `postgresql://`; the scheme must be changed |
+| `REDIS_URL` | the Render Key Value internal URL | Has a localhost default, which will not work on Render |
+| `COOKIE_SECURE` | `true` | The site is HTTPS only |
+| `ALLOWED_HOSTS` | JSON list, e.g. `["your-service.onrender.com","your-domain.uz"]` | Defined in `Settings` but **not enforced yet**; set it now so enabling `TrustedHostMiddleware` later does not break the site |
+
+Optional alternative to `PORT=8000`: change the `Dockerfile` command to listen on `$PORT` (it must
+be shell form, because exec form does not expand variables). That is a runtime change to a shared
+file, so it is left to the backend owner.
+
+### Why `FORWARDED_ALLOW_IPS=*` is acceptable here, and its limit
+
+Render's documentation says the service is "not directly reachable via the public internet", so the
+only sender is Render's proxy, whose address is not fixed. Listing one address would be fragile.
+The storefront uses the headers only to build absolute URLs. **Do not use the client IP for
+security decisions yet** (rate limiting, abuse checks). With `*`, uvicorn takes the first
+`X-Forwarded-For` entry, and community reports describe Render appending to a value the client
+supplied rather than replacing it, while Render staff said the first entry is the real client. Treat
+that as unresolved until it is tested on the real service.
+
+### Check after the first deploy
+
+```bash
+curl -s https://YOUR-HOST/en/ | grep -o 'rel="canonical" href="[^"]*"'
+# expected: https://YOUR-HOST/en/
+curl -s https://YOUR-HOST/robots.txt | grep Sitemap
+# expected: Sitemap: https://YOUR-HOST/sitemap.xml
+```
+
+If either shows `http://`, Render is not sending `X-Forwarded-Proto` (or `FORWARDED_ALLOW_IPS` is not
+set). In that case the fallback is a configured public base URL for these links, which needs a small
+code change.
+
+### CI coverage
+
+`.github/workflows/frontend.yml` job `docker image` builds the repository `Dockerfile` (base image
+`python:3.12-slim`), checks the interpreter is 3.12, checks the Tailwind CSS exists inside the image
+and the CLI binary was removed, then starts the container and requests `/health`, `/uz/` and the
+stylesheet. It does not test Render itself.
+
 ## Shared files touched by the storefront
 
-`app/main.py` (two lines: import and `install_web(app)`) and `Dockerfile` (CSS build step).
+`app/main.py` (two lines: import and `install_web(app)`), `Dockerfile` (CSS build step) and `.dockerignore`.
 Everything else is new files under `app/web/`, `scripts/`, `tests/test_web_*.py`, `docs/`.
