@@ -101,3 +101,67 @@
   .tile-blurb { color: var(--color-muted); } .tile-cta { margin-top: auto; padding-top: .75rem; color: var(--color-signal); font-weight: 700; }
   .tile:hover .tile-cta { text-decoration: underline; text-underline-offset: 4px; }
 }
+
+
+/* Theme controls and complete dark palette.
+   Kept outside Tailwind layers so these semantic overrides win over utility classes. */
+.theme-toggle {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+  padding: .45rem .85rem;
+  background: var(--color-surface, #fff);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--color-signal); }
+.theme-toggle:focus-visible { outline: 3px solid var(--color-signal); outline-offset: 3px; }
+.dark .theme-toggle { background: #252238; color: #f5f3ff; border-color: #57516f; }
+
+html.dark { --color-surface: #1d1a2d; --color-surface-raised: #26223a; }
+html:not(.dark) { --color-surface: #fff; --color-surface-raised: #fff; }
+html.dark body { background: #11101b; color: #f1efff; }
+html.dark .site-header { background: #171525; border-color: #343047; }
+html.dark .site-header .brand-mark { border-color: #f1efff; }
+html.dark .nav-list a:hover { background: #29253e; }
+html.dark .nav-list a, html.dark .lang-list a { color: #e7e3f7; }
+html.dark .lang-list { border-color: #57516f; }
+html.dark .lang-list a[aria-current="true"] { background: #f1efff; color: #171525; }
+
+html.dark .bg-paper { background-color: #11101b; }
+html.dark .bg-white { background-color: #1d1a2d; }
+html.dark .bg-ink { background-color: #29253e; }
+html.dark .text-ink { color: #f1efff; }
+html.dark .text-muted { color: #bcb7d0; }
+html.dark .border-line { border-color: #403b56; }
+html.dark .text-slate-300 { color: #c8c2dc; }
+html.dark .bg-amber-100 { background-color: #392e19; }
+html.dark .text-amber-950 { color: #ffe4a3; }
+
+html.dark .tile, html.dark .summary, html.dark .trust-list li,
+html.dark .choice, html.dark .notice, html.dark #account-panel,
+html.dark #preview-result, html.dark #account-status,
+html.dark select, html.dark input, html.dark textarea {
+  background-color: #1d1a2d;
+  color: #f1efff;
+  border-color: #403b56;
+}
+html.dark .choice:has(:checked) { background-color: #30294e; border-color: #8876ff; }
+html.dark .notice-warning { background-color: #392e19; }
+html.dark .field-hint, html.dark .choice-detail, html.dark .summary-row dt { color: #bcb7d0; }
+html.dark .summary-total { border-color: #403b56; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #938da9; opacity: 1; }
+html.dark select option { background: #1d1a2d; color: #f1efff; }
+html.dark .btn-secondary { background: #1d1a2d; color: #f1efff; border-color: #77718f; }
+html.dark .btn-secondary:hover:not(:disabled) { background: #f1efff; color: #171525; }
+html.dark .link, html.dark .tile-cta { color: #b6aaff; }
+html.dark .link:hover { color: #d2caff; }
+html.dark :focus-visible { outline-color: #a99aff; }
