@@ -4,7 +4,8 @@ A modular FastAPI-based game top-up platform for Uzbekistan.
 
 ## Stack
 
-Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and vanilla JavaScript.\nThe Telegram bot will be a thin authenticated HTTP API client. No frontend framework is planned.
+Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and vanilla JavaScript.
+The Telegram bot will be a thin authenticated HTTP API client. No frontend framework is planned.
 
 ## Local development (Windows)
 
@@ -16,12 +17,25 @@ Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Redis 7, Jinja2 and
 6. Start infrastructure: `docker compose up -d db redis`.
 7. Apply migrations: `alembic upgrade head`.
 8. Start API: `uvicorn app.main:app --reload`.
-9. Run tests: `pytest`.
+9. Build the storefront CSS: `python scripts/build_css.py` (use `--watch` while editing templates).
+10. Run tests: `python -m pytest`.
+
+The storefront is at `http://localhost:8000/` and redirects to `/uz/`. Without the CSS build step pages
+load but are unstyled.
+
+## Storefront
+
+Public pages are server-rendered Jinja2 under `/uz`, `/ru` and `/en` (`app/web/`), with vanilla ES-module
+JavaScript and Tailwind CSS built by the standalone CLI (no Node.js needed). Fonts are self-hosted.
+CSS is built at deploy time (the `Dockerfile` runs `scripts/build_css.py`) and is not committed.
+
+Ordering, payments, accounts, tracking and support are interface only until the backend contracts
+exist; see `docs/FRONTEND_INTEGRATION.md`. UI text lives in `app/web/locales/*.json`.
 
 Health endpoint: `/health`; readiness (requires PostgreSQL): `/health/ready`.
 
 ## Safety
 
-No payment or supplier integration is enabled. Never commit real credentials.\nThis branch is a draft foundation and requires PostgreSQL verification before merge.
+No payment or supplier integration is enabled. Never commit real credentials.
 
 See `docs/` for architecture, database, security and development notes.
