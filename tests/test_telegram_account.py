@@ -14,8 +14,8 @@ def make_init_data(token: str, user_id: int, auth_date: int) -> str:
         "query_id": "demo-query",
         "user": json.dumps({"id": user_id, "first_name": "Demo"}, separators=(",", ":")),
     }
-    check_string = "\n".join(f"{key}={value}" for key, value in sorted(values.items()))
-    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    check_string = "\\n".join(f"{key}={value}" for key, value in sorted(values.items()))
+    secret = hmac.new(token.encode(), b"WebAppData", hashlib.sha256).digest()
     values["hash"] = hmac.new(secret, check_string.encode(), hashlib.sha256).hexdigest()
     return urlencode(values)
 
