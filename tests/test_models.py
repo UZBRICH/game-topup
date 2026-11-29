@@ -1,6 +1,5 @@
 from sqlalchemy import DateTime
 
-import app.models
 from app.models.base import Base
 from app.models.entities import WebhookEvent
 
