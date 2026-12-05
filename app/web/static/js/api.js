@@ -1,10 +1,6 @@
 /**
- * Integration boundary between the storefront and the backend.
- *
- * None of these operations exist in the backend yet, so each one rejects with
- * ContractNotAvailable and the UI says so. Nothing is simulated, and no URL is guessed.
- * When ChatGPT's API contract is agreed (see docs/FRONTEND_INTEGRATION.md), replace the body
- * of the matching function; the callers already handle the result.
+ * Storefront API boundary. Demo checkout and tracking are connected to the backend;
+ * real payment, account-session and support integrations remain deliberately disabled.
  */
 
 export class ContractNotAvailable extends Error {
@@ -19,17 +15,46 @@ const unavailable = (operation) => async () => {
   throw new ContractNotAvailable(operation);
 };
 
+async function request(path, options = {}) {
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || data.error?.message || "The request could not be completed.");
+  }
+  return data;
+}
+
 export const api = {
-  /** { game, packageId, account, contact: {phone, email}, paymentMethod, promoCode } -> order + payment redirect */
-  createOrder: unavailable("createOrder"),
-  /** { code } -> discount preview */
+  /** Persists a preview order. No payment is started. */
+  createOrder: ({ game, packageId, account, contact, paymentMethod, promoCode }) =>
+    request("/api/demo/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        game,
+        package_id: packageId,
+        account,
+        contact,
+        payment_method: paymentMethod,
+        promo_code: promoCode,
+        language: document.documentElement.lang || "uz",
+      }),
+    }),
+  /** Promo codes are intentionally unavailable in preview mode. */
   validatePromo: unavailable("validatePromo"),
-  /** { order_number, contact } -> customer-facing order status */
-  trackOrder: unavailable("trackOrder"),
-  /** { email, password } */
+  /** Looks up a preview order using its number and the checkout contact. */
+  trackOrder: ({ order_number, contact }) =>
+    request("/api/demo/orders/track", {
+      method: "POST",
+      body: JSON.stringify({ order_number, contact }),
+    }),
   signIn: unavailable("signIn"),
-  /** { email, password, confirm } */
   register: unavailable("register"),
-  /** { name, contact, order_number, message } */
   sendSupportMessage: unavailable("sendSupportMessage"),
 };

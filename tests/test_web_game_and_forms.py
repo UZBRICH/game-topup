@@ -22,10 +22,10 @@ def sample_packages(monkeypatch):
     monkeypatch.setattr(catalog, "list_packages", fake)
 
 
-def test_without_a_catalog_the_game_page_is_honest_and_cannot_continue(client):
+def test_demo_catalog_packages_render_and_can_continue(client):
     html = client.get("/en/games/pubg-mobile").text
-    assert "Packages are not available yet" in html
-    assert 'type="radio"' not in html
+    assert "60 UC" in html
+    assert 'data-price="15000"' in html
     assert re.search(r"<button[^>]*data-continue[^>]*disabled", html)
 
 
@@ -62,11 +62,12 @@ def test_game_account_fields(client, slug, expected):
     assert names == expected
 
 
-def test_checkout_offers_only_click_and_payme_and_posts_nowhere(client):
+def test_checkout_offers_demo_payment_choices_without_starting_payment(client):
     html = client.get("/en/checkout").text
     assert sorted(re.findall(r'name="payment" value="(\w+)"', html)) == ["click", "payme"]
     assert "<form" in html and not re.search(r"<form[^>]*\saction=", html)
-    assert "Online payment is not enabled yet" in html
+    assert "Choosing Click or Payme does not start a payment" in html
+    assert "data-status-title" in html and "data-order-number" in html
 
 
 def test_registration_requires_twelve_character_password(client):

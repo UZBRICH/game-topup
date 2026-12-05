@@ -4,13 +4,13 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import os
 import time
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Header, HTTPException
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
@@ -47,7 +47,8 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
 
 @router.get("/account")
 async def miniapp_account(authorization: str = Header(default="")) -> dict:
-    token = os.getenv("BOT_TOKEN", "").strip()
+    configured_token = get_settings().bot_token
+    token = configured_token.get_secret_value().strip() if configured_token else ""
     if not token:
         raise HTTPException(status_code=503, detail="Telegram account login is not configured")
     if not authorization.startswith("tma "):

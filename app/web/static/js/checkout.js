@@ -1,9 +1,9 @@
 import { api, ContractNotAvailable } from "./api.js";
 import { formatUzs } from "./format.js";
 import { clearError, validateForm } from "./forms.js";
-import { loadSelection } from "./storage.js";
+import { clearSelection, loadSelection } from "./storage.js";
 
-/** Checkout: renders the remembered selection, validates guest details, never fakes a payment. */
+/** Checkout creates a persisted preview order only; it never starts a payment. */
 export function initCheckout() {
   const form = document.querySelector("[data-checkout-form]");
   if (!form) return;
@@ -11,14 +11,17 @@ export function initCheckout() {
   const empty = form.querySelector("[data-summary-empty]");
   const filled = form.querySelector("[data-summary-filled]");
   const status = form.querySelector("[data-status]");
+  const statusTitle = form.querySelector("[data-status-title]");
+  const statusMessage = form.querySelector("[data-status-message]");
+  const orderNumber = form.querySelector("[data-order-number]");
   const paymentError = form.querySelector("[data-payment-error]");
   const promoStatus = form.querySelector("[data-promo-status]");
   const promoInput = form.querySelector("#promo");
+  const submit = form.querySelector('button[type="submit"]');
 
   if (selection) {
     empty.hidden = true;
     filled.hidden = false;
-    // textContent only: the selection comes from sessionStorage, so it is never trusted as HTML.
     filled.querySelector("[data-s-game]").textContent = selection.gameName;
     filled.querySelector("[data-s-package]").textContent = selection.packageName;
     filled.querySelector("[data-s-total]").textContent = formatUzs(selection.priceUzs, filled.dataset.currencyUnit);
@@ -67,9 +70,10 @@ export function initCheckout() {
       form.querySelector("[data-summary-empty] a").focus();
       return;
     }
+
+    submit.disabled = true;
     try {
-      // The price is deliberately not sent: the server must price the order itself.
-      await api.createOrder({
+      const result = await api.createOrder({
         game: selection.game,
         packageId: selection.packageId,
         account: selection.account,
@@ -77,9 +81,22 @@ export function initCheckout() {
         paymentMethod: payment.value,
         promoCode: promoInput.value.trim() || null,
       });
-    } catch (error) {
-      if (!(error instanceof ContractNotAvailable)) throw error;
+      statusTitle.textContent = form.dataset.msgSuccess;
+      statusMessage.textContent = result.message;
+      orderNumber.textContent = result.order_number;
       status.hidden = false;
+      clearSelection();
+      submit.textContent = form.dataset.msgSuccess;
+    } catch (error) {
+      if (error instanceof ContractNotAvailable) {
+        statusMessage.textContent = error.message;
+      } else {
+        statusMessage.textContent = error.message || form.dataset.msgError;
+      }
+      statusTitle.textContent = form.dataset.msgError;
+      orderNumber.textContent = "";
+      status.hidden = false;
+      submit.disabled = false;
     }
   });
 }

@@ -7,6 +7,7 @@ from app.models.entities import WebhookEvent
 def test_all_models_import_and_register_metadata() -> None:
     assert "webhook_events" in Base.metadata.tables
     assert "orders" in Base.metadata.tables
+    assert "demo_orders" in Base.metadata.tables
 
 
 def test_webhook_occurred_at_is_timezone_aware_datetime_column() -> None:

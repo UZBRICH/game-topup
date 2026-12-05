@@ -45,10 +45,11 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Lint
         run: ruff check .
+      - name: Apply database migrations for integration tests
+        run: alembic upgrade head
       - name: Run tests
         run: python -m pytest -q
-      - name: Verify migration upgrade, downgrade and re-upgrade
+      - name: Verify migration downgrade and re-upgrade
         run: |
-          alembic upgrade head
           alembic downgrade base
           alembic upgrade head

@@ -22,7 +22,7 @@
   "nav.open": "Menyuni ochish",
   "nav.close": "Menyuni yopish",
   "nav.language": "Til",
-  "notice.preview": "Buyurtma berish va toʻlov hozircha yoqilmagan. Oʻyinlarni koʻrishingiz mumkin, lekin buyurtma bera olmaysiz.",
+  "notice.preview": "DEMO REJIM: Sinov buyurtmasini yaratishingiz mumkin, ammo to‘lov yoki haqiqiy hisob to‘ldirish amalga oshirilmaydi.",
   "hero.title": "Oʻzbekiston uchun oʻyin hisobini toʻldirish",
   "hero.lead": "Oʻyinni tanlang, oʻyinchi ID raqamini kiriting va Click yoki Payme orqali soʻmda toʻlang.",
   "hero.cta": "Oʻyinni tanlash",
@@ -134,5 +134,11 @@
   "footer.pay": "Toʻlov: Click va Payme",
   "footer.trademark": "Oʻyin nomlari va logotiplari ularning egalariga tegishli. Doʻkon oʻyin nashriyotlari bilan bogʻliq emas va ular tomonidan tasdiqlanmagan.",
   "footer.nav": "Pastki navigatsiya",
-  "common.price_unavailable": "Narx mavjud emas"
+  "common.price_unavailable": "Narx mavjud emas",
+  "checkout.demo.payment_note": "Faqat demo rejim. Click yoki Payme tanlovi to‘lovni boshlamaydi.",
+  "checkout.demo.success_title": "Demo buyurtma saqlandi",
+  "checkout.demo.error_title": "Demo buyurtmani saqlab bo‘lmadi",
+  "checkout.demo.order_number": "Demo buyurtma raqami:",
+  "track.demo.success": "Demo buyurtma topildi — hech qanday to‘lov amalga oshirilmagan.",
+  "track.demo.error": "Demo buyurtma topilmadi. Raqam va aloqa ma’lumotlarini tekshiring."
 }
