@@ -7,6 +7,29 @@ function node(tag, className, value) {
   return item;
 }
 
+function renderTimeline(events, labels, timelineLabels) {
+  const details = node("details", "rounded-xl border border-line p-3");
+  details.append(node("summary", "cursor-pointer text-sm font-semibold", timelineLabels.title));
+  const list = node("ol", "mt-3 space-y-3 border-l border-line pl-4");
+  for (const event of events || []) {
+    const item = node("li", "space-y-1");
+    item.append(node("p", "text-sm font-semibold",
+      event.type === "created" ? timelineLabels.created : timelineLabels.statusChanged));
+    if (event.to_status) {
+      const from = labels[event.from_status] || event.from_status || "";
+      const to = labels[event.to_status] || event.to_status;
+      const transition = event.from_status
+        ? timelineLabels.transition.replace("{from}", from).replace("{to}", to)
+        : to;
+      item.append(node("p", "text-sm text-muted", transition));
+    }
+    if (event.at) item.append(node("time", "text-xs text-muted", new Date(event.at).toLocaleString()));
+    list.append(item);
+  }
+  details.append(list);
+  return details;
+}
+
 function metric(label, value) {
   const card = node("div", "rounded-2xl border border-line bg-surface p-4");
   card.append(node("p", "text-xs font-semibold text-muted", label));
@@ -108,6 +131,12 @@ export function initAdminDashboard() {
       });
       controls.append(select, save);
       card.append(controls);
+      card.append(renderTimeline(order.timeline, labels, {
+        title: root.dataset.timelineTitle,
+        created: root.dataset.timelineCreated,
+        statusChanged: root.dataset.timelineStatusChanged,
+        transition: root.dataset.timelineTransition,
+      }));
       card.append(node("p", "text-xs text-muted", root.dataset.demoNotice));
       list.append(card);
     }

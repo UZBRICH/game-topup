@@ -4,6 +4,7 @@ from sqlalchemy import desc, select
 
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
+from app.services.orders.demo_timeline import load_demo_order_timelines
 from app.services.account_access import require_account
 
 router = APIRouter(prefix="/api/account", tags=["account-orders"])
@@ -19,6 +20,7 @@ async def my_orders(account: dict = Depends(require_account)) -> dict:
             .limit(100)
         )
         orders = result.scalars().all()
+        timelines = await load_demo_order_timelines(session, orders)
         return {
             "orders": [
                 {
@@ -30,6 +32,7 @@ async def my_orders(account: dict = Depends(require_account)) -> dict:
                     "status": order.status,
                     "payment_method": order.payment_method,
                     "created_at": order.created_at.isoformat(),
+                    "timeline": timelines.get(str(order.id), []),
                     "demo": True,
                 }
                 for order in orders

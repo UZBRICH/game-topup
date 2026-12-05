@@ -14,7 +14,11 @@
  data-customer="{{ t('admin.customer') }}" data-guest="{{ t('admin.guest') }}"
  data-demo-notice="{{ t('admin.demo_notice') }}" data-total-label="{{ t('admin.total') }}"
  data-new-label="{{ t('admin.new') }}" data-reviewing-label="{{ t('admin.reviewing') }}"
- data-completed-label="{{ t('admin.completed') }}">
+ data-completed-label="{{ t('admin.completed') }}"
+ data-timeline-title="{{ t('timeline.title') }}"
+ data-timeline-created="{{ t('timeline.created') }}"
+ data-timeline-status-changed="{{ t('timeline.status_changed') }}"
+ data-timeline-transition="{{ t('timeline.transition') }}">
  <div class="flex flex-wrap items-end justify-between gap-4">
   <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('admin.title') }}</h1><p class="mt-2 text-muted">{{ t('admin.description') }}</p></div>
   <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-secondary" data-admin-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/account">{{ t('admin.back_account') }}</a></div>

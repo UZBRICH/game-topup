@@ -7,7 +7,30 @@ function element(tag, className, text) {
   return node;
 }
 
-function renderOrder(order, currencyUnit, labels, demoNote) {
+function renderTimeline(events, labels, timelineLabels) {
+  const details = element("details", "rounded-xl border border-line p-3");
+  details.append(element("summary", "cursor-pointer text-sm font-semibold", timelineLabels.title));
+  const list = element("ol", "mt-3 space-y-3 border-l border-line pl-4");
+  for (const event of events || []) {
+    const item = element("li", "space-y-1");
+    item.append(element("p", "text-sm font-semibold",
+      event.type === "created" ? timelineLabels.created : timelineLabels.statusChanged));
+    if (event.to_status) {
+      const from = labels[event.from_status] || event.from_status || "";
+      const to = labels[event.to_status] || event.to_status;
+      const transition = event.from_status
+        ? timelineLabels.transition.replace("{from}", from).replace("{to}", to)
+        : to;
+      item.append(element("p", "text-sm text-muted", transition));
+    }
+    if (event.at) item.append(element("time", "text-xs text-muted", new Date(event.at).toLocaleString()));
+    list.append(item);
+  }
+  details.append(list);
+  return details;
+}
+
+function renderOrder(order, currencyUnit, labels, demoNote, timelineLabels) {
   const card = element("article", "rounded-2xl border border-line bg-surface p-5 space-y-3");
   const top = element("div", "flex flex-wrap items-center justify-between gap-2");
   top.append(element("strong", "font-bold", order.order_number));
@@ -20,6 +43,7 @@ function renderOrder(order, currencyUnit, labels, demoNote) {
   }
   card.append(element("p", "text-xs text-muted", new Date(order.created_at).toLocaleString()));
   card.append(element("p", "text-xs text-muted", demoNote));
+  card.append(renderTimeline(order.timeline, labels, timelineLabels));
   return card;
 }
 
@@ -63,8 +87,16 @@ export function initAccountArea() {
           demo_completed: history.dataset.statusCompleted,
           demo_cancelled: history.dataset.statusCancelled,
         };
+        const timelineLabels = {
+          title: history.dataset.timelineTitle,
+          created: history.dataset.timelineCreated,
+          statusChanged: history.dataset.timelineStatusChanged,
+          transition: history.dataset.timelineTransition,
+        };
         list.replaceChildren();
-        for (const order of data.orders) list.append(renderOrder(order, history.dataset.currencyUnit || "UZS", labels, history.dataset.demoNote));
+        for (const order of data.orders) {
+          list.append(renderOrder(order, history.dataset.currencyUnit || "UZS", labels, history.dataset.demoNote, timelineLabels));
+        }
         empty.hidden = data.orders.length > 0;
       }
     })
