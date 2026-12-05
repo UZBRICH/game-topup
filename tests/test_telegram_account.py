@@ -55,3 +55,26 @@ def test_signature_using_reversed_hmac_key_is_rejected():
     values["hash"] = hmac.new(wrong_secret, check_string.encode(), hashlib.sha256).hexdigest()
     with pytest.raises(ValueError):
         validate_init_data(urlencode(values), token, now=1_700_000_010)
+
+
+def test_official_telegram_init_data_signature_example_is_accepted():
+    token = "5768337691:AAH5YkoiEuPk8-FZa32hStHTqXiLPtAEhx8"
+    values = {
+        "auth_date": "1662771648",
+        "query_id": "AAHdF6IQAAAAAN0XohDhrOrc",
+        "user": json.dumps(
+            {
+                "id": 279058397,
+                "first_name": "Vladislav",
+                "last_name": "Kibenko",
+                "username": "vdkfrost",
+                "language_code": "ru",
+                "is_premium": True,
+            },
+            separators=(",", ":"),
+        ),
+        "hash": "c501b71e775f74ce10e377dea85a7ea24ecd640b223ea86dfe453e0eaed2e2b2",
+    }
+    result = validate_init_data(urlencode(values), token, now=1_662_771_658)
+    assert result["telegram_user_id"] == 279058397
+    assert result["first_name"] == "Vladislav"
