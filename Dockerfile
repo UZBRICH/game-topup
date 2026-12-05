@@ -7,4 +7,5 @@ COPY . .
 # Build the storefront CSS (downloads the pinned, checksum-verified Tailwind CLI; removed afterwards).
 RUN python scripts/build_css.py && rm -rf bin
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Apply versioned schema changes before serving traffic. PORT is supplied by Render.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
