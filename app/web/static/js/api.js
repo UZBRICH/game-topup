@@ -1,6 +1,6 @@
 /**
- * Storefront API boundary. Demo checkout and tracking are connected to the backend;
- * real payment, account-session and support integrations remain deliberately disabled.
+ * Storefront API boundary. Demo checkout is connected; customer order history is private
+ * and loaded through the account API. Real payments and supplier actions remain disabled.
  */
 
 export class ContractNotAvailable extends Error {
@@ -48,12 +48,6 @@ export const api = {
     }),
   /** Promo codes are intentionally unavailable in preview mode. */
   validatePromo: unavailable("validatePromo"),
-  /** Looks up a preview order using its number and the checkout contact. */
-  trackOrder: ({ order_number, contact }) =>
-    request("/api/demo/orders/track", {
-      method: "POST",
-      body: JSON.stringify({ order_number, contact }),
-    }),
   signIn: unavailable("signIn"),
   register: unavailable("register"),
   sendSupportMessage: unavailable("sendSupportMessage"),
