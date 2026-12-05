@@ -1,0 +1,161 @@
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+import uuid
+
+import pytest
+
+from app.telegram import bot as telegram_bot
+
+
+class FakeResult:
+    def __init__(self, items):
+        self.items = items
+
+    def scalars(self):
+        return self
+
+    def all(self):
+        return self.items
+
+
+class FakeSession:
+    def __init__(self, matches=None):
+        self.matches = matches or []
+        self.execute_calls = 0
+        self.added = []
+        self.commit_calls = 0
+        self.rollback_calls = 0
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_):
+        return False
+
+    async def execute(self, _statement):
+        self.execute_calls += 1
+        return FakeResult(self.matches)
+
+    def add(self, item):
+        self.added.append(item)
+
+    async def commit(self):
+        self.commit_calls += 1
+
+    async def rollback(self):
+        self.rollback_calls += 1
+
+
+def make_message(*, sender_id=12345, contact_user_id=12345, phone="+998901234567"):
+    return SimpleNamespace(
+        contact=SimpleNamespace(user_id=contact_user_id, phone_number=phone),
+        from_user=SimpleNamespace(id=sender_id),
+        answer=AsyncMock(),
+    )
+
+
+@pytest.mark.asyncio
+async def test_contact_registration_uses_one_lookup_and_one_reply(monkeypatch):
+    session = FakeSession()
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message()
+
+    await telegram_bot.verify_contact(message)
+
+    assert session.execute_calls == 1
+    assert session.commit_calls == 1
+    assert len(session.added) == 2
+    assert isinstance(session.added[0], telegram_bot.User)
+    assert isinstance(session.added[1], telegram_bot.TelegramIdentity)
+    assert session.added[1].telegram_user_id == 12345
+    assert message.answer.await_count == 1
+    assert "verifying" in message.answer.await_args.args[0].lower()
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "verified" in message.answer.return_value.edit_text.await_args.args[0].lower()
+
+
+@pytest.mark.asyncio
+async def test_contact_update_rejects_phone_linked_to_another_user(monkeypatch):
+    identity = telegram_bot.TelegramIdentity(
+        user_id=uuid.uuid4(),
+        telegram_user_id=67890,
+        phone_number="+998901234567",
+        phone_verified_at=datetime.now(timezone.utc),
+    )
+    session = FakeSession(matches=[identity])
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message(sender_id=12345, contact_user_id=12345)
+
+    await telegram_bot.verify_contact(message)
+
+    assert session.execute_calls == 1
+    assert session.commit_calls == 0
+    assert message.answer.await_count == 1
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "already linked" in message.answer.return_value.edit_text.await_args.args[0].lower()
+
+
+@pytest.mark.asyncio
+async def test_contact_from_another_telegram_user_is_rejected_before_database(monkeypatch):
+    session = FakeSession()
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message(sender_id=12345, contact_user_id=67890)
+
+    await telegram_bot.verify_contact(message)
+
+    assert session.execute_calls == 0
+    assert session.commit_calls == 0
+    assert message.answer.await_count == 1
+    assert "own telegram phone number" in message.answer.await_args.args[0].lower()
+
+
+@pytest.mark.asyncio
+async def test_existing_telegram_identity_updates_without_creating_another_user(monkeypatch):
+    identity = telegram_bot.TelegramIdentity(
+        user_id=uuid.uuid4(),
+        telegram_user_id=12345,
+        phone_number="+998900000000",
+        phone_verified_at=datetime.now(timezone.utc),
+    )
+    session = FakeSession(matches=[identity])
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message(phone="+998901234567")
+
+    await telegram_bot.verify_contact(message)
+
+    assert session.execute_calls == 1
+    assert session.commit_calls == 1
+    assert session.added == []
+    assert identity.phone_number == "+998901234567"
+    assert message.answer.await_count == 1
+    assert message.answer.return_value.edit_text.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_empty_contact_phone_is_rejected_without_database_access(monkeypatch):
+    session = FakeSession()
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message(phone="   ")
+
+    await telegram_bot.verify_contact(message)
+
+    assert session.execute_calls == 0
+    assert session.commit_calls == 0
+    assert message.answer.await_count == 1
+    assert "did not provide a phone number" in message.answer.await_args.args[0].lower()
+
+
+@pytest.mark.asyncio
+async def test_database_error_is_reported_instead_of_silencing_the_bot(monkeypatch):
+    session = FakeSession()
+    session.execute = AsyncMock(side_effect=RuntimeError("database unavailable"))
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message()
+
+    await telegram_bot.verify_contact(message)
+
+    assert message.answer.await_count == 1
+    assert "verifying" in message.answer.await_args.args[0].lower()
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "could not verify" in message.answer.return_value.edit_text.await_args.args[0].lower()
