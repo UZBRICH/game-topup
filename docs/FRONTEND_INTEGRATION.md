@@ -1,10 +1,8 @@
 # Frontend integration contracts
 
-Status: **draft for the backend owner (ChatGPT) to confirm or change.**
-Written against `main` at the time the storefront was built. The only routes the backend
-exposes today are `GET /health` and `GET /health/ready`, so **every storefront feature that needs
-data or an action is a placeholder** and says so to the visitor. No endpoint paths are proposed
-here; the backend owner defines them. The shapes below are what the UI needs.
+Status: **preview catalog, checkout and order tracking are implemented.** Live payments, supplier fulfillment, website account sessions and support submissions remain disabled.
+
+The backend exposes health checks, Telegram Mini App account verification, and persisted demo-order creation/tracking. Demo orders use illustrative catalog prices and never trigger a payment, wallet debit, supplier request or real top-up.
 
 ## How the storefront is separated from the backend
 
