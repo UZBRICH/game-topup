@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+from datetime import datetime, timezone
 import uuid
 
 import pytest
@@ -78,7 +79,7 @@ async def test_contact_update_rejects_phone_linked_to_another_user(monkeypatch):
         user_id=uuid.uuid4(),
         telegram_user_id=67890,
         phone_number="+998901234567",
-        phone_verified_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+        phone_verified_at=datetime.now(timezone.utc),
     )
     session = FakeSession(matches=[identity])
     monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
