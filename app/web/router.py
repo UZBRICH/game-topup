@@ -20,7 +20,7 @@ from app.web.i18n import (
     format_uzs,
     translate,
 )
-from app.web.site import ORDERING_ENABLED, SITE_NAME
+from app.web.site import DEMO_MODE, SITE_NAME
 
 BASE_DIR = Path(__file__).parent
 
@@ -52,7 +52,7 @@ def _uzs(context, amount: int) -> str:
 templates.env.globals.update(
     t=_t,
     site_name=SITE_NAME,
-    ordering_enabled=ORDERING_ENABLED,
+    demo_mode=DEMO_MODE,
     language_names=LANGUAGE_NAMES,
     languages=LANGUAGES,
 )
