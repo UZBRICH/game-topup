@@ -207,5 +207,6 @@
   "admin.total": "So‘nggi buyurtmalar",
   "admin.new": "Yangi",
   "admin.reviewing": "Tekshiruvda",
-  "admin.completed": "Yakunlangan"
+  "admin.completed": "Yakunlangan",
+  "admin.limit_note": "Panel hozircha faqat eng so‘nggi 200 ta buyurtmani yuklaydi."
 }
