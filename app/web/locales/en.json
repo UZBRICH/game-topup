@@ -22,7 +22,7 @@
   "nav.open": "Open menu",
   "nav.close": "Close menu",
   "nav.language": "Language",
-  "notice.preview": "Ordering and payments are not enabled yet. You can browse games, but you cannot place an order.",
+  "notice.preview": "DEMO MODE: You can create preview orders, but no payment or real top-up will be made.",
   "hero.title": "Game top-up for Uzbekistan",
   "hero.lead": "Choose your game, enter your player ID and pay in UZS with Click or Payme.",
   "hero.cta": "Choose a game",
@@ -134,5 +134,11 @@
   "footer.pay": "Payments: Click and Payme",
   "footer.trademark": "Game names and logos are trademarks of their respective owners. This store is not affiliated with or endorsed by any game publisher.",
   "footer.nav": "Footer navigation",
-  "common.price_unavailable": "Price unavailable"
+  "common.price_unavailable": "Price unavailable",
+  "checkout.demo.payment_note": "Demo mode only. Choosing Click or Payme does not start a payment.",
+  "checkout.demo.success_title": "Demo order saved",
+  "checkout.demo.error_title": "Could not save demo order",
+  "checkout.demo.order_number": "Demo order number:",
+  "track.demo.success": "Demo order found — no payment was processed.",
+  "track.demo.error": "We couldn't find that demo order. Check the order number and contact details."
 }
