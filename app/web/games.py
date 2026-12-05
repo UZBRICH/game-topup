@@ -1,8 +1,7 @@
-"""Display data for the five launch games.
+"""Presentation data for games and digital-service catalogue cards.
 
-This is presentation data only: names, genre filter keys and which account fields the form
-shows. It carries no prices, stock or supplier information. The required account fields are
-indicative and must be confirmed against the backend/supplier contract.
+This module contains no prices, stock, supplier or fulfilment information. Entries without
+packages are catalogue previews only and cannot be purchased.
 """
 
 from __future__ import annotations
@@ -24,17 +23,22 @@ class Game:
     initials: str
     genre: str  # translation key suffix: genre.<genre>
     fields: tuple[GameField, ...]
+    cover: str | None = None
 
 
 GAMES: tuple[Game, ...] = (
-    Game("pubg-mobile", "PUBG Mobile", "PM", "battle_royale", (GameField("player_id", "field.player_id"),)),
-    Game(
-        "mobile-legends",
-        "Mobile Legends",
-        "ML",
-        "moba",
-        (GameField("user_id", "field.user_id"), GameField("zone_id", "field.zone_id", 10)),
-    ),
+    Game("pubg-mobile", "PUBG Mobile", "PM", "battle_royale",
+         (GameField("player_id", "field.player_id"),),
+         "https://www.pubgmobile.com/images/event/brandassets/down-logo1.png"),
+    Game("mobile-legends", "Mobile Legends: Bang Bang", "MLBB", "moba",
+         (GameField("user_id", "field.user_id"), GameField("zone_id", "field.zone_id", 10)),
+         "/static/images/games/mobile-legends.svg"),
+    Game("clash-of-clans", "Clash of Clans", "COC", "strategy",
+         (GameField("player_tag", "field.player_tag"),),
+         "/static/images/games/clash-of-clans.svg"),
+    Game("telegram", "Telegram", "TG", "digital_services",
+         (GameField("username", "field.telegram_username"),),
+         "/static/images/games/telegram.svg"),
     Game("free-fire", "Free Fire", "FF", "battle_royale", (GameField("player_id", "field.player_id"),)),
     Game("roblox", "Roblox", "RB", "sandbox", (GameField("username", "field.username"),)),
     Game("brawl-stars", "Brawl Stars", "BS", "action", (GameField("player_tag", "field.player_tag"),)),
