@@ -42,42 +42,41 @@ async def start_telegram_login(request: Request) -> dict:
     if not token:
         raise HTTPException(status_code=503, detail="Telegram sign-in is not configured")
 
-    bot = Bot(token=token)
-    try:
-        bot_user = await bot.get_me()
-    except Exception:
-        raise HTTPException(status_code=503, detail="Telegram bot is temporarily unavailable") from None
-    finally:
-        await bot.session.close()
-    if not bot_user.username:
-        raise HTTPException(status_code=503, detail="Telegram bot username is unavailable")
-
     redis = login_redis()
-    challenge = secrets.token_urlsafe(24)
-    key = challenge_key(challenge)
     client_host = request.client.host if request.client else "unknown"
     rate_key = f"game-topup:telegram-login-start:{client_host}"
     try:
         allowed = await redis.set(rate_key, "1", ex=10, nx=True)
         if not allowed:
             raise HTTPException(status_code=429, detail="Please wait before requesting another code")
+
+        bot = Bot(token=token)
+        try:
+            bot_user = await bot.get_me()
+        except Exception:
+            raise HTTPException(status_code=503, detail="Telegram bot is temporarily unavailable") from None
+        finally:
+            await bot.session.close()
+        if not bot_user.username:
+            raise HTTPException(status_code=503, detail="Telegram bot username is unavailable")
+
+        challenge = secrets.token_urlsafe(24)
         await redis.set(
-            key,
+            challenge_key(challenge),
             json.dumps({"created_at": int(time.time()), "attempts": 0}),
             ex=CHALLENGE_TTL_SECONDS,
         )
+        return {
+            "challenge": challenge,
+            "bot_url": f"https://t.me/{bot_user.username}?start=web_{challenge}",
+            "expires_in": CHALLENGE_TTL_SECONDS,
+        }
     except HTTPException:
         raise
     except Exception:
         raise HTTPException(status_code=503, detail="Telegram sign-in is temporarily unavailable") from None
     finally:
         await redis.aclose()
-
-    return {
-        "challenge": challenge,
-        "bot_url": f"https://t.me/{bot_user.username}?start=web_{challenge}",
-        "expires_in": CHALLENGE_TTL_SECONDS,
-    }
 
 
 @router.post("/telegram/verify")
