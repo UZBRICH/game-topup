@@ -166,6 +166,8 @@ function applyTranslations() {
     if (value) element.textContent = value;
   });
   document.querySelector("#demo-banner").textContent = t("demo");
+  document.querySelector("#account-title").textContent = t("account.guest");
+  document.querySelector("#profile-name").textContent = t("profile.guest");
   document.querySelector("#game-label").textContent = t("common.game");
   document.querySelector("#package-label").textContent = t("common.package");
   document.querySelector("#player-label").textContent = t("common.player");
@@ -361,7 +363,9 @@ if (tg) {
   tg.setHeaderColor?.(document.documentElement.classList.contains("dark") ? "#11101b" : "#f4f6fb");
   tg.setBackgroundColor?.(document.documentElement.classList.contains("dark") ? "#11101b" : "#f4f6fb");
   tg.onEvent?.("themeChanged", () => {
-    if (!localStorage.getItem("game-topup-theme")) {
+    let hasSavedTheme = false;
+    try { hasSavedTheme = Boolean(localStorage.getItem("game-topup-theme")); } catch { /* Continue with Telegram theme. */ }
+    if (!hasSavedTheme) {
       const nextTheme = tg.colorScheme === "light" ? "light" : "dark";
       window.GameTopUpTheme?.apply(nextTheme);
     }
