@@ -1,7 +1,6 @@
 """Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
@@ -12,6 +11,7 @@ from aiogram.types import (
 )
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
@@ -25,7 +25,7 @@ def _games_keyboard(lang: str) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text=f"{item['emoji']} {item['name']}", callback_data=f"game:{lang}:{slug}")]
         for slug, item in GAMES.items()
     ]
-    mini_app_url = os.getenv("MINI_APP_URL", "").strip()
+    mini_app_url = (get_settings().mini_app_url or "").strip()
     if mini_app_url.startswith("https://"):
         rows.append([InlineKeyboardButton(text=TEXT[lang]["open"], web_app=WebAppInfo(url=mini_app_url))])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -47,7 +47,7 @@ async def start(message: Message) -> None:
         one_time_keyboard=True,
     )
     await message.answer(
-        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\n"
+        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\\n"
         "Game Top-Up akkauntini yaratish uchun pastdagi tugma orqali o‘z telefon raqamingizni ulashing.",
         reply_markup=keyboard,
     )
@@ -164,7 +164,8 @@ async def back_to_games(callback: CallbackQuery) -> None:
 
 
 async def main() -> None:
-    token = os.getenv("BOT_TOKEN", "").strip()
+    settings = get_settings()
+    token = settings.bot_token.get_secret_value().strip() if settings.bot_token else ""
     if not token:
         raise RuntimeError("BOT_TOKEN is required to run the Telegram preview bot.")
     bot = Bot(token=token)
