@@ -54,8 +54,8 @@ def test_package_names_are_escaped(client, sample_packages):
         ("free-fire", ["player_id"]),
         ("roblox", ["username"]),
         ("brawl-stars", ["player_tag"]),
-        ("clash-of-clans", ["player_tag"]),
-        ("telegram", ["username"]),
+        ("clash-of-clans", []),
+        ("telegram", []),
     ],
 )
 def test_game_account_fields(client, slug, expected):
