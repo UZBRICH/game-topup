@@ -52,6 +52,7 @@ jobs:
             -e APP_SECRET_KEY=ci-only-secret-key-not-for-production \
             -e DATABASE_URL=postgresql+asyncpg://test:test@localhost:5432/test_db \
             -e REDIS_URL=redis://localhost:6379/15 \
+            -e RUN_MIGRATIONS_ON_START=false \
             "$IMAGE"
           for _ in $(seq 1 30); do
             curl -fsS http://localhost:8000/health >/dev/null 2>&1 && break
