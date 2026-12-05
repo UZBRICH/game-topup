@@ -1,5 +1,3 @@
-import { initTelegramLogin, initAccountSession } from "./telegram-login.js";
-
 export function initTelegramLogin() {
   const root = document.querySelector("[data-telegram-login]");
   if (!root) return;
