@@ -1,18 +1,204 @@
 const language = document.body.dataset.lang || "uz";
-const copy = {
-  uz: {title:"O‘yinni tanlang", package:"Paket", player:"O‘yinchi ID (namuna)", playerNote:"Faqat namuna ma’lumotidan foydalaning — ID hech qayerga yuborilmaydi.", preview:"Buyurtmani ko‘rish", demo:"DEMO — haqiqiy to‘lov yoki top-up mavjud emas", total:"Namunaviy narx", done:"Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi.", openFromTelegram:"Mini App’ni Telegram ichidagi bot tugmasi orqali oching.", accountError:"Akkauntni tekshirib bo‘lmadi. Mini App’ni bot ichidagi tugma orqali qayta oching."},
-  ru: {title:"Выберите игру", package:"Пакет", player:"ID игрока (пример)", playerNote:"Используйте только пример — ID никуда не отправляется.", preview:"Предпросмотр заказа", demo:"ДЕМО — реальные платежи и пополнения отключены", total:"Примерная цена", done:"Это только пример. Заказ не создан, оплата не выполнялась.", openFromTelegram:"Откройте Mini App кнопкой внутри Telegram-бота.", accountError:"Не удалось проверить аккаунт. Повторно откройте Mini App кнопкой бота."},
-  en: {title:"Choose a game", package:"Package", player:"Player ID (sample)", playerNote:"Use sample data only — your ID is not sent anywhere.", preview:"Preview order", demo:"DEMO — real payments and top-ups are disabled", total:"Sample price", done:"Preview only. No order was created and no payment was made.", openFromTelegram:"Open the Mini App using the button inside the Telegram bot.", accountError:"Could not verify your account. Reopen the Mini App using the bot button."}
+const translations = {
+  uz: {
+    "demo": "DEMO — haqiqiy to‘lovlar va o‘yin to‘ldirishlari mavjud emas",
+    "home.eyebrow": "SIZNING O‘YIN MARKAZINGIZ",
+    "home.title": "O‘yiningizni yangi bosqichga olib chiqing.",
+    "home.subtitle": "Sevimli o‘yinlaringiz va to‘ldirish namunalari — barchasi bir joyda.",
+    "home.trust": "Paketlarni ko‘ring va buyurtma namunasini tekshiring. Ilova hozir demo rejimida.",
+    "account.label": "O‘YINCHI AKKAUNTI",
+    "account.guest": "Akkauntingiz",
+    "account.checking": "Telegram akkaunti tekshirilmoqda…",
+    "account.open": "Akkauntingizni ulash uchun Mini App’ni Telegram botidagi tugma orqali oching.",
+    "account.unregistered": "Akkaunt hali ro‘yxatdan o‘tmagan.",
+    "account.verified": "Telefon tasdiqlandi. Xush kelibsiz, {name}!",
+    "account.error": "Akkauntni tekshirib bo‘lmadi. Mini App’ni bot tugmasi orqali qayta oching.",
+    "account.register": "Ro‘yxatdan o‘tish uchun botni ishga tushiring va o‘z telefon raqamingizni ulashing.",
+    "wallet.label": "DEMO HAMYON BALANSI",
+    "wallet.note": "Faqat namuna balansi. Haqiqiy mablag‘ emas va ishlatib bo‘lmaydi.",
+    "games.eyebrow": "KEYINGI O‘YINNI TANLANG",
+    "games.featured": "Mashhur o‘yinlar",
+    "games.title": "O‘yinni tanlang",
+    "games.subtitle": "O‘yinni va paketni tanlang, so‘ng buyurtma namunasini ko‘ring.",
+    "games.cta": "Tanlash",
+    "common.viewAll": "Barchasi ↗",
+    "common.game": "O‘yin",
+    "common.package": "Paket",
+    "common.player": "O‘yinchi ID (namuna)",
+    "common.playerNote": "Faqat namuna ma’lumotidan foydalaning — ID yuborilmaydi.",
+    "common.preview": "Buyurtmani ko‘rish",
+    "common.total": "Namuna narxi",
+    "common.done": "Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi.",
+    "common.order": "DEMO BUYURTMA",
+    "catalog.error": "Demo katalogni yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.",
+    "orders.eyebrow": "FAOLIYATINGIZ",
+    "orders.title": "Buyurtmalar",
+    "orders.emptyTitle": "Hozircha buyurtmalar yo‘q",
+    "orders.emptyText": "Demo buyurtmalaringiz tarixi mavjud bo‘lganda shu yerda ko‘rinadi.",
+    "orders.cta": "O‘yinlarni ko‘rish",
+    "profile.eyebrow": "O‘YINCHI SOZLAMALARI",
+    "profile.title": "Profil",
+    "profile.guest": "Telegram o‘yinchisi",
+    "profile.connect": "Telegram bot orqali akkauntni ulang.",
+    "profile.language": "Til",
+    "profile.theme": "Ko‘rinish",
+    "profile.demo": "Demo rejimi yoqilgan. Haqiqiy to‘lovlar va o‘yin to‘ldirishlari mavjud emas.",
+    "nav.home": "Bosh sahifa",
+    "nav.games": "O‘yinlar",
+    "nav.orders": "Buyurtmalar",
+    "nav.profile": "Profil",
+    "theme.light": "Yorug‘ rejim",
+    "theme.dark": "Tungi rejim"
+  },
+  ru: {
+    "demo": "ДЕМО — реальные платежи и пополнения отключены",
+    "home.eyebrow": "ВАШ ИГРОВОЙ ЦЕНТР",
+    "home.title": "Прокачай свою игру.",
+    "home.subtitle": "Любимые игры и предварительный просмотр пополнений в одном месте.",
+    "home.trust": "Выбирайте пакеты и просматривайте заказ. Сейчас приложение работает в демо-режиме.",
+    "account.label": "АККАУНТ ИГРОКА",
+    "account.guest": "Ваш аккаунт",
+    "account.checking": "Проверяем аккаунт Telegram…",
+    "account.open": "Откройте Mini App кнопкой в Telegram-боте, чтобы подключить аккаунт.",
+    "account.unregistered": "Аккаунт ещё не зарегистрирован.",
+    "account.verified": "Телефон подтверждён. Добро пожаловать, {name}!",
+    "account.error": "Не удалось проверить аккаунт. Откройте Mini App повторно кнопкой бота.",
+    "account.register": "Запустите бота и поделитесь своим номером телефона для регистрации.",
+    "wallet.label": "БАЛАНС ДЕМО-КОШЕЛЬКА",
+    "wallet.note": "Только демонстрационный баланс. Это не реальные и не расходуемые средства.",
+    "games.eyebrow": "ВЫБЕРИТЕ СЛЕДУЮЩУЮ ИГРУ",
+    "games.featured": "Популярные игры",
+    "games.title": "Выберите игру",
+    "games.subtitle": "Выберите игру и пакет, затем просмотрите заказ.",
+    "games.cta": "Выбрать",
+    "common.viewAll": "Все игры ↗",
+    "common.game": "Игра",
+    "common.package": "Пакет",
+    "common.player": "ID игрока (пример)",
+    "common.playerNote": "Используйте только пример — ID никуда не отправляется.",
+    "common.preview": "Предпросмотр заказа",
+    "common.total": "Примерная цена",
+    "common.done": "Это только пример. Заказ не создан, оплата не выполнялась.",
+    "common.order": "ДЕМО-ЗАКАЗ",
+    "catalog.error": "Не удалось загрузить демо-каталог. Попробуйте позже.",
+    "orders.eyebrow": "ВАША АКТИВНОСТЬ",
+    "orders.title": "Заказы",
+    "orders.emptyTitle": "Заказов пока нет",
+    "orders.emptyText": "История ваших демо-заказов появится здесь, когда станет доступна.",
+    "orders.cta": "Выбрать игру",
+    "profile.eyebrow": "НАСТРОЙКИ ИГРОКА",
+    "profile.title": "Профиль",
+    "profile.guest": "Игрок Telegram",
+    "profile.connect": "Подключите аккаунт через Telegram-бота.",
+    "profile.language": "Язык",
+    "profile.theme": "Оформление",
+    "profile.demo": "Включён демо-режим. Реальные платежи и пополнения недоступны.",
+    "nav.home": "Главная",
+    "nav.games": "Игры",
+    "nav.orders": "Заказы",
+    "nav.profile": "Профиль",
+    "theme.light": "Светлая тема",
+    "theme.dark": "Тёмная тема"
+  },
+  en: {
+    "demo": "DEMO — real payments and top-ups are disabled",
+    "home.eyebrow": "YOUR GAMING HUB",
+    "home.title": "Level up your game.",
+    "home.subtitle": "Your favorite games and top-up previews, all in one place.",
+    "home.trust": "Explore packages and preview your order. This Mini App is currently in demo mode.",
+    "account.label": "PLAYER ACCOUNT",
+    "account.guest": "Your account",
+    "account.checking": "Checking Telegram account…",
+    "account.open": "Open the Mini App from your Telegram bot to connect your account.",
+    "account.unregistered": "Your account is not registered yet.",
+    "account.verified": "Phone verified. Welcome, {name}!",
+    "account.error": "Could not verify your account. Reopen the Mini App using the bot button.",
+    "account.register": "Start the bot and share your own phone number to register.",
+    "wallet.label": "DEMO WALLET BALANCE",
+    "wallet.note": "Illustrative balance only. No real funds are stored or spendable.",
+    "games.eyebrow": "PICK YOUR NEXT MOVE",
+    "games.featured": "Featured games",
+    "games.title": "Choose a game",
+    "games.subtitle": "Select a game, choose a package and preview your order.",
+    "games.cta": "Select",
+    "common.viewAll": "View all ↗",
+    "common.game": "Game",
+    "common.package": "Package",
+    "common.player": "Player ID (sample)",
+    "common.playerNote": "Use sample data only — your ID is not sent anywhere.",
+    "common.preview": "Preview order",
+    "common.total": "Sample price",
+    "common.done": "Preview only. No order was created and no payment was made.",
+    "common.order": "DEMO ORDER",
+    "catalog.error": "Demo catalog could not be loaded. Please try again later.",
+    "orders.eyebrow": "YOUR ACTIVITY",
+    "orders.title": "Orders",
+    "orders.emptyTitle": "No orders yet",
+    "orders.emptyText": "Your demo order history will appear here when available.",
+    "orders.cta": "Explore games",
+    "profile.eyebrow": "PLAYER SETTINGS",
+    "profile.title": "Profile",
+    "profile.guest": "Telegram player",
+    "profile.connect": "Connect through the Telegram bot.",
+    "profile.language": "Language",
+    "profile.theme": "Appearance",
+    "profile.demo": "Demo mode is enabled. No real payments or top-ups are available.",
+    "nav.home": "Home",
+    "nav.games": "Games",
+    "nav.orders": "Orders",
+    "nav.profile": "Profile",
+    "theme.light": "Light mode",
+    "theme.dark": "Dark mode"
+  }
 };
-const t = copy[language] || copy.uz;
+
+const t = (key) => translations[language]?.[key] || translations.en[key] || key;
 const money = value => new Intl.NumberFormat(language === "en" ? "en-US" : language === "ru" ? "ru-RU" : "uz-UZ").format(value) + " UZS";
 const gameSelect = document.querySelector("#game-select");
 const packageSelect = document.querySelector("#package-select");
 const result = document.querySelector("#preview-result");
+const featuredGames = document.querySelector("#featured-games");
 let catalog;
 
+function applyTranslations() {
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const value = t(element.dataset.i18n);
+    if (value) element.textContent = value;
+  });
+  document.querySelector("#demo-banner").textContent = t("demo");
+  document.querySelector("#game-label").textContent = t("common.game");
+  document.querySelector("#package-label").textContent = t("common.package");
+  document.querySelector("#player-label").textContent = t("common.player");
+  document.querySelector("#player-note").textContent = t("common.playerNote");
+  document.querySelector("#preview-button").textContent = t("common.preview");
+  gameSelect.setAttribute("aria-label", t("common.game"));
+  packageSelect.setAttribute("aria-label", t("common.package"));
+  document.querySelector("#player-id").setAttribute("aria-label", t("common.player"));
+}
+
+function setActiveTab(name) {
+  document.querySelectorAll("[data-tab-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.tabPanel !== name;
+  });
+  document.querySelectorAll("[data-tab-target]").forEach(button => {
+    if (button.dataset.tabTarget === name) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+document.querySelectorAll("[data-tab-target]").forEach(button => {
+  button.addEventListener("click", () => setActiveTab(button.dataset.tabTarget));
+});
+
+document.querySelector("#language-button").addEventListener("click", () => {
+  const next = ({ uz: "ru", ru: "en", en: "uz" })[language] || "uz";
+  window.location.assign("/" + next + "/miniapp");
+});
+
 function fillPackages() {
-  const game = catalog.games.find(item => item.slug === gameSelect.value);
+  const game = catalog?.games.find(item => item.slug === gameSelect.value);
+  if (!game) return;
   packageSelect.replaceChildren(...game.packages.map(item => {
     const option = document.createElement("option");
     option.value = item.id;
@@ -22,15 +208,63 @@ function fillPackages() {
   result.classList.add("hidden");
 }
 
+function renderFeaturedGames() {
+  featuredGames.replaceChildren(...catalog.games.map((game, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "featured-game-card";
+    button.dataset.gameSlug = game.slug;
+    button.setAttribute("aria-label", game.name + " — " + t("games.cta"));
+
+    const art = document.createElement("span");
+    art.className = "featured-game-art tone-" + game.slug;
+    art.setAttribute("aria-hidden", "true");
+
+    const indexLabel = document.createElement("span");
+    indexLabel.className = "featured-game-index";
+    indexLabel.textContent = String(index + 1).padStart(2, "0");
+    art.append(indexLabel);
+
+    const emoji = document.createElement("span");
+    emoji.className = "featured-game-emoji";
+    emoji.textContent = game.emoji || "🎮";
+    art.append(emoji);
+
+    const details = document.createElement("span");
+    details.className = "featured-game-details";
+    const name = document.createElement("span");
+    name.className = "featured-game-name";
+    name.textContent = game.name;
+    const action = document.createElement("span");
+    action.className = "featured-game-action";
+    action.textContent = t("games.cta") + " ↗";
+    details.append(name, action);
+    button.append(art, details);
+    button.addEventListener("click", () => {
+      gameSelect.value = game.slug;
+      fillPackages();
+      setActiveTab("games");
+    });
+    return button;
+  }));
+}
+
 async function loadAccount() {
   const status = document.querySelector("#account-status");
   const wallet = document.querySelector("#wallet-panel");
   const help = document.querySelector("#account-help");
+  const title = document.querySelector("#account-title");
+  const profileName = document.querySelector("#profile-name");
+  const profileStatus = document.querySelector("#profile-status");
+  status.textContent = t("account.checking");
+
   const initData = window.Telegram?.WebApp?.initData || "";
   if (!initData) {
-    status.textContent = t.openFromTelegram;
+    status.textContent = t("account.open");
+    help.textContent = t("account.register");
     return;
   }
+
   try {
     const response = await fetch("/api/miniapp/account", {
       headers: { Authorization: "tma " + initData },
@@ -38,33 +272,66 @@ async function loadAccount() {
       cache: "no-store"
     });
     if (response.status === 401) {
-      status.textContent = t.accountError;
+      status.textContent = t("account.error");
+      profileStatus.textContent = t("account.error");
       return;
     }
     if (!response.ok) throw new Error("Account verification unavailable");
     const account = await response.json();
+
     if (!account.registered) {
-      status.textContent = "Account not registered yet.";
-      help.textContent = account.message || "Start the bot and share your own phone number.";
+      status.textContent = t("account.unregistered");
+      help.textContent = account.message || t("account.register");
+      profileStatus.textContent = t("account.unregistered");
       return;
     }
-    status.textContent = "✅ Phone verified. Welcome, " + (account.first_name || "player") + "!";
+
+    const firstName = account.first_name || "player";
+    title.textContent = firstName;
+    profileName.textContent = firstName;
+    status.textContent = t("account.verified").replace("{name}", firstName);
+    profileStatus.textContent = t("account.verified").replace("{name}", firstName);
     document.querySelector("#wallet-balance").textContent = money(account.demo_wallet.balance_uzs);
     wallet.classList.remove("hidden");
     help.textContent = account.demo_wallet.label;
   } catch {
-    status.textContent = t.accountError;
+    status.textContent = t("account.error");
+    profileStatus.textContent = t("account.error");
   }
 }
 
-document.querySelector("#demo-banner").textContent = t.demo;
-document.querySelector("#game-label").textContent = t.title;
-document.querySelector("#package-label").textContent = t.package;
-document.querySelector("#player-label").textContent = t.player;
-document.querySelector("#player-note").textContent = t.playerNote;
-document.querySelector("#preview-button").textContent = t.preview;
-gameSelect.setAttribute("aria-label", t.title);
-packageSelect.setAttribute("aria-label", t.package);
+function renderOrderPreview() {
+  if (!catalog) return;
+  const game = catalog.games.find(item => item.slug === gameSelect.value);
+  const pack = game?.packages.find(item => item.id === packageSelect.value);
+  if (!game || !pack) return;
+
+  const player = document.querySelector("#player-id").value.trim() || "DEMO-PLAYER-123";
+  result.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.className = "mb-3 font-display text-lg font-bold";
+  heading.textContent = "✦ " + t("common.order");
+
+  const details = document.createElement("p");
+  details.className = "mb-2 text-sm text-muted";
+  details.textContent = game.name + " · " + pack.name + " · " + player;
+
+  const total = document.createElement("p");
+  total.className = "mb-3 font-display text-lg font-bold";
+  total.textContent = t("common.total") + ": " + money(pack.price_uzs);
+
+  const note = document.createElement("p");
+  note.className = "text-sm leading-6 text-muted";
+  note.textContent = t("common.done");
+
+  result.append(heading, details, total, note);
+  result.classList.remove("hidden");
+}
+
+applyTranslations();
+gameSelect.addEventListener("change", fillPackages);
+document.querySelector("#preview-button").addEventListener("click", renderOrderPreview);
 
 fetch("/static/data/demo-catalog.json")
   .then(response => {
@@ -80,36 +347,24 @@ fetch("/static/data/demo-catalog.json")
       return option;
     }));
     fillPackages();
+    renderFeaturedGames();
   })
   .catch(() => {
-    document.querySelector("#demo-banner").textContent = "Demo catalog could not be loaded. Please try again later.";
+    document.querySelector("#demo-banner").textContent = t("catalog.error");
+    featuredGames.replaceChildren();
   });
 
-gameSelect.addEventListener("change", fillPackages);
-document.querySelector("#preview-button").addEventListener("click", () => {
-  if (!catalog) return;
-  const game = catalog.games.find(item => item.slug === gameSelect.value);
-  const pack = game.packages.find(item => item.id === packageSelect.value);
-  const player = document.querySelector("#player-id").value.trim() || "DEMO-PLAYER-123";
-  result.replaceChildren();
-  const heading = document.createElement("h2");
-  heading.className = "mb-3 text-lg font-bold";
-  heading.textContent = "🧾 DEMO ORDER";
-  const details = document.createElement("p");
-  details.className = "mb-2 text-sm";
-  details.textContent = game.name + " · " + pack.name + " · " + player;
-  const total = document.createElement("p");
-  total.className = "mb-3 font-semibold";
-  total.textContent = t.total + ": " + money(pack.price_uzs);
-  const note = document.createElement("p");
-  note.className = "text-sm text-muted";
-  note.textContent = t.done;
-  result.append(heading, details, total, note);
-  result.classList.remove("hidden");
-});
-
-if (window.Telegram?.WebApp) {
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.setHeaderColor?.(document.documentElement.classList.contains("dark") ? "#11101b" : "#f4f6fb");
+  tg.setBackgroundColor?.(document.documentElement.classList.contains("dark") ? "#11101b" : "#f4f6fb");
+  tg.onEvent?.("themeChanged", () => {
+    if (!localStorage.getItem("game-topup-theme")) {
+      const nextTheme = tg.colorScheme === "light" ? "light" : "dark";
+      window.GameTopUpTheme?.apply(nextTheme);
+    }
+  });
 }
 loadAccount();
