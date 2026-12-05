@@ -9,8 +9,8 @@ from fastapi import FastAPI
 
 from app.api.demo_orders import router as demo_orders_router
 from app.api.health import router as health_router
-from app.config import get_settings
 from app.api.telegram_account import router as telegram_account_router
+from app.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
 from app.telegram.bot import router as telegram_bot_router
