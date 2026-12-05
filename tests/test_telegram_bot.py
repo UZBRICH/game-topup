@@ -70,7 +70,9 @@ async def test_contact_registration_uses_one_lookup_and_one_reply(monkeypatch):
     assert isinstance(session.added[1], telegram_bot.TelegramIdentity)
     assert session.added[1].telegram_user_id == 12345
     assert message.answer.await_count == 1
-    assert "verified" in message.answer.await_args.args[0].lower()
+    assert "verifying" in message.answer.await_args.args[0].lower()
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "verified" in message.answer.return_value.edit_text.await_args.args[0].lower()
 
 
 @pytest.mark.asyncio
@@ -90,7 +92,8 @@ async def test_contact_update_rejects_phone_linked_to_another_user(monkeypatch):
     assert session.execute_calls == 1
     assert session.commit_calls == 0
     assert message.answer.await_count == 1
-    assert "already linked" in message.answer.await_args.args[0].lower()
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "already linked" in message.answer.return_value.edit_text.await_args.args[0].lower()
 
 
 @pytest.mark.asyncio
@@ -126,6 +129,7 @@ async def test_existing_telegram_identity_updates_without_creating_another_user(
     assert session.added == []
     assert identity.phone_number == "+998901234567"
     assert message.answer.await_count == 1
+    assert message.answer.return_value.edit_text.await_count == 1
 
 
 @pytest.mark.asyncio
@@ -140,3 +144,18 @@ async def test_empty_contact_phone_is_rejected_without_database_access(monkeypat
     assert session.commit_calls == 0
     assert message.answer.await_count == 1
     assert "did not provide a phone number" in message.answer.await_args.args[0].lower()
+
+
+@pytest.mark.asyncio
+async def test_database_error_is_reported_instead_of_silencing_the_bot(monkeypatch):
+    session = FakeSession()
+    session.execute = AsyncMock(side_effect=RuntimeError("database unavailable"))
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    message = make_message()
+
+    await telegram_bot.verify_contact(message)
+
+    assert message.answer.await_count == 1
+    assert "verifying" in message.answer.await_args.args[0].lower()
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "could not verify" in message.answer.return_value.edit_text.await_args.args[0].lower()
