@@ -60,7 +60,7 @@ export function validateForm(form) {
   return invalid;
 }
 
-/** Generic forms (tracking, sign in, register, support): validate, then call the api layer. */
+/** Generic forms (sign in, register, support): validate, then call the api layer. */
 export function initForms() {
   for (const form of document.querySelectorAll("[data-form]")) {
     for (const input of fieldsOf(form)) input.addEventListener("input", () => clearError(input));
@@ -75,12 +75,6 @@ export function initForms() {
       }
       try {
         const result = await api[form.dataset.action](Object.fromEntries(new FormData(form)));
-        if (form.dataset.action === "trackOrder" && status) {
-          status.querySelector("[data-status-title]").textContent = form.dataset.msgSuccess;
-          status.querySelector("[data-status-message]").textContent =
-            `${result.game} — ${result.package}. ${result.order_number}: ${result.status}.`;
-          status.hidden = false;
-        }
       } catch (error) {
         if (status) {
           const title = status.querySelector("[data-status-title]");

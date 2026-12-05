@@ -129,6 +129,11 @@ async def account(request: Request):
     return render(request, "pages/account.html")
 
 
+@router.get("/admin", response_class=HTMLResponse)
+async def admin_dashboard(request: Request):
+    return render(request, "pages/admin.html")
+
+
 @router.get("/account/login", response_class=HTMLResponse)
 async def login(request: Request):
     return render(request, "pages/login.html")
@@ -150,7 +155,7 @@ async def not_found(request: Request, rest: str):
 
 
 root_router = APIRouter()
-NOINDEX_PAGES = ("checkout", "track", "account", "support")
+NOINDEX_PAGES = ("checkout", "track", "account", "admin", "support")
 
 
 @root_router.get("/", include_in_schema=False)

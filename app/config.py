@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     telegram_webhook_secret: SecretStr | None = None
     telegram_webhook_url: str | None = None
     mini_app_url: str | None = None
+    admin_phone_number: str | None = None
+    admin_telegram_username: str | None = None
 
     @field_validator("session_ttl_seconds")
     @classmethod

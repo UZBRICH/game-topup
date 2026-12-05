@@ -5,7 +5,7 @@
 {% block description %}{{ t('meta.checkout.description') }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{{ t('checkout.title') }}</h1>
-<p class="mt-2 text-muted">{{ t('checkout.guest') }}</p>
+<p class="mt-2 text-muted">{{ t('checkout.guest') }} <a class="font-semibold underline" href="/{{ lang }}/account/login">{{ t('account.login') }}</a></p>
 
 <form class="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr]" novalidate data-checkout-form data-action="createOrder"
       data-msg-required="{{ t('form.required') }}" data-msg-email="{{ t('form.email') }}"

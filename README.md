@@ -73,3 +73,26 @@ live checkout features are not enabled by this sign-in change.
 No payment or supplier integration is enabled. Never commit real credentials.
 
 See `docs/` for architecture, database, security and development notes.
+
+
+## Customer order privacy and operator access
+
+Signed-in customers see only preview orders created while their verified Telegram session is active.
+Guest checkout remains available, but guest orders are not linked to a customer cabinet. Public
+order-number plus phone/email lookup is disabled; `/api/account/orders` filters by the signed
+session's user ID.
+
+The operator role is bootstrapped only when a verified Telegram account matches BOTH private
+Render environment variables:
+
+- `ADMIN_PHONE_NUMBER`: the phone number shared by the owner through Telegram contact verification.
+- `ADMIN_TELEGRAM_USERNAME`: the owner's Telegram username without the leading at-sign.
+
+Set these values in the Render service environment, not in source code. The Telegram username is
+captured from Telegram-authenticated bot updates / Mini App initData; a value typed into a website
+form is never trusted. After setting them, the owner should sign in again through the Telegram
+website-login flow. The existing `admin_users` role record is then created as `operator`.
+
+The operator dashboard is `/uz/admin` (also `/ru/admin` and `/en/admin`). It can view all demo
+orders and change only demo statuses. It does not process payments, refunds, supplier requests or
+real top-ups. Every status change is written to the immutable admin audit log.

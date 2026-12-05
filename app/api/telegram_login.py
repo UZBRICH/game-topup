@@ -16,6 +16,7 @@ from app.config import get_settings
 from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
+from app.services.account_access import ensure_operator
 from app.services.telegram_login import (
     challenge_key,
     code_digest,
@@ -115,8 +116,10 @@ async def verify_telegram_login(payload: VerifyTelegramCode, response: Response)
             )
             identity = identity_result.scalar_one_or_none()
             user = await session.get(User, user_id)
-            if identity is None or user is None:
+            if identity is None or user is None or identity.phone_verified_at is None:
                 raise HTTPException(status_code=403, detail="This Telegram account is not registered")
+            await ensure_operator(session, user, identity)
+            await session.commit()
     except HTTPException:
         raise
     except Exception:
@@ -152,11 +155,22 @@ async def current_account(request: Request) -> dict:
             select(TelegramIdentity).where(TelegramIdentity.user_id == user_id)
         )
         identity = result.scalar_one_or_none()
+        if identity is None or identity.phone_verified_at is None:
+            return {"authenticated": False}
+        admin = await ensure_operator(session, user, identity)
+        if admin is None:
+            from app.models.entities import AdminUser
+            admin_result = await session.execute(select(AdminUser).where(AdminUser.user_id == user_id))
+            admin = admin_result.scalar_one_or_none()
+        await session.commit()
         return {
-            "authenticated": identity is not None,
+            "authenticated": True,
             "account_id": str(user.id),
-            "telegram_linked": identity is not None,
-            "phone_verified": identity is not None and identity.phone_verified_at is not None,
+            "telegram_linked": True,
+            "phone_verified": True,
+            "phone_number": identity.phone_number,
+            "telegram_username": identity.telegram_username,
+            "role": admin.role if admin and admin.role == "operator" else "customer",
             "preferred_language": user.preferred_language,
         }
 
