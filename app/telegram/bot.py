@@ -150,8 +150,9 @@ async def verify_contact(message: Message) -> None:
                     else:
                         # Do not disguise unrelated database constraint failures as phone conflicts.
                         raise
-    except Exception:
-        logger.exception("Telegram contact verification failed.")
+    except Exception as exc:
+        # Do not log exception text: database errors can include bound phone-number parameters.
+        logger.error("Telegram contact verification failed (%s).", type(exc).__name__)
         await status_message.edit_text(
             "⚠️ I could not verify your contact right now. Please try sharing it again in a moment."
         )
