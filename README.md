@@ -56,10 +56,18 @@ Render's free Web Service may sleep when idle, so the first Telegram message aft
 take longer while the service wakes up.
 
 Open the Mini App directly at `/uz/miniapp`, `/ru/miniapp` or `/en/miniapp` for browser preview.
-The Mini App currently displays demo data only; Telegram `initData` is not used for authentication.
-Before adding real accounts, orders or payments, validate Telegram `initData` server-side and add
-appropriate authorization, CSRF and rate-limit protections. Never trust client-provided Telegram
-user data.
+The Mini App validates Telegram `initData` server-side with `BOT_TOKEN` and matches the signed
+Telegram user ID to a phone-verified `telegram_identities` record. Open it from the bot's HTTPS
+Mini App button; a normal browser preview has no Telegram identity. Keep migration
+`0002_telegram_identity` applied to the same PostgreSQL database used by the bot and web service.
+Never trust client-provided Telegram user data.
+
+Website sign-in is available at `/{lang}/account/login` through a Telegram-delivered one-time code:
+request a code, open the generated bot deep link, and enter the code on the website. The code expires
+after five minutes, is single-use, and allows five attempts. The bot only issues it to an already
+phone-verified Telegram identity. Redis (`REDIS_URL`) is required for these short-lived challenges.
+A signed, HttpOnly session cookie is issued after verification; account-linked order history and
+live checkout features are not enabled by this sign-in change.
 
 ## Safety
 
