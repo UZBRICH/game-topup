@@ -11,6 +11,7 @@ from sqlalchemy import desc, select
 from app.database import SessionLocal
 from app.models.entities import AdminLog, AdminUser, DemoOrder
 from app.services.account_access import require_operator
+from app.services.orders.demo_timeline import load_demo_order_timelines
 
 router = APIRouter(prefix="/api/admin", tags=["admin-operator"])
 Operator = dict
@@ -27,6 +28,7 @@ async def all_demo_orders(_: Operator = Depends(require_operator)) -> dict:
             select(DemoOrder).order_by(desc(DemoOrder.created_at)).limit(200)
         )
         orders = result.scalars().all()
+        timelines = await load_demo_order_timelines(session, orders)
         return {
             "orders": [
                 {
@@ -42,6 +44,7 @@ async def all_demo_orders(_: Operator = Depends(require_operator)) -> dict:
                     "status": order.status,
                     "payment_method": order.payment_method,
                     "created_at": order.created_at.isoformat(),
+                    "timeline": timelines.get(str(order.id), []),
                 }
                 for order in orders
             ]
@@ -63,6 +66,8 @@ async def update_demo_order_status(
             raise HTTPException(status_code=404, detail="Order not found")
 
         previous_status = order.status
+        if previous_status == payload.status:
+            return {"order_number": order.order_number, "status": order.status, "demo": True}
         order.status = payload.status
         admin = await session.get(AdminUser, operator["admin_user_id"])
         if admin is None:
