@@ -68,6 +68,13 @@ async def verify_contact(message: Message) -> None:
         return
 
     phone = contact.phone_number.strip()
+    if not phone:
+        await message.answer(
+            "Telegram did not provide a phone number. Please share your contact again.",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+        return
+
     now = datetime.now(timezone.utc)
     conflict = False
 
@@ -132,11 +139,14 @@ async def verify_contact(message: Message) -> None:
                     (item for item in retry_matches if item.phone_number == phone),
                     None,
                 )
-                conflict = (
-                    retry_identity is None
-                    or retry_phone_owner is None
-                    or retry_phone_owner.telegram_user_id != sender.id
-                )
+                if retry_phone_owner is not None and retry_phone_owner.telegram_user_id != sender.id:
+                    conflict = True
+                elif retry_identity is not None and retry_identity.phone_number == phone:
+                    # A duplicate update for this same user was committed concurrently.
+                    conflict = False
+                else:
+                    # Do not misreport unrelated database constraint failures as phone conflicts.
+                    raise
 
     if conflict:
         await message.answer(
