@@ -20,11 +20,12 @@
           "name": "660 UC",
           "price_uzs": 145000
         }
-      ]
+      ],
+      "cover": "https://www.pubgmobile.com/images/event/brandassets/down-logo1.png"
     },
     {
       "slug": "mobile-legends",
-      "name": "Mobile Legends",
+      "name": "Mobile Legends: Bang Bang",
       "emoji": "⚔️",
       "packages": [
         {
@@ -42,7 +43,22 @@
           "name": "257 Diamonds",
           "price_uzs": 52000
         }
-      ]
+      ],
+      "cover": "/static/images/games/mobile-legends.svg"
+    },
+    {
+      "slug": "clash-of-clans",
+      "name": "Clash of Clans",
+      "emoji": "🛡️",
+      "cover": "/static/images/games/clash-of-clans.svg",
+      "packages": []
+    },
+    {
+      "slug": "telegram",
+      "name": "Telegram",
+      "emoji": "✈️",
+      "cover": "/static/images/games/telegram.svg",
+      "packages": []
     },
     {
       "slug": "free-fire",

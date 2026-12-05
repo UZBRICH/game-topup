@@ -29,9 +29,9 @@
   "hero.trust.pay": "Click and Payme",
   "hero.trust.currency": "Prices in UZS",
   "hero.trust.guest": "No account needed",
-  "catalog.title": "Games",
-  "catalog.search.label": "Search games",
-  "catalog.search.placeholder": "Search by game name",
+  "catalog.title": "Games & services",
+  "catalog.search.label": "Search games and services",
+  "catalog.search.placeholder": "Search a game or service",
   "catalog.filter.label": "Filter by genre",
   "catalog.filter.all": "All",
   "catalog.count": "{count} games shown",
@@ -51,7 +51,7 @@
   "game.packages.legend": "{game} packages",
   "game.packages.title": "Choose a package",
   "game.packages.empty.title": "Packages are not available yet",
-  "game.packages.empty.body": "The catalog is not connected, so prices cannot be shown. Check back soon.",
+  "game.packages.empty.body": "This section is being prepared. Packages and real orders are not available yet.",
   "game.account.title": "Your game account",
   "game.account.hint": "Check your details carefully before you pay.",
   "field.player_id": "Player ID",
@@ -156,5 +156,10 @@
   "login.telegram.success": "You are signed in. Redirecting…",
   "login.telegram.register_note": "You must first register with the bot and verify your own phone number.",
   "account.telegram.signed_in": "You are signed in with your verified Telegram account.",
-  "account.telegram.sign_out": "Sign out"
+  "account.telegram.sign_out": "Sign out",
+  "genre.strategy": "Strategy",
+  "genre.digital_services": "Digital services",
+  "game.clash-of-clans.blurb": "Build your village and plan strategic battles.",
+  "game.telegram.blurb": "Telegram Stars and Premium services. Preview only for now.",
+  "field.telegram_username": "Telegram username (sample)"
 }

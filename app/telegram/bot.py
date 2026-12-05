@@ -332,8 +332,13 @@ async def choose_game(callback: CallbackQuery) -> None:
         for package_id, name, price in game["packages"]
     ]
     rows.append([InlineKeyboardButton(text=TEXT[lang]["back"], callback_data=f"back:{lang}")])
+    message_text = (
+        TEXT[lang]["packages"].format(game=game["name"])
+        if game["packages"]
+        else TEXT[lang]["coming_soon"].format(game=game["name"])
+    )
     await callback.message.edit_text(
-        TEXT[lang]["packages"].format(game=game["name"]),
+        message_text,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
     )
     await callback.answer()

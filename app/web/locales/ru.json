@@ -29,9 +29,9 @@
   "hero.trust.pay": "Click и Payme",
   "hero.trust.currency": "Цены в сумах",
   "hero.trust.guest": "Регистрация не нужна",
-  "catalog.title": "Игры",
-  "catalog.search.label": "Поиск игр",
-  "catalog.search.placeholder": "Поиск по названию игры",
+  "catalog.title": "Игры и сервисы",
+  "catalog.search.label": "Поиск игр и сервисов",
+  "catalog.search.placeholder": "Название игры или сервиса",
   "catalog.filter.label": "Фильтр по жанру",
   "catalog.filter.all": "Все",
   "catalog.count": "Показано игр: {count}",
@@ -51,7 +51,7 @@
   "game.packages.legend": "Пакеты {game}",
   "game.packages.title": "Выберите пакет",
   "game.packages.empty.title": "Пакеты пока недоступны",
-  "game.packages.empty.body": "Каталог ещё не подключён, поэтому цены показать нельзя. Загляните позже.",
+  "game.packages.empty.body": "Этот раздел готовится. Пакеты и реальные заказы пока недоступны.",
   "game.account.title": "Ваш игровой аккаунт",
   "game.account.hint": "Перед оплатой внимательно проверьте данные.",
   "field.player_id": "Игровой ID",
@@ -156,5 +156,10 @@
   "login.telegram.success": "Вы вошли. Перенаправляем…",
   "login.telegram.register_note": "Сначала зарегистрируйтесь у бота и подтвердите свой номер телефона.",
   "account.telegram.signed_in": "Вы вошли через подтверждённый аккаунт Telegram.",
-  "account.telegram.sign_out": "Выйти"
+  "account.telegram.sign_out": "Выйти",
+  "genre.strategy": "Стратегия",
+  "genre.digital_services": "Цифровые сервисы",
+  "game.clash-of-clans.blurb": "Строительство деревни и стратегические сражения.",
+  "game.telegram.blurb": "Сервисы Telegram Stars и Premium. Пока доступен только просмотр.",
+  "field.telegram_username": "Имя пользователя Telegram (пример)"
 }

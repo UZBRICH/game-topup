@@ -54,12 +54,38 @@ def test_package_names_are_escaped(client, sample_packages):
         ("free-fire", ["player_id"]),
         ("roblox", ["username"]),
         ("brawl-stars", ["player_tag"]),
+        ("clash-of-clans", ["player_tag"]),
+        ("telegram", ["username"]),
     ],
 )
 def test_game_account_fields(client, slug, expected):
     html = client.get(f"/en/games/{slug}").text
     names = re.findall(r'<input class="input" id="acct-\w+" name="(\w+)"', html)
     assert names == expected
+
+
+def test_new_catalog_entries_are_preview_only(client):
+    clash = client.get("/en/games/clash-of-clans").text
+    telegram = client.get("/en/games/telegram").text
+    assert "Packages are not available yet" in clash
+    assert "Packages are not available yet" in telegram
+    assert 'id="acct-username"' not in telegram
+
+
+def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):
+    home = client.get("/en/").text
+    miniapp_js = client.get("/static/js/miniapp.js").text
+    catalog = client.get("/static/data/demo-catalog.json").json()
+    covers = {game["slug"]: game.get("cover") for game in catalog["games"]}
+    assert "down-logo1.png" in home
+    assert "/static/images/games/mobile-legends.svg" in home
+    assert "/static/images/games/clash-of-clans.svg" in home
+    assert "/static/images/games/telegram.svg" in home
+    assert covers["pubg-mobile"].endswith("down-logo1.png")
+    assert covers["mobile-legends"] == "/static/images/games/mobile-legends.svg"
+    assert covers["clash-of-clans"] == "/static/images/games/clash-of-clans.svg"
+    assert covers["telegram"] == "/static/images/games/telegram.svg"
+    assert "featured-game-logo" in miniapp_js
 
 
 def test_checkout_offers_demo_payment_choices_without_starting_payment(client):
