@@ -4,13 +4,13 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import os
 import time
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Header, HTTPException
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
@@ -26,7 +26,7 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
     if len(values) != len(pairs) or "hash" not in values or "auth_date" not in values or "user" not in values:
         raise ValueError("Malformed Telegram initData")
     supplied_hash = values.pop("hash")
-    check_string = "\n".join(f"{key}={value}" for key, value in sorted(values.items()))
+    check_string = "\\n".join(f"{key}={value}" for key, value in sorted(values.items()))
     secret_key = hmac.new(bot_token.encode(), b"WebAppData", hashlib.sha256).digest()
     expected_hash = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected_hash, supplied_hash):
@@ -42,12 +42,16 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
         raise ValueError("Expired Telegram initData")
     if telegram_user_id <= 0:
         raise ValueError("Invalid Telegram user ID")
-    return {"telegram_user_id": telegram_user_id, "first_name": str(telegram_user.get("first_name", ""))[:120]}
+    return {
+        "telegram_user_id": telegram_user_id,
+        "first_name": str(telegram_user.get("first_name", ""))[:120],
+    }
 
 
 @router.get("/account")
 async def miniapp_account(authorization: str = Header(default="")) -> dict:
-    token = os.getenv("BOT_TOKEN", "").strip()
+    settings = get_settings()
+    token = settings.bot_token.get_secret_value().strip() if settings.bot_token else ""
     if not token:
         raise HTTPException(status_code=503, detail="Telegram account login is not configured")
     if not authorization.startswith("tma "):
@@ -71,6 +75,8 @@ async def miniapp_account(authorization: str = Header(default="")) -> dict:
                 "message": "Share your own phone number with the Game Top-Up bot to finish registration.",
             }
         user = await session.get(User, linked.user_id)
+        if user is None:
+            raise HTTPException(status_code=409, detail="Linked account is unavailable")
         return {
             "registered": True,
             "phone_verified": True,
