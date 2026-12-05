@@ -23,7 +23,7 @@
 </head>
 <body class="min-h-screen bg-paper font-sans text-ink antialiased">
   <a class="skip-link" href="#main">{{ t('nav.skip') }}</a>
-  {% if not ordering_enabled %}<div class="bg-ink text-white" role="note"><p class="mx-auto max-w-6xl px-4 py-2 text-sm sm:px-6">{{ t('notice.preview') }}</p></div>{% endif %}
+  {% if demo_mode %}<div class="bg-ink text-white" role="note"><p class="mx-auto max-w-6xl px-4 py-2 text-sm sm:px-6">{{ t('notice.preview') }}</p></div>{% endif %}
   {% include "components/header.html" %}
   <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">{% block content %}{% endblock %}</main>
   {% include "components/footer.html" %}
