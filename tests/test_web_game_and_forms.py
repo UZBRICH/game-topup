@@ -123,3 +123,28 @@ def test_account_and_tracking_pages_show_private_order_history_ui(client):
     assert 'data-order-history' in tracking
     assert '<form' not in tracking
     assert 'data-admin-dashboard' in admin
+
+
+@pytest.mark.parametrize(
+    ("lang", "search_label", "refresh_label"),
+    [
+        ("uz", "Buyurtmalarni qidirish", "Yangilash"),
+        ("ru", "Поиск заказов", "Обновить"),
+        ("en", "Search orders", "Refresh"),
+    ],
+)
+def test_operator_dashboard_has_localized_search_filters_and_metrics(client, lang, search_label, refresh_label):
+    html = client.get(f"/{lang}/admin").text
+    assert 'data-admin-search' in html
+    assert 'data-admin-filter' in html
+    assert 'data-admin-metrics' in html
+    assert 'data-admin-refresh' in html
+    assert search_label in html
+    assert refresh_label in html
+
+
+def test_operator_dashboard_search_uses_safe_text_rendering(client):
+    script = client.get("/static/js/admin.js").text
+    assert "toLocaleLowerCase" in script
+    assert "textContent" in script
+    assert "innerHTML" not in script
