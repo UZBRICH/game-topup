@@ -131,7 +131,7 @@ async def telegram_website_login(message: Message, command: CommandObject) -> No
                     "and verify your own phone number first."
                 )
                 return
-            identity.telegram_username = (sender.username or "").lstrip("@")[:64] or None
+            identity.telegram_username = (getattr(sender, "username", None) or "").lstrip("@")[:64] or None
             await session.commit()
             user = await session.get(User, identity.user_id)
             if user is None:
@@ -243,13 +243,13 @@ async def verify_contact(message: Message) -> None:
                         user_id=user.id,
                         telegram_user_id=sender.id,
                         phone_number=phone,
-                        telegram_username=(sender.username or "").lstrip("@")[:64] or None,
+                        telegram_username=(getattr(sender, "username", None) or "").lstrip("@")[:64] or None,
                         phone_verified_at=now,
                     )
                 )
             else:
                 identity.phone_number = phone
-                identity.telegram_username = (sender.username or "").lstrip("@")[:64] or None
+                identity.telegram_username = (getattr(sender, "username", None) or "").lstrip("@")[:64] or None
                 identity.phone_verified_at = now
 
             if not conflict:
