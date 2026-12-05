@@ -140,5 +140,21 @@
   "checkout.demo.error_title": "Не удалось сохранить демо-заказ",
   "checkout.demo.order_number": "Номер демо-заказа:",
   "track.demo.success": "Демо-заказ найден — оплата не выполнялась.",
-  "track.demo.error": "Демо-заказ не найден. Проверьте номер заказа и контактные данные."
+  "track.demo.error": "Демо-заказ не найден. Проверьте номер заказа и контактные данные.",
+  "login.telegram.title": "Войти через Telegram",
+  "login.telegram.body": "Откройте нашего Telegram-бота. Он отправит одноразовый код из 6 цифр. Введите его здесь.",
+  "login.telegram.start": "Получить код в Telegram",
+  "login.telegram.open": "Открыть Telegram-бота",
+  "login.telegram.code": "Код из 6 цифр от Telegram",
+  "login.telegram.verify": "Подтвердить код и войти",
+  "login.telegram.starting": "Подготавливаем защищённую ссылку Telegram…",
+  "login.telegram.sent": "Откройте бота, нажмите Start, если потребуется, и введите полученный код.",
+  "login.telegram.start_error": "Не удалось начать вход через Telegram. Попробуйте ещё раз.",
+  "login.telegram.verifying": "Проверяем код…",
+  "login.telegram.verify_error": "Не удалось проверить код. Попробуйте ещё раз.",
+  "login.telegram.invalid_code": "Введите 6-значный код, отправленный ботом.",
+  "login.telegram.success": "Вы вошли. Перенаправляем…",
+  "login.telegram.register_note": "Сначала зарегистрируйтесь у бота и подтвердите свой номер телефона.",
+  "account.telegram.signed_in": "Вы вошли через подтверждённый аккаунт Telegram.",
+  "account.telegram.sign_out": "Выйти"
 }
