@@ -29,9 +29,9 @@
   "hero.trust.pay": "Click va Payme",
   "hero.trust.currency": "Narxlar soʻmda",
   "hero.trust.guest": "Roʻyxatdan oʻtish shart emas",
-  "catalog.title": "Oʻyinlar",
-  "catalog.search.label": "Oʻyinlarni qidirish",
-  "catalog.search.placeholder": "Oʻyin nomi boʻyicha qidiring",
+  "catalog.title": "Oʻyinlar va xizmatlar",
+  "catalog.search.label": "Oʻyin va xizmatlarni qidirish",
+  "catalog.search.placeholder": "Oʻyin yoki xizmat nomi",
   "catalog.filter.label": "Janr boʻyicha saralash",
   "catalog.filter.all": "Hammasi",
   "catalog.count": "Koʻrsatilgan oʻyinlar: {count}",
@@ -51,7 +51,7 @@
   "game.packages.legend": "{game} paketlari",
   "game.packages.title": "Paketni tanlang",
   "game.packages.empty.title": "Paketlar hozircha mavjud emas",
-  "game.packages.empty.body": "Katalog hali ulanmagan, shuning uchun narxlarni koʻrsatib boʻlmaydi. Keyinroq qayta urinib koʻring.",
+  "game.packages.empty.body": "Bu bo‘lim tayyorlanmoqda. Hozircha paketlar va haqiqiy buyurtmalar mavjud emas.",
   "game.account.title": "Oʻyin akkauntingiz",
   "game.account.hint": "Toʻlashdan oldin ma’lumotlarni diqqat bilan tekshiring.",
   "field.player_id": "Oʻyinchi ID",
@@ -156,5 +156,10 @@
   "login.telegram.success": "Tizimga kirdingiz. Sahifa ochilmoqda…",
   "login.telegram.register_note": "Avval botda ro‘yxatdan o‘ting va o‘z telefon raqamingizni tasdiqlang.",
   "account.telegram.signed_in": "Tasdiqlangan Telegram akkauntingiz orqali tizimga kirdingiz.",
-  "account.telegram.sign_out": "Chiqish"
+  "account.telegram.sign_out": "Chiqish",
+  "genre.strategy": "Strategiya",
+  "genre.digital_services": "Raqamli xizmatlar",
+  "game.clash-of-clans.blurb": "Qishloq qurish va strategik janglar.",
+  "game.telegram.blurb": "Telegram Stars va Premium xizmatlari. Hozircha faqat ko‘rib chiqish.",
+  "field.telegram_username": "Telegram foydalanuvchi nomi (namuna)"
 }
