@@ -1,6 +1,8 @@
 """FastAPI application and optional Telegram webhook lifecycle."""
-from contextlib import asynccontextmanager
+import asyncio
 import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 from aiogram import Bot, Dispatcher
 from fastapi import FastAPI
@@ -19,6 +21,15 @@ logger = logging.getLogger(__name__)
 WEBHOOK_SECRET_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
 
 
+def run_database_migrations() -> None:
+    """Apply pending Alembic migrations before the application accepts traffic."""
+    from alembic import command
+    from alembic.config import Config
+
+    alembic_config = Path(__file__).resolve().parents[1] / "alembic.ini"
+    command.upgrade(Config(str(alembic_config)), "head")
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     configure_logging()
@@ -27,6 +38,15 @@ async def lifespan(application: FastAPI):
     application.state.telegram_webhook_secret = None
 
     settings = get_settings()
+    if settings.run_migrations_on_start:
+        logger.info("Applying database migrations before serving requests.")
+        try:
+            await asyncio.to_thread(run_database_migrations)
+        except Exception:
+            logger.exception("Database migrations failed; refusing to start application.")
+            raise
+        logger.info("Database migrations completed.")
+
     token = settings.bot_token.get_secret_value().strip() if settings.bot_token else ""
     webhook_secret = (
         settings.telegram_webhook_secret.get_secret_value().strip()
