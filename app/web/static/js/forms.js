@@ -74,10 +74,27 @@ export function initForms() {
         return;
       }
       try {
-        await api[form.dataset.action](Object.fromEntries(new FormData(form)));
+        const result = await api[form.dataset.action](Object.fromEntries(new FormData(form)));
+        if (form.dataset.action === "trackOrder" && status) {
+          status.querySelector("[data-status-title]").textContent = form.dataset.msgSuccess;
+          status.querySelector("[data-status-message]").textContent =
+            `${result.game} — ${result.package}. ${result.order_number}: ${result.status}.`;
+          status.hidden = false;
+        }
       } catch (error) {
-        if (!(error instanceof ContractNotAvailable)) throw error;
-        if (status) status.hidden = false;
+        if (status) {
+          const title = status.querySelector("[data-status-title]");
+          const message = status.querySelector("[data-status-message]");
+          if (title) title.textContent = form.dataset.msgError || "";
+          if (message) {
+            message.textContent = error instanceof ContractNotAvailable
+              ? error.message
+              : (error.message || form.dataset.msgError || "");
+          }
+          status.hidden = false;
+        } else if (!(error instanceof ContractNotAvailable)) {
+          throw error;
+        }
       }
     });
   }
