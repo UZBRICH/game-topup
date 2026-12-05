@@ -50,7 +50,7 @@ def test_signature_using_reversed_hmac_key_is_rejected():
         "query_id": "demo-query",
         "user": json.dumps({"id": 123456, "first_name": "Demo"}, separators=(",", ":")),
     }
-    check_string = "\\n".join(f"{key}={value}" for key, value in sorted(values.items()))
+    check_string = "\n".join(f"{key}={value}" for key, value in sorted(values.items()))
     wrong_secret = hmac.new(token.encode(), b"WebAppData", hashlib.sha256).digest()
     values["hash"] = hmac.new(wrong_secret, check_string.encode(), hashlib.sha256).hexdigest()
     with pytest.raises(ValueError):
