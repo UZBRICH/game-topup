@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from app.api.demo_orders import router as demo_orders_router
 from app.api.health import router as health_router
 from app.api.telegram_account import router as telegram_account_router
+from app.api.telegram_login import router as telegram_login_router
 from app.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
@@ -105,4 +106,5 @@ app.include_router(health_router)
 app.include_router(demo_orders_router)
 app.include_router(telegram_webhook_router)
 app.include_router(telegram_account_router)
+app.include_router(telegram_login_router)
 install_web(app)

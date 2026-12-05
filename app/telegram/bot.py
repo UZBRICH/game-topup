@@ -1,12 +1,15 @@
 """Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
+import json
 import logging
+import secrets
 import uuid
 from datetime import datetime, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import CommandStart
+from aiogram.filters.command import CommandObject
 from aiogram.types import (
     CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
     Message, ReplyKeyboardMarkup, ReplyKeyboardRemove, WebAppInfo,
@@ -19,6 +22,7 @@ from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
 from app.telegram.demo_catalog import GAMES, TEXT
+from app.services.telegram_login import challenge_key, code_digest, login_redis
 
 logger = logging.getLogger(__name__)
 router = Router(name="game-topup-preview")
@@ -90,6 +94,75 @@ def _language_keyboard() -> InlineKeyboardMarkup:
          InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang:ru"),
          InlineKeyboardButton(text="🇬🇧 English", callback_data="lang:en")]
     ])
+
+
+
+@router.message(CommandStart(deep_link=True))
+async def telegram_website_login(message: Message, command: CommandObject) -> None:
+    """Issue a short-lived website login code only to an already verified Telegram account."""
+    args = command.args or ""
+    if not args.startswith("web_"):
+        await message.answer("This sign-in link is not valid. Open the website and request a new one.")
+        return
+    challenge = args[4:]
+    sender = message.from_user
+    if sender is None:
+        await message.answer("I could not identify your Telegram account. Please try again.")
+        return
+
+    redis = login_redis()
+    key = challenge_key(challenge)
+    try:
+        raw = await redis.get(key)
+        if raw is None:
+            await message.answer("This sign-in link has expired. Return to the website and request a new code.")
+            return
+        data = json.loads(raw)
+        async with SessionLocal() as session:
+            result = await session.execute(
+                select(TelegramIdentity).where(
+                    TelegramIdentity.telegram_user_id == sender.id
+                )
+            )
+            identity = result.scalar_one_or_none()
+            if identity is None or identity.phone_verified_at is None:
+                await message.answer(
+                    "Your Game Top-Up account is not registered yet. Use /start without a link "
+                    "and verify your own phone number first."
+                )
+                return
+            user = await session.get(User, identity.user_id)
+            if user is None:
+                await message.answer("Your account could not be found. Please contact support.")
+                return
+
+        if data.get("telegram_user_id") not in (None, sender.id):
+            await message.answer("This sign-in request is already linked to another Telegram account.")
+            return
+
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        data.update({
+            "telegram_user_id": sender.id,
+            "user_id": str(identity.user_id),
+            "code_hash": code_digest(challenge, code),
+            "attempts": 0,
+        })
+        ttl = await redis.ttl(key)
+        if ttl <= 0:
+            await message.answer("This sign-in link has expired. Return to the website and request a new code.")
+            return
+        await redis.set(key, json.dumps(data), ex=ttl)
+        await redis.delete(key + ":attempts")
+        await message.answer(
+            f"🔐 Your Game Top-Up website sign-in code is: {code}\n\n"
+            "Enter this 6-digit code on the website. It expires in 5 minutes and can only be used once. "
+            "Do not share it with anyone."
+        )
+    except Exception as exc:
+        logger.error("Telegram website login code issue failed (%s).", type(exc).__name__)
+        await message.answer("I could not create a sign-in code right now. Please request a new one.")
+    finally:
+        await redis.aclose()
 
 
 @router.message(CommandStart())

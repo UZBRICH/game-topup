@@ -7,10 +7,19 @@
 <div class="max-w-xl space-y-6">
   <h1 class="page-title">{{ t('account.title') }}</h1>
   <p class="text-muted">{{ t('account.lead') }}</p>
-  <div class="flex flex-wrap gap-3">
-    <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
-    <a class="btn btn-secondary" href="/{{ lang }}/account/register">{{ t('account.register') }}</a>
+  <section data-account-session hidden class="rounded-2xl border border-line bg-surface p-6">
+    <p data-account-session-status class="font-semibold" aria-live="polite"
+       data-signed-in="{{ t('account.telegram.signed_in') }}"></p>
+    <button type="button" data-account-logout class="btn btn-secondary mt-4">
+      {{ t('account.telegram.sign_out') }}
+    </button>
+  </section>
+  <div data-account-guest>
+    <div class="flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
+      <a class="btn btn-secondary" href="/{{ lang }}/account/register">{{ t('account.register') }}</a>
+    </div>
+    {{ notice(t('account.unavailable.title'), t('account.unavailable.body'), 'warning') }}
   </div>
-  {{ notice(t('account.unavailable.title'), t('account.unavailable.body'), 'warning') }}
 </div>
 {% endblock %}

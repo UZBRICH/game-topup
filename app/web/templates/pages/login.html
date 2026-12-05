@@ -1,18 +1,39 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import field, notice with context %}
 {% set noindex = true %}
 {% block title %}{{ t('login.title') }} | {{ site_name }}{% endblock %}
 {% block description %}{{ t('meta.account.description') }}{% endblock %}
 {% block content %}
 <div class="max-w-md">
   <h1 class="page-title">{{ t('login.title') }}</h1>
-  <form class="mt-8 space-y-5" novalidate data-form data-action="signIn"
-        data-msg-required="{{ t('form.required') }}" data-msg-email="{{ t('form.email') }}">
-    {{ field("login-email", "email", t('login.email'), type="email", required=true, autocomplete="email", maxlength=320) }}
-    {{ field("login-password", "password", t('login.password'), type="password", required=true, autocomplete="current-password", maxlength=256) }}
-    <button type="submit" class="btn btn-primary w-full">{{ t('login.submit') }}</button>
-    <div data-status hidden>{{ notice(t('account.unavailable.title'), t('account.unavailable.body'), 'warning') }}</div>
-  </form>
-  <p class="mt-6 text-muted">{{ t('login.no_account') }} <a class="link" href="/{{ lang }}/account/register">{{ t('account.register') }}</a></p>
+  <section class="mt-8 rounded-2xl border border-line bg-surface p-6 shadow-sm"
+           data-telegram-login
+           data-starting="{{ t('login.telegram.starting') }}"
+           data-sent="{{ t('login.telegram.sent') }}"
+           data-start-error="{{ t('login.telegram.start_error') }}"
+           data-verifying="{{ t('login.telegram.verifying') }}"
+           data-verify-error="{{ t('login.telegram.verify_error') }}"
+           data-invalid-code="{{ t('login.telegram.invalid_code') }}"
+           data-success="{{ t('login.telegram.success') }}">
+    <h2 class="text-lg font-bold">{{ t('login.telegram.title') }}</h2>
+    <p class="mt-2 text-sm leading-6 text-muted">{{ t('login.telegram.body') }}</p>
+    <button type="button" class="btn btn-primary mt-5 w-full" data-login-start>
+      {{ t('login.telegram.start') }}
+    </button>
+    <div class="mt-4 space-y-4">
+      <a data-login-open hidden target="_blank" rel="noopener noreferrer"
+         class="btn btn-secondary w-full">{{ t('login.telegram.open') }}</a>
+      <form data-login-code-form hidden class="space-y-3">
+        <label for="telegram-login-code" class="field-label">{{ t('login.telegram.code') }}</label>
+        <input id="telegram-login-code" data-login-code class="input w-full" type="text"
+               inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}"
+               minlength="6" maxlength="6" required>
+        <button type="submit" class="btn btn-primary w-full">{{ t('login.telegram.verify') }}</button>
+      </form>
+    </div>
+    <p data-login-status class="mt-4 text-sm" role="status" aria-live="polite"></p>
+    <p class="mt-4 border-t border-line pt-4 text-xs leading-5 text-muted">
+      {{ t('login.telegram.register_note') }}
+    </p>
+  </section>
 </div>
 {% endblock %}
