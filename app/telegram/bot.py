@@ -1,6 +1,7 @@
-"""Aiogram bot for the demo storefront and phone-verified account registration."""
+""""Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
@@ -9,7 +10,8 @@ from aiogram.types import (
     CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton,
     Message, ReplyKeyboardMarkup, ReplyKeyboardRemove, WebAppInfo,
 )
-from sqlalchemy import select
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 
 from app.config import get_settings
 from app.database import SessionLocal
@@ -47,7 +49,7 @@ async def start(message: Message) -> None:
         one_time_keyboard=True,
     )
     await message.answer(
-        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\n"
+        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\\n"
         "Game Top-Up akkauntini yaratish uchun pastdagi tugma orqali o‘z telefon raqamingizni ulashing.",
         reply_markup=keyboard,
     )
@@ -55,6 +57,7 @@ async def start(message: Message) -> None:
 
 @router.message(F.contact)
 async def verify_contact(message: Message) -> None:
+    """Verify a user's own contact with one lookup and one success response."""
     contact = message.contact
     sender = message.from_user
     if sender is None or contact is None or contact.user_id != sender.id:
@@ -65,44 +68,86 @@ async def verify_contact(message: Message) -> None:
         return
 
     phone = contact.phone_number.strip()
-    async with SessionLocal() as session:
-        existing = await session.execute(
-            select(TelegramIdentity).where(TelegramIdentity.telegram_user_id == sender.id)
-        )
-        identity = existing.scalar_one_or_none()
-        phone_owner = await session.execute(
-            select(TelegramIdentity).where(TelegramIdentity.phone_number == phone)
-        )
-        other_identity = phone_owner.scalar_one_or_none()
-        if other_identity is not None and other_identity.telegram_user_id != sender.id:
-            await message.answer(
-                "This phone number is already linked to another account. Please contact support.",
-                reply_markup=ReplyKeyboardRemove(),
-            )
-            return
+    now = datetime.now(timezone.utc)
+    conflict = False
 
-        if identity is None:
-            user = User(preferred_language="uz")
-            session.add(user)
-            await session.flush()
-            identity = TelegramIdentity(
-                user_id=user.id,
-                telegram_user_id=sender.id,
-                phone_number=phone,
-                phone_verified_at=datetime.now(timezone.utc),
+    async with SessionLocal() as session:
+        # Fetch the Telegram identity and possible phone owner in a single DB round trip.
+        result = await session.execute(
+            select(TelegramIdentity).where(
+                or_(
+                    TelegramIdentity.telegram_user_id == sender.id,
+                    TelegramIdentity.phone_number == phone,
+                )
             )
-            session.add(identity)
+        )
+        matches = result.scalars().all()
+        identity = next(
+            (item for item in matches if item.telegram_user_id == sender.id),
+            None,
+        )
+        phone_owner = next(
+            (item for item in matches if item.phone_number == phone),
+            None,
+        )
+
+        if phone_owner is not None and phone_owner.telegram_user_id != sender.id:
+            conflict = True
+        elif identity is None:
+            # Assign the UUID before flush so both rows can be inserted in one commit.
+            user = User(id=uuid.uuid4(), preferred_language="uz")
+            session.add(user)
+            session.add(
+                TelegramIdentity(
+                    user_id=user.id,
+                    telegram_user_id=sender.id,
+                    phone_number=phone,
+                    phone_verified_at=now,
+                )
+            )
         else:
             identity.phone_number = phone
-            identity.phone_verified_at = datetime.now(timezone.utc)
-        await session.commit()
+            identity.phone_verified_at = now
 
+        if not conflict:
+            try:
+                await session.commit()
+            except IntegrityError:
+                # A simultaneous contact update may win the unique constraint race.
+                await session.rollback()
+                retry = await session.execute(
+                    select(TelegramIdentity).where(
+                        or_(
+                            TelegramIdentity.telegram_user_id == sender.id,
+                            TelegramIdentity.phone_number == phone,
+                        )
+                    )
+                )
+                retry_matches = retry.scalars().all()
+                retry_identity = next(
+                    (item for item in retry_matches if item.telegram_user_id == sender.id),
+                    None,
+                )
+                retry_phone_owner = next(
+                    (item for item in retry_matches if item.phone_number == phone),
+                    None,
+                )
+                conflict = (
+                    retry_identity is None
+                    or retry_phone_owner is None
+                    or retry_phone_owner.telegram_user_id != sender.id
+                )
+
+    if conflict:
+        await message.answer(
+            "This phone number is already linked to another account. Please contact support.",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+        return
+
+    # One Telegram API call replaces two sequential messages after successful registration.
     await message.answer(
-        "✅ Your demo account is verified! Endi tilni tanlang:",
-        reply_markup=ReplyKeyboardRemove(),
-    )
-    await message.answer(
-        "🌐 Choose your language / Tilni tanlang / Выберите язык:",
+        "✅ Your demo account is verified!\\n🌐 Choose your language / Tilni tanlang / Выберите язык:",
         reply_markup=_language_keyboard(),
     )
 
