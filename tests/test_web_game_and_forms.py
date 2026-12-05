@@ -69,7 +69,7 @@ def test_new_catalog_entries_are_preview_only(client):
     telegram = client.get("/en/games/telegram").text
     assert "Packages are not available yet" in clash
     assert "Packages are not available yet" in telegram
-    assert "Telegram username (sample)" in telegram
+    assert 'id="acct-username"' not in telegram
 
 
 def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):

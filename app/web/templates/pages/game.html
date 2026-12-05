@@ -44,6 +44,7 @@
       {% endif %}
     </fieldset>
 
+    {% if packages %}
     <fieldset class="space-y-4">
       <legend class="section-title">{{ t('game.account.title') }}</legend>
       <p class="text-muted">{{ t('game.account.hint') }}</p>
@@ -51,6 +52,7 @@
         {{ field("acct-" ~ f.name, f.name, t(f.label_key), required=true, maxlength=f.max_length) }}
       {% endfor %}
     </fieldset>
+    {% endif %}
   </div>
 
   <aside class="summary" aria-labelledby="summary-title">

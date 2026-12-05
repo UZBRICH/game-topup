@@ -17,7 +17,7 @@ const translations = {
     "wallet.label": "DEMO HAMYON BALANSI",
     "wallet.note": "Faqat namuna balansi. Haqiqiy mablag‘ emas va ishlatib bo‘lmaydi.",
     "games.eyebrow": "KEYINGI O‘YINNI TANLANG",
-    "games.featured": "Mashhur o‘yinlar",
+    "games.featured": "O‘yinlar va xizmatlar",
     "games.title": "O‘yinni tanlang",
     "games.subtitle": "O‘yinni va paketni tanlang, so‘ng buyurtma namunasini ko‘ring.",
     "games.cta": "Tanlash",
@@ -68,7 +68,7 @@ const translations = {
     "wallet.label": "БАЛАНС ДЕМО-КОШЕЛЬКА",
     "wallet.note": "Только демонстрационный баланс. Это не реальные и не расходуемые средства.",
     "games.eyebrow": "ВЫБЕРИТЕ СЛЕДУЮЩУЮ ИГРУ",
-    "games.featured": "Популярные игры",
+    "games.featured": "Игры и сервисы",
     "games.title": "Выберите игру",
     "games.subtitle": "Выберите игру и пакет, затем просмотрите заказ.",
     "games.cta": "Выбрать",
@@ -119,7 +119,7 @@ const translations = {
     "wallet.label": "DEMO WALLET BALANCE",
     "wallet.note": "Illustrative balance only. No real funds are stored or spendable.",
     "games.eyebrow": "PICK YOUR NEXT MOVE",
-    "games.featured": "Featured games",
+    "games.featured": "Games & services",
     "games.title": "Choose a game",
     "games.subtitle": "Select a game, choose a package and preview your order.",
     "games.cta": "Select",
@@ -220,6 +220,9 @@ function fillPackages() {
   }
   packageSelect.disabled = !game.packages.length;
   document.querySelector("#preview-button").disabled = !game.packages.length;
+  const playerField = document.querySelector("#player-id").closest("div");
+  playerField.hidden = !game.packages.length;
+  document.querySelector("#player-id").disabled = !game.packages.length;
   result.classList.add("hidden");
 }
 
