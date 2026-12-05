@@ -1,7 +1,6 @@
 """Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
@@ -165,7 +164,8 @@ async def back_to_games(callback: CallbackQuery) -> None:
 
 
 async def main() -> None:
-    token = os.getenv("BOT_TOKEN", "").strip()
+    configured_token = get_settings().bot_token
+    token = configured_token.get_secret_value().strip() if configured_token else ""
     if not token:
         raise RuntimeError("BOT_TOKEN is required to run the Telegram preview bot.")
     bot = Bot(token=token)
