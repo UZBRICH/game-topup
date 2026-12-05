@@ -1,8 +1,8 @@
 const language = document.body.dataset.lang || "uz";
 const copy = {
-  uz: {title:"O‘yinni tanlang", package:"Paket", player:"O‘yinchi ID (namuna)", playerNote:"Faqat namuna ma’lumotidan foydalaning — ID hech qayerga yuborilmaydi.", preview:"Buyurtmani ko‘rish", demo:"DEMO — haqiqiy to‘lov yoki top-up mavjud emas", total:"Namunaviy narx", done:"Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi."},
-  ru: {title:"Выберите игру", package:"Пакет", player:"ID игрока (пример)", playerNote:"Используйте только пример — ID никуда не отправляется.", preview:"Предпросмотр заказа", demo:"ДЕМО — реальные платежи и пополнения отключены", total:"Примерная цена", done:"Это только пример. Заказ не создан, оплата не выполнялась."},
-  en: {title:"Choose a game", package:"Package", player:"Player ID (sample)", playerNote:"Use sample data only — your ID is not sent anywhere.", preview:"Preview order", demo:"DEMO — real payments and top-ups are disabled", total:"Sample price", done:"Preview only. No order was created and no payment was made."}
+  uz: {title:"O‘yinni tanlang", package:"Paket", player:"O‘yinchi ID (namuna)", playerNote:"Faqat namuna ma’lumotidan foydalaning — ID hech qayerga yuborilmaydi.", preview:"Buyurtmani ko‘rish", demo:"DEMO — haqiqiy to‘lov yoki top-up mavjud emas", total:"Namunaviy narx", done:"Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi.", openFromTelegram:"Mini App’ni Telegram ichidagi bot tugmasi orqali oching.", accountError:"Akkauntni tekshirib bo‘lmadi. Mini App’ni bot ichidagi tugma orqali qayta oching."},
+  ru: {title:"Выберите игру", package:"Пакет", player:"ID игрока (пример)", playerNote:"Используйте только пример — ID никуда не отправляется.", preview:"Предпросмотр заказа", demo:"ДЕМО — реальные платежи и пополнения отключены", total:"Примерная цена", done:"Это только пример. Заказ не создан, оплата не выполнялась.", openFromTelegram:"Откройте Mini App кнопкой внутри Telegram-бота.", accountError:"Не удалось проверить аккаунт. Повторно откройте Mini App кнопкой бота."},
+  en: {title:"Choose a game", package:"Package", player:"Player ID (sample)", playerNote:"Use sample data only — your ID is not sent anywhere.", preview:"Preview order", demo:"DEMO — real payments and top-ups are disabled", total:"Sample price", done:"Preview only. No order was created and no payment was made.", openFromTelegram:"Open the Mini App using the button inside the Telegram bot.", accountError:"Could not verify your account. Reopen the Mini App using the bot button."}
 };
 const t = copy[language] || copy.uz;
 const money = value => new Intl.NumberFormat(language === "en" ? "en-US" : language === "ru" ? "ru-RU" : "uz-UZ").format(value) + " UZS";
@@ -28,14 +28,19 @@ async function loadAccount() {
   const help = document.querySelector("#account-help");
   const initData = window.Telegram?.WebApp?.initData || "";
   if (!initData) {
-    status.textContent = "Open this page from the Game Top-Up Telegram bot to sign in.";
+    status.textContent = t.openFromTelegram;
     return;
   }
   try {
     const response = await fetch("/api/miniapp/account", {
       headers: { Authorization: "tma " + initData },
-      credentials: "same-origin"
+      credentials: "same-origin",
+      cache: "no-store"
     });
+    if (response.status === 401) {
+      status.textContent = t.accountError;
+      return;
+    }
     if (!response.ok) throw new Error("Account verification unavailable");
     const account = await response.json();
     if (!account.registered) {
@@ -48,7 +53,7 @@ async function loadAccount() {
     wallet.classList.remove("hidden");
     help.textContent = account.demo_wallet.label;
   } catch {
-    status.textContent = "Could not load your account. Please reopen the Mini App from Telegram.";
+    status.textContent = t.accountError;
   }
 }
 
