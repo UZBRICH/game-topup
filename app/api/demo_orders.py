@@ -11,7 +11,6 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
@@ -41,13 +40,6 @@ class DemoOrderRequest(BaseModel):
     language: Literal["uz", "ru", "en"] = "uz"
 
 
-class DemoTrackRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    order_number: str = Field(min_length=4, max_length=24)
-    contact: str = Field(min_length=3, max_length=320)
-
-
 _MESSAGES = {
     "uz": "Demo buyurtma saqlandi. Bu haqiqiy to‘lov yoki o‘yin hisobini to‘ldirish emas.",
     "ru": "Демо-заказ сохранён. Это не реальная оплата и не пополнение игрового аккаунта.",
@@ -56,7 +48,10 @@ _MESSAGES = {
 
 
 @router.post("/orders", status_code=201)
-async def create_demo_order(payload: DemoOrderRequest, signed_in_account: dict | None = Depends(optional_account)) -> dict:
+async def create_demo_order(
+    payload: DemoOrderRequest,
+    signed_in_account: dict | None = Depends(optional_account),
+) -> dict:
     game = GAMES_BY_SLUG.get(payload.game)
     catalog_game = GAMES.get(payload.game)
     if game is None or catalog_game is None:
