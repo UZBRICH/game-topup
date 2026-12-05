@@ -72,6 +72,13 @@ def test_new_catalog_entries_are_preview_only(client):
     assert 'id="acct-username"' not in telegram
 
 
+def test_preview_only_entries_do_not_render_account_inputs(client):
+    for slug in ("clash-of-clans", "telegram"):
+        html = client.get(f"/en/games/{slug}").text
+        assert 'id="acct-' not in html
+        assert 'data-continue disabled' in html
+
+
 def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):
     home = client.get("/en/").text
     miniapp_js = client.get("/static/js/miniapp.js").text
