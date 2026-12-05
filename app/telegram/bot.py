@@ -125,7 +125,7 @@ async def telegram_website_login(message: Message, command: CommandObject) -> No
                 )
             )
             identity = result.scalar_one_or_none()
-            if identity is None:
+            if identity is None or identity.phone_verified_at is None:
                 await message.answer(
                     "Your Game Top-Up account is not registered yet. Use /start without a link "
                     "and verify your own phone number first."
