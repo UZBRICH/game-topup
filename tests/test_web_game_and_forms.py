@@ -22,11 +22,11 @@ def sample_packages(monkeypatch):
     monkeypatch.setattr(catalog, "list_packages", fake)
 
 
-def test_without_a_catalog_the_game_page_is_honest_and_cannot_continue(client):
+def test_demo_catalog_packages_render_and_can_continue(client):
     html = client.get("/en/games/pubg-mobile").text
-    assert "Packages are not available yet" in html
-    assert 'type="radio"' not in html
-    assert re.search(r"<button[^>]*data-continue[^>]*disabled", html)
+    assert "60 UC" in html
+    assert 'data-price="15000"' in html
+    assert not re.search(r"<button[^>]*data-continue[^>]*disabled", html)
 
 
 def test_packages_render_with_uzs_prices_per_language(client, sample_packages):
