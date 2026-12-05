@@ -8,11 +8,20 @@ The Mini App account endpoint validates Telegram's signed initData with the conf
 BOT_TOKEN, rejects stale signatures, and returns only the linked account status. The phone
 number is not returned to the Mini App.
 
-## Migration
+## Configuration
 
-Deploy this revision, then run alembic upgrade head against the configured PostgreSQL database.
-The new telegram_identities table links one Telegram account and one verified phone number to
-one existing users row.
+The application reads optional Telegram settings through Pydantic Settings, including the
+repository's local `.env` file. Configure `BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
+`TELEGRAM_WEBHOOK_URL`, and `MINI_APP_URL` together when enabling the webhook. The webhook
+URL must be HTTPS. Never commit real credentials.
+
+## Database migration
+
+The Docker startup command runs `alembic upgrade head` before Uvicorn starts. This ensures
+the `telegram_identities` migration is applied on a new Render database before the app serves
+requests. The database must be reachable during startup. For a multi-instance production
+deployment, move migrations to a single release/pre-deploy job rather than running them in
+every application instance.
 
 ## Demo wallet
 
