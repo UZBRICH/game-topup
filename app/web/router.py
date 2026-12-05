@@ -155,7 +155,7 @@ async def not_found(request: Request, rest: str):
 
 
 root_router = APIRouter()
-NOINDEX_PAGES = ("checkout", "track", "account", "support")
+NOINDEX_PAGES = ("checkout", "track", "account", "admin", "support")
 
 
 @root_router.get("/", include_in_schema=False)
