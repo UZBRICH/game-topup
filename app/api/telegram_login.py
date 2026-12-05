@@ -5,7 +5,6 @@ import json
 import secrets
 import time
 import uuid
-from typing import Annotated
 
 from aiogram import Bot
 from fastapi import APIRouter, HTTPException, Request, Response
