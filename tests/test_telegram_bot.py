@@ -69,10 +69,13 @@ async def test_contact_registration_uses_one_lookup_and_one_reply(monkeypatch):
     assert isinstance(session.added[0], telegram_bot.User)
     assert isinstance(session.added[1], telegram_bot.TelegramIdentity)
     assert session.added[1].telegram_user_id == 12345
-    assert message.answer.await_count == 1
-    assert "verifying" in message.answer.await_args.args[0].lower()
-    assert message.answer.return_value.edit_text.await_count == 1
-    assert "verified" in message.answer.return_value.edit_text.await_args.args[0].lower()
+    assert message.answer.await_count == 2
+    assert "verifying" in message.answer.await_args_list[0].args[0].lower()
+    assert message.answer.await_args_list[0].return_value.edit_text.await_count == 1
+    assert "verified" in message.answer.await_args_list[0].return_value.edit_text.await_args.args[0].lower()
+    # The persistent request_contact keyboard is replaced after successful verification.
+    replacement = message.answer.await_args_list[1].kwargs["reply_markup"]
+    assert isinstance(replacement, telegram_bot.ReplyKeyboardRemove)
 
 
 @pytest.mark.asyncio
@@ -159,3 +162,39 @@ async def test_database_error_is_reported_instead_of_silencing_the_bot(monkeypat
     assert "verifying" in message.answer.await_args.args[0].lower()
     assert message.answer.return_value.edit_text.await_count == 1
     assert "could not verify" in message.answer.return_value.edit_text.await_args.args[0].lower()
+
+
+@pytest.mark.asyncio
+async def test_successful_contact_replaces_contact_button_with_mini_app_launcher(monkeypatch):
+    session = FakeSession()
+    monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
+    monkeypatch.setattr(
+        telegram_bot,
+        "get_settings",
+        lambda: SimpleNamespace(mini_app_url="https://game-topupper.onrender.com/uz/miniapp"),
+    )
+    message = make_message()
+
+    await telegram_bot.verify_contact(message)
+
+    assert message.answer.await_count == 2
+    launcher = message.answer.await_args_list[1].kwargs["reply_markup"]
+    button = launcher.keyboard[0][0]
+    assert button.text == telegram_bot.TEXT["uz"]["open"]
+    assert button.web_app.url == "https://game-topupper.onrender.com/uz/miniapp"
+    assert button.request_contact is None
+
+
+def test_mini_app_reply_keyboard_is_not_a_contact_request(monkeypatch):
+    monkeypatch.setattr(
+        telegram_bot,
+        "get_settings",
+        lambda: SimpleNamespace(mini_app_url="https://game-topupper.onrender.com/uz/miniapp"),
+    )
+
+    keyboard = telegram_bot._mini_app_reply_keyboard("en")
+
+    assert isinstance(keyboard, telegram_bot.ReplyKeyboardMarkup)
+    button = keyboard.keyboard[0][0]
+    assert button.web_app.url == "https://game-topupper.onrender.com/uz/miniapp"
+    assert button.request_contact is None
