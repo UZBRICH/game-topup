@@ -1,13 +1,13 @@
 """FastAPI application and optional Telegram webhook lifecycle."""
 from contextlib import asynccontextmanager
 import logging
-import os
 
 from aiogram import Bot, Dispatcher
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
 from app.api.telegram_account import router as telegram_account_router
+from app.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
 from app.telegram.bot import router as telegram_bot_router
@@ -25,9 +25,13 @@ async def lifespan(application: FastAPI):
     application.state.telegram_dispatcher = None
     application.state.telegram_webhook_secret = None
 
-    token = os.getenv("BOT_TOKEN", "").strip()
-    webhook_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
-    webhook_url = os.getenv("TELEGRAM_WEBHOOK_URL", "").strip()
+    settings = get_settings()
+    token = settings.bot_token.get_secret_value().strip() if settings.bot_token else ""
+    webhook_secret = (
+        settings.telegram_webhook_secret.get_secret_value().strip()
+        if settings.telegram_webhook_secret else ""
+    )
+    webhook_url = (settings.telegram_webhook_url or "").strip()
 
     if any((token, webhook_secret, webhook_url)):
         if not all((token, webhook_secret, webhook_url)):
