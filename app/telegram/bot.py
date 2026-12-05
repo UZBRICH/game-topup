@@ -12,6 +12,7 @@ from aiogram.types import (
 )
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
@@ -25,7 +26,7 @@ def _games_keyboard(lang: str) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text=f"{item['emoji']} {item['name']}", callback_data=f"game:{lang}:{slug}")]
         for slug, item in GAMES.items()
     ]
-    mini_app_url = os.getenv("MINI_APP_URL", "").strip()
+    mini_app_url = (get_settings().mini_app_url or "").strip()
     if mini_app_url.startswith("https://"):
         rows.append([InlineKeyboardButton(text=TEXT[lang]["open"], web_app=WebAppInfo(url=mini_app_url))])
     return InlineKeyboardMarkup(inline_keyboard=rows)
