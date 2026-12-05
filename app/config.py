@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     allowed_hosts: list[str] = ["localhost", "127.0.0.1"]
     log_level: str = "INFO"
     default_language: Literal["uz", "ru", "en"] = "uz"
+    run_migrations_on_start: bool = False
 
     # Optional Telegram settings are read through Pydantic so local .env files work too.
     bot_token: SecretStr | None = None
