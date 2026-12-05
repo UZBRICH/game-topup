@@ -112,3 +112,14 @@ def test_every_form_in_the_storefront_posts_nowhere(client):
     for page in ("track", "support", "account/login", "account/register", "checkout"):
         html = client.get(f"/en/{page}").text
         assert not re.search(r"<form[^>]*\saction=", html)
+
+
+def test_account_and_tracking_pages_show_private_order_history_ui(client):
+    account = client.get("/en/account").text
+    tracking = client.get("/en/track").text
+    admin = client.get("/en/admin").text
+    assert 'data-account-phone' in account
+    assert 'data-order-history' in account
+    assert 'data-order-history' in tracking
+    assert '<form' not in tracking
+    assert 'data-admin-dashboard' in admin
