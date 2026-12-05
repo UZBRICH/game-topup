@@ -1,6 +1,7 @@
 """Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -19,6 +20,7 @@ from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
 from app.telegram.demo_catalog import GAMES, TEXT
 
+logger = logging.getLogger(__name__)
 router = Router(name="game-topup-preview")
 
 
@@ -76,9 +78,12 @@ async def verify_contact(message: Message) -> None:
         return
 
     now = datetime.now(timezone.utc)
+    # Acknowledge immediately so the user is not left waiting on database/network work.
+    status_message = await message.answer("📱 Contact received. Verifying your account...")
     conflict = False
 
-    async with SessionLocal() as session:
+    try:
+        async with SessionLocal() as session:
         # Fetch the Telegram identity and possible phone owner in a single DB round trip.
         result = await session.execute(
             select(TelegramIdentity).where(
@@ -149,9 +154,9 @@ async def verify_contact(message: Message) -> None:
                     raise
 
     if conflict:
-        await message.answer(
+        await status_message.edit_text(
             "This phone number is already linked to another account. Please contact support.",
-            reply_markup=ReplyKeyboardRemove(),
+            reply_markup=None,
         )
         return
 
@@ -234,4 +239,4 @@ async def main() -> None:
 
 if __name__ == "__main__":
     import asyncio
-    asyncio.run(main())
+    asyncio.run(main())\n\n    except Exception:\n        logger.exception("Telegram contact verification failed.")\n        await status_message.edit_text(\n            "⚠️ I could not verify your contact right now. Please try sharing it again in a moment."\n        )\n        return
