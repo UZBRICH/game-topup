@@ -102,14 +102,17 @@ Internal states `review_required` (order), `duplicate_capture_review` (payment) 
 
 ### 6. Accounts (optional for customers)
 
-Register (`email`, `password` at least 12 characters, matching the existing hashing rule), sign in,
-sign out, current user, order history. The UI needs to know:
+Email/password registration and sign-in are not implemented. Website sign-in is available for an
+existing phone-verified Telegram identity:
 
-- Session mechanism. `config.py` has a session cookie name and TTL; is this a server-side
-  session cookie?
-- **CSRF protection.** `docs/SECURITY.md` requires it before cookie-authenticated mutations. The
-  UI needs the mechanism (token endpoint, header name, or double-submit cookie).
-- Behaviour when a guest later registers with the same email or phone.
+1. `POST /api/auth/telegram/start` creates a five-minute Redis challenge and returns a Telegram bot deep link.
+2. The user opens the link; the bot confirms that the sender's Telegram ID is already linked to a phone-verified account, then sends a six-digit one-time code.
+3. `POST /api/auth/telegram/verify` checks the challenge-bound code (maximum five attempts), consumes it once, and issues a signed HttpOnly session cookie.
+4. `GET /api/auth/me` reports the current browser session; `POST /api/auth/logout` clears its cookie.
+
+The session cookie uses `SESSION_COOKIE_NAME`, `SESSION_TTL_SECONDS`, `COOKIE_SECURE` and
+`APP_SECRET_KEY`. Redis (`REDIS_URL`) is required for the temporary login challenge. The session
+does not yet expose order history or authorize live checkout, payments or supplier actions.
 
 ### 7. Support messages
 
