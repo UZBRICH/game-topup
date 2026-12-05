@@ -31,3 +31,11 @@ export function loadSelection() {
   }
   return null;
 }
+
+export function clearSelection() {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
