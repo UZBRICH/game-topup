@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    Index,
     String,
     Text,
     UniqueConstraint,
@@ -228,6 +229,7 @@ class DemoOrder(UUIDPrimaryKey, TimestampMixin, Base):
     __table_args__ = (
         UniqueConstraint("order_number"),
         CheckConstraint("total_uzs > 0", name="total_positive"),
+        Index("ix_demo_orders_user_id", "user_id"),
     )
 
     user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
