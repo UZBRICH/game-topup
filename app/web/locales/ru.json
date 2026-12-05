@@ -207,5 +207,6 @@
   "admin.total": "Последние заказы",
   "admin.new": "Новые",
   "admin.reviewing": "На проверке",
-  "admin.completed": "Завершённые"
+  "admin.completed": "Завершённые",
+  "admin.limit_note": "Панель пока загружает только последние 200 заказов."
 }
