@@ -56,7 +56,7 @@ _MESSAGES = {
 
 
 @router.post("/orders", status_code=201)
-async def create_demo_order(payload: DemoOrderRequest, account: dict | None = Depends(optional_account)) -> dict:
+async def create_demo_order(payload: DemoOrderRequest, signed_in_account: dict | None = Depends(optional_account)) -> dict:
     game = GAMES_BY_SLUG.get(payload.game)
     catalog_game = GAMES.get(payload.game)
     if game is None or catalog_game is None:
@@ -72,17 +72,17 @@ async def create_demo_order(payload: DemoOrderRequest, account: dict | None = De
     expected_fields = {field.name: field for field in game.fields}
     if set(payload.account) != set(expected_fields):
         raise HTTPException(status_code=422, detail="Game account fields do not match")
-    account: dict[str, str] = {}
+    game_account: dict[str, str] = {}
     for name, field in expected_fields.items():
         value = payload.account[name].strip()
         if not value or len(value) > field.max_length:
             raise HTTPException(status_code=422, detail=f"Invalid {name}")
-        account[name] = value
+        game_account[name] = value
 
     phone = (payload.contact.phone or "").strip() or None
     email = (payload.contact.email or "").strip().lower() or None
-    if not phone and account:
-        phone = account["phone_number"]
+    if not phone and signed_in_account:
+        phone = signed_in_account["phone_number"]
     if not phone and not email:
         raise HTTPException(status_code=422, detail="A phone number or email is required")
     if email and ("@" not in email or "." not in email.rsplit("@", 1)[-1]):
@@ -93,13 +93,13 @@ async def create_demo_order(payload: DemoOrderRequest, account: dict | None = De
     _, package_name, price_uzs = package
     order_number = f"GT-{secrets.token_hex(6).upper()}"
     order = DemoOrder(
-        user_id=account["user_id"] if account else None,
+        user_id=signed_in_account["user_id"] if signed_in_account else None,
         order_number=order_number,
         game_slug=game.slug,
         game_name=game.name,
         package_id=payload.package_id,
         package_name=package_name,
-        account_data=account,
+        account_data=game_account,
         contact_phone=phone,
         contact_email=email,
         payment_method=payload.payment_method,
