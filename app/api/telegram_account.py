@@ -72,6 +72,12 @@ async def miniapp_account(authorization: str = Header(default="")) -> dict:
                 "message": "Share your own phone number with the Game Top-Up bot to finish registration.",
             }
         user = await session.get(User, linked.user_id)
+        if user is None or linked.phone_verified_at is None:
+            return {
+                "registered": False,
+                "phone_verified": False,
+                "message": "Your Telegram identity is not linked to an active verified account.",
+            }
         return {
             "registered": True,
             "phone_verified": True,
