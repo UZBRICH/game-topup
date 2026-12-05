@@ -219,3 +219,26 @@ class SystemSetting(UUIDPrimaryKey, TimestampMixin, Base):
 
     key: Mapped[str] = mapped_column(String(100), unique=True)
     value: Mapped[str] = mapped_column(Text)
+
+
+class DemoOrder(UUIDPrimaryKey, TimestampMixin, Base):
+    """A persisted preview order; it never represents a payment or real top-up."""
+
+    __tablename__ = "demo_orders"
+    __table_args__ = (
+        UniqueConstraint("order_number"),
+        CheckConstraint("total_uzs > 0", name="total_positive"),
+    )
+
+    order_number: Mapped[str] = mapped_column(String(24), nullable=False)
+    game_slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    game_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    package_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    package_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    account_data: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    contact_phone: Mapped[str | None] = mapped_column(String(32))
+    contact_email: Mapped[str | None] = mapped_column(String(320))
+    payment_method: Mapped[str] = mapped_column(String(20), nullable=False)
+    total_uzs: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="demo_created", nullable=False)
+    language: Mapped[str] = mapped_column(String(2), default="uz", nullable=False)
