@@ -56,7 +56,7 @@ def make_message(*, sender_id=12345, contact_user_id=12345, phone="+998901234567
 
 
 @pytest.mark.asyncio
-async def test_contact_registration_uses_one_lookup_and_one_reply(monkeypatch):
+async def test_contact_registration_uses_one_lookup_and_replaces_keyboard(monkeypatch):
     session = FakeSession()
     monkeypatch.setattr(telegram_bot, "SessionLocal", lambda: session)
     message = make_message()
