@@ -10,12 +10,11 @@ here; the backend owner defines them. The shapes below are what the UI needs.
 
 | Boundary | File | Today |
 | --- | --- | --- |
-| Package catalog (server-side, per game page) | `app/web/catalog.py` `list_packages(slug)` | returns `[]`, UI shows "Packages are not available yet" |
-| Order, promo, tracking, sign-in, register, support (browser) | `app/web/static/js/api.js` | every call throws `ContractNotAvailable`, UI shows a "not enabled yet" notice |
-| Feature switch | `app/web/site.py` `ORDERING_ENABLED` | `False`: a site-wide banner says ordering is off |
+| Package catalog (server-side, per game page) | `app/web/catalog.py` `list_packages(slug)` | reads the shared illustrative catalog used by the Telegram bot and Mini App |
+| Order and tracking (browser) | `app/web/static/js/api.js` | connected to `/api/demo/orders` and `/api/demo/orders/track`; all results are labelled demo |
+| Feature switch | `app/web/site.py` `DEMO_MODE` | `True`: a site-wide banner explains that no payment or real top-up occurs |
 
-When a contract is agreed, only these files change. Nothing is simulated: no fake success, no
-sample prices in the app. (Sample data appears only in `docs/screenshots/` and is labelled.)
+Demo orders are persisted for preview and tracking only. The payment choice is recorded as a preference; it does not contact Click or Payme. Promo codes, website account sessions and support submissions remain unavailable.
 
 ## What the existing schema cannot yet support
 
