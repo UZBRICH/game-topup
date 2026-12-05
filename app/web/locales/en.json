@@ -207,5 +207,6 @@
   "admin.total": "Recent orders",
   "admin.new": "New",
   "admin.reviewing": "Under review",
-  "admin.completed": "Completed"
+  "admin.completed": "Completed",
+  "admin.limit_note": "The dashboard currently loads only the latest 200 orders."
 }
