@@ -9,7 +9,8 @@
 
 <form class="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr]" novalidate data-checkout-form data-action="createOrder"
       data-msg-required="{{ t('form.required') }}" data-msg-email="{{ t('form.email') }}"
-      data-msg-contact="{{ t('form.contact') }}" data-msg-payment="{{ t('form.payment') }}">
+      data-msg-contact="{{ t('form.contact') }}" data-msg-payment="{{ t('form.payment') }}"
+      data-msg-success="{{ t('checkout.demo.success_title') }}" data-msg-error="{{ t('checkout.demo.error_title') }}">
   <div class="space-y-10">
     <fieldset class="space-y-4">
       <legend class="section-title">{{ t('checkout.contact.title') }}</legend>
@@ -19,6 +20,7 @@
     </fieldset>
 
     <fieldset class="space-y-4" data-payment>
+      <p class="text-sm text-muted">{{ t('checkout.demo.payment_note') }}</p>
       <legend class="section-title">{{ t('checkout.payment.title') }}</legend>
       <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ t('checkout.payment.title') }}">
         {{ choice("payment", "click", t('pay.click'), t('pay.click.desc')) }}
@@ -55,7 +57,11 @@
     </dl>
     <button type="submit" class="btn btn-primary mt-6 w-full">{{ t('checkout.submit') }}</button>
     <div class="mt-4" data-status hidden>
-      {{ notice(t('checkout.unavailable.title'), t('checkout.unavailable.body'), 'warning') }}
+      <div class="notice notice-info" role="status">
+        <p class="notice-title" data-status-title></p>
+        <p class="notice-body" data-status-message></p>
+        <p class="notice-body"><span>{{ t('checkout.demo.order_number') }}</span> <strong data-order-number></strong></p>
+      </div>
     </div>
   </aside>
 </form>
