@@ -241,4 +241,4 @@ async def main() -> None:
 
 if __name__ == "__main__":
     import asyncio
-    asyncio.run(main())\n\n    except Exception:\n        logger.exception("Telegram contact verification failed.")\n        await status_message.edit_text(\n            "⚠️ I could not verify your contact right now. Please try sharing it again in a moment."\n        )\n        return
+    asyncio.run(main())
