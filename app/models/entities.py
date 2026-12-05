@@ -230,6 +230,7 @@ class DemoOrder(UUIDPrimaryKey, TimestampMixin, Base):
         CheckConstraint("total_uzs > 0", name="total_positive"),
     )
 
+    user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
     order_number: Mapped[str] = mapped_column(String(24), nullable=False)
     game_slug: Mapped[str] = mapped_column(String(80), nullable=False)
     game_name: Mapped[str] = mapped_column(String(120), nullable=False)

@@ -1,25 +1,41 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import notice with context %}
 {% set noindex = true %}
 {% block title %}{{ t('meta.account.title', site=site_name) }}{% endblock %}
 {% block description %}{{ t('meta.account.description') }}{% endblock %}
 {% block content %}
-<div class="max-w-xl space-y-6">
-  <h1 class="page-title">{{ t('account.title') }}</h1>
-  <p class="text-muted">{{ t('account.lead') }}</p>
-  <section data-account-session hidden class="rounded-2xl border border-line bg-surface p-6">
-    <p data-account-session-status class="font-semibold" aria-live="polite"
-       data-signed-in="{{ t('account.telegram.signed_in') }}"></p>
-    <button type="button" data-account-logout class="btn btn-secondary mt-4">
-      {{ t('account.telegram.sign_out') }}
-    </button>
-  </section>
-  <div data-account-guest>
-    <div class="flex flex-wrap gap-3">
-      <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
-      <a class="btn btn-secondary" href="/{{ lang }}/account/register">{{ t('account.register') }}</a>
-    </div>
-    {{ notice(t('account.unavailable.title'), t('account.unavailable.body'), 'warning') }}
+<div class="space-y-8" data-account-area>
+  <div>
+    <h1 class="page-title">{{ t('account.title') }}</h1>
+    <p class="mt-2 text-muted">{{ t('account.lead') }}</p>
   </div>
+  <section data-account-session hidden class="rounded-2xl border border-line bg-surface p-6 space-y-4"
+           data-operator-role="{{ t('account.role.operator') }}"
+           data-customer-role="{{ t('account.role.customer') }}">
+    <p class="font-semibold" aria-live="polite">{{ t('account.telegram.signed_in') }}</p>
+    <dl class="grid gap-3 sm:grid-cols-2">
+      <div><dt class="text-sm text-muted">{{ t('account.phone') }}</dt><dd data-account-phone class="font-semibold">—</dd></div>
+      <div><dt class="text-sm text-muted">{{ t('account.telegram') }}</dt><dd data-account-telegram class="font-semibold">—</dd></div>
+      <div><dt class="text-sm text-muted">{{ t('account.role') }}</dt><dd data-account-role class="font-semibold">—</dd></div>
+    </dl>
+    <div class="flex flex-wrap gap-3">
+      <a data-account-admin hidden class="btn btn-primary" href="/{{ lang }}/admin">{{ t('account.admin_link') }}</a>
+      <button type="button" data-account-logout class="btn btn-secondary">{{ t('account.telegram.sign_out') }}</button>
+    </div>
+  </section>
+  <div data-account-guest hidden class="rounded-2xl border border-line bg-surface p-6 space-y-3">
+    <p class="font-semibold">{{ t('account.guest.title') }}</p>
+    <p class="text-muted">{{ t('account.guest.body') }}</p>
+    <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
+  </div>
+  <section data-order-history hidden class="space-y-4" data-currency-unit="{{ currency_unit }}"
+           data-status-created="{{ t('account.status.created') }}"
+           data-status-reviewing="{{ t('account.status.reviewing') }}"
+           data-status-completed="{{ t('account.status.completed') }}"
+           data-status-cancelled="{{ t('account.status.cancelled') }}"
+           data-demo-note="{{ t('account.orders.demo_note') }}">
+    <h2 class="section-title">{{ t('account.orders.title') }}</h2>
+    <p data-order-empty hidden class="text-muted">{{ t('account.orders.empty') }}</p>
+    <div data-order-items class="grid gap-4"></div>
+  </section>
 </div>
 {% endblock %}

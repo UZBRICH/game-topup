@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('admin.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('admin.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-6" data-admin-dashboard
+         data-load-error="{{ t('admin.load_error') }}"
+         data-save-error="{{ t('admin.save_error') }}"
+         data-saved="{{ t('admin.saved') }}"
+         data-status-created="{{ t('admin.status.created') }}"
+         data-status-reviewing="{{ t('admin.status.reviewing') }}"
+         data-status-completed="{{ t('admin.status.completed') }}"
+         data-status-cancelled="{{ t('admin.status.cancelled') }}"
+         data-empty="{{ t('admin.empty') }}">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow">{{ t('admin.eyebrow') }}</p>
+      <h1 class="page-title">{{ t('admin.title') }}</h1>
+      <p class="mt-2 text-muted">{{ t('admin.description') }}</p>
+    </div>
+    <a class="btn btn-secondary" href="/{{ lang }}/account">{{ t('admin.back_account') }}</a>
+  </div>
+  <p data-admin-status class="text-sm" role="status" aria-live="polite"></p>
+  <div data-admin-orders class="grid gap-4"></div>
+</section>
+{% endblock %}

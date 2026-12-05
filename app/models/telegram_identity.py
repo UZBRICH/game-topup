@@ -16,4 +16,5 @@ class TelegramIdentity(UUIDPrimaryKey, TimestampMixin, Base):
     user_id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), unique=True)
     telegram_user_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     phone_number: Mapped[str] = mapped_column(String(32), nullable=False)
+    telegram_username: Mapped[str | None] = mapped_column(String(64))
     phone_verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -27,24 +27,9 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
 
         tracked = client.post(
             "/api/demo/orders/track",
-            json={
-                "order_number": order["order_number"],
-                "contact": "+998901234567",
-            },
+            json={"order_number": order["order_number"], "contact": "+998901234567"},
         )
-        assert tracked.status_code == 200
-        assert tracked.json()["order_number"] == order["order_number"]
-        assert tracked.json()["game"] == "PUBG Mobile"
-        assert tracked.json()["demo"] is True
-
-        wrong_contact = client.post(
-            "/api/demo/orders/track",
-            json={
-                "order_number": order["order_number"],
-                "contact": "+998901111111",
-            },
-        )
-        assert wrong_contact.status_code == 404
+        assert tracked.status_code == 410
 
 
 def test_demo_order_rejects_unknown_packages_without_saving():
@@ -77,3 +62,9 @@ def test_demo_order_rejects_mismatched_game_account_fields():
             },
         )
     assert response.status_code == 422
+
+
+def test_private_order_and_operator_apis_reject_anonymous_visitors():
+    with TestClient(app) as client:
+        assert client.get("/api/account/orders").status_code == 401
+        assert client.get("/api/admin/orders").status_code == 401

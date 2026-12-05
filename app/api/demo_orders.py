@@ -9,12 +9,13 @@ from __future__ import annotations
 import secrets
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
+from app.services.account_access import optional_account
 from app.telegram.demo_catalog import GAMES
 from app.web.games import GAMES_BY_SLUG
 
@@ -55,7 +56,7 @@ _MESSAGES = {
 
 
 @router.post("/orders", status_code=201)
-async def create_demo_order(payload: DemoOrderRequest) -> dict:
+async def create_demo_order(payload: DemoOrderRequest, account: dict | None = Depends(optional_account)) -> dict:
     game = GAMES_BY_SLUG.get(payload.game)
     catalog_game = GAMES.get(payload.game)
     if game is None or catalog_game is None:
@@ -80,6 +81,8 @@ async def create_demo_order(payload: DemoOrderRequest) -> dict:
 
     phone = (payload.contact.phone or "").strip() or None
     email = (payload.contact.email or "").strip().lower() or None
+    if not phone and account:
+        phone = account["phone_number"]
     if not phone and not email:
         raise HTTPException(status_code=422, detail="A phone number or email is required")
     if email and ("@" not in email or "." not in email.rsplit("@", 1)[-1]):
@@ -90,6 +93,7 @@ async def create_demo_order(payload: DemoOrderRequest) -> dict:
     _, package_name, price_uzs = package
     order_number = f"GT-{secrets.token_hex(6).upper()}"
     order = DemoOrder(
+        user_id=account["user_id"] if account else None,
         order_number=order_number,
         game_slug=game.slug,
         game_name=game.name,
@@ -123,35 +127,9 @@ async def create_demo_order(payload: DemoOrderRequest) -> dict:
 
 
 @router.post("/orders/track")
-async def track_demo_order(payload: DemoTrackRequest) -> dict:
-    supplied_contact = payload.contact.strip()
-    normalized_email = supplied_contact.lower()
-    async with SessionLocal() as session:
-        result = await session.execute(
-            select(DemoOrder).where(
-                DemoOrder.order_number == payload.order_number.strip().upper()
-            )
-        )
-        order = result.scalar_one_or_none()
-
-    if order is None:
-        raise HTTPException(status_code=404, detail="Order not found")
-    phone_matches = bool(order.contact_phone) and secrets.compare_digest(
-        supplied_contact, order.contact_phone
+async def track_demo_order() -> dict:
+    """Shared order-number/contact lookup is retired; use the private account history."""
+    raise HTTPException(
+        status_code=410,
+        detail="Order lookup by shared contact details is disabled. Sign in to view your own orders.",
     )
-    email_matches = bool(order.contact_email) and secrets.compare_digest(
-        normalized_email, order.contact_email
-    )
-    if not (phone_matches or email_matches):
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    return {
-        "order_number": order.order_number,
-        "status": order.status,
-        "game": order.game_name,
-        "package": order.package_name,
-        "total_uzs": order.total_uzs,
-        "payment_status": "not_processed",
-        "updated_at": order.created_at.isoformat(),
-        "demo": True,
-    }

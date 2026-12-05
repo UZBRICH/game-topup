@@ -129,6 +129,11 @@ async def account(request: Request):
     return render(request, "pages/account.html")
 
 
+@router.get("/admin", response_class=HTMLResponse)
+async def admin_dashboard(request: Request):
+    return render(request, "pages/admin.html")
+
+
 @router.get("/account/login", response_class=HTMLResponse)
 async def login(request: Request):
     return render(request, "pages/login.html")

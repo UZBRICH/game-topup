@@ -8,6 +8,8 @@ from aiogram import Bot, Dispatcher
 from fastapi import FastAPI
 
 from app.api.demo_orders import router as demo_orders_router
+from app.api.account_orders import router as account_orders_router
+from app.api.admin import router as admin_router
 from app.api.health import router as health_router
 from app.api.telegram_account import router as telegram_account_router
 from app.api.telegram_login import router as telegram_login_router
@@ -104,6 +106,8 @@ app = FastAPI(title="Game Top-Up API", version="0.1.0", lifespan=lifespan)
 install_error_handlers(app)
 app.include_router(health_router)
 app.include_router(demo_orders_router)
+app.include_router(account_orders_router)
+app.include_router(admin_router)
 app.include_router(telegram_webhook_router)
 app.include_router(telegram_account_router)
 app.include_router(telegram_login_router)

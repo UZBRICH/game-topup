@@ -42,7 +42,7 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
         raise ValueError("Expired Telegram initData")
     if telegram_user_id <= 0:
         raise ValueError("Invalid Telegram user ID")
-    return {"telegram_user_id": telegram_user_id, "first_name": str(telegram_user.get("first_name", ""))[:120]}
+    return {"telegram_user_id": telegram_user_id, "first_name": str(telegram_user.get("first_name", ""))[:120], "username": str(telegram_user.get("username", ""))[:64]}
 
 
 @router.get("/account")
@@ -71,6 +71,8 @@ async def miniapp_account(authorization: str = Header(default="")) -> dict:
                 "phone_verified": False,
                 "message": "Share your own phone number with the Game Top-Up bot to finish registration.",
             }
+        linked.telegram_username = identity["username"] or linked.telegram_username
+        await session.commit()
         user = await session.get(User, linked.user_id)
         if user is None or linked.phone_verified_at is None:
             return {
