@@ -64,7 +64,7 @@
 {% macro game_card(game) %}
 <li data-game-card data-name="{{ game.name|lower }}" data-genre="{{ game.genre }}">
   <a class="tile tone-{{ game.slug }}" href="/{{ lang }}/games/{{ game.slug }}">
-    <span class="tile-band" aria-hidden="true">
+    <span class="tile-band tone-{{ game.slug }}" aria-hidden="true">
       {% if game.cover %}
       <img class="tile-cover" src="{{ game.cover }}" alt="" loading="lazy" decoding="async">
       {% else %}
