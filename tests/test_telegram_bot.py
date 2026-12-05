@@ -131,8 +131,12 @@ async def test_existing_telegram_identity_updates_without_creating_another_user(
     assert session.commit_calls == 1
     assert session.added == []
     assert identity.phone_number == "+998901234567"
-    assert message.answer.await_count == 1
+    assert message.answer.await_count == 2
     assert message.answer.return_value.edit_text.await_count == 1
+    assert isinstance(
+        message.answer.await_args_list[1].kwargs["reply_markup"],
+        telegram_bot.ReplyKeyboardRemove,
+    )
 
 
 @pytest.mark.asyncio
