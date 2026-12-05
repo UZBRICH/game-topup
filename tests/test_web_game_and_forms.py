@@ -62,11 +62,12 @@ def test_game_account_fields(client, slug, expected):
     assert names == expected
 
 
-def test_checkout_offers_only_click_and_payme_and_posts_nowhere(client):
+def test_checkout_offers_demo_payment_choices_without_starting_payment(client):
     html = client.get("/en/checkout").text
     assert sorted(re.findall(r'name="payment" value="(\w+)"', html)) == ["click", "payme"]
     assert "<form" in html and not re.search(r"<form[^>]*\saction=", html)
-    assert "Online payment is not enabled yet" in html
+    assert "Choosing Click or Payme does not start a payment" in html
+    assert "data-status-title" in html and "data-order-number" in html
 
 
 def test_registration_requires_twelve_character_password(client):
