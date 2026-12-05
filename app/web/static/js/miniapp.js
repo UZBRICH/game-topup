@@ -29,6 +29,7 @@ const translations = {
     "common.preview": "Buyurtmani ko‘rish",
     "common.total": "Namuna narxi",
     "common.done": "Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi.",
+    "common.comingSoon": "Paketlar tez orada — hozircha faqat ko‘rib chiqish",
     "common.order": "DEMO BUYURTMA",
     "catalog.error": "Demo katalogni yuklab bo‘lmadi. Keyinroq qayta urinib ko‘ring.",
     "orders.eyebrow": "FAOLIYATINGIZ",
@@ -79,6 +80,7 @@ const translations = {
     "common.preview": "Предпросмотр заказа",
     "common.total": "Примерная цена",
     "common.done": "Это только пример. Заказ не создан, оплата не выполнялась.",
+    "common.comingSoon": "Пакеты скоро появятся — пока только просмотр",
     "common.order": "ДЕМО-ЗАКАЗ",
     "catalog.error": "Не удалось загрузить демо-каталог. Попробуйте позже.",
     "orders.eyebrow": "ВАША АКТИВНОСТЬ",
@@ -129,6 +131,7 @@ const translations = {
     "common.preview": "Preview order",
     "common.total": "Sample price",
     "common.done": "Preview only. No order was created and no payment was made.",
+    "common.comingSoon": "Packages coming soon — preview only",
     "common.order": "DEMO ORDER",
     "catalog.error": "Demo catalog could not be loaded. Please try again later.",
     "orders.eyebrow": "YOUR ACTIVITY",
@@ -201,12 +204,22 @@ document.querySelector("#language-button").addEventListener("click", () => {
 function fillPackages() {
   const game = catalog?.games.find(item => item.slug === gameSelect.value);
   if (!game) return;
-  packageSelect.replaceChildren(...game.packages.map(item => {
+  packageSelect.replaceChildren();
+  if (!game.packages.length) {
     const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = item.name + " — " + money(item.price_uzs) + " (DEMO)";
-    return option;
-  }));
+    option.value = "";
+    option.textContent = t("common.comingSoon");
+    packageSelect.append(option);
+  } else {
+    packageSelect.append(...game.packages.map(item => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.name + " — " + money(item.price_uzs) + " (DEMO)";
+      return option;
+    }));
+  }
+  packageSelect.disabled = !game.packages.length;
+  document.querySelector("#preview-button").disabled = !game.packages.length;
   result.classList.add("hidden");
 }
 
@@ -227,10 +240,20 @@ function renderFeaturedGames() {
     indexLabel.textContent = String(index + 1).padStart(2, "0");
     art.append(indexLabel);
 
-    const emoji = document.createElement("span");
-    emoji.className = "featured-game-emoji";
-    emoji.textContent = game.emoji || "🎮";
-    art.append(emoji);
+    if (game.cover) {
+      const logo = document.createElement("img");
+      logo.className = "featured-game-logo";
+      logo.src = game.cover;
+      logo.alt = "";
+      logo.loading = "lazy";
+      logo.decoding = "async";
+      art.append(logo);
+    } else {
+      const emoji = document.createElement("span");
+      emoji.className = "featured-game-emoji";
+      emoji.textContent = game.emoji || "🎮";
+      art.append(emoji);
+    }
 
     const details = document.createElement("span");
     details.className = "featured-game-details";

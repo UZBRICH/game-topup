@@ -88,14 +88,19 @@
   .summary-row { display: flex; justify-content: space-between; gap: 1rem; } .summary-row dt { color: var(--color-muted); }
   .summary-row dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; } .summary-total { padding-top: .75rem; border-top: 1.5px solid var(--color-line); }
   .summary-total dt { color: var(--color-ink); font-weight: 700; } .summary-total dd { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
-  .tone-pubg-mobile { --tone: #e8a93a; --tone-ink: #15122b; } .tone-mobile-legends { --tone: #2f6bff; --tone-ink: #fff; }
+  .tone-pubg-mobile { --tone: #e8a93a; --tone-ink: #15122b; }
+  .tone-mobile-legends { --tone: #2f6bff; --tone-ink: #fff; }
+  .tone-clash-of-clans { --tone: #98633a; --tone-ink: #fff; }
+  .tone-telegram { --tone: #229ed9; --tone-ink: #fff; }
   .tone-free-fire { --tone: #ff6b2c; --tone-ink: #15122b; } .tone-roblox { --tone: #e5383b; --tone-ink: #fff; } .tone-brawl-stars { --tone: #7b3ff2; --tone-ink: #fff; }
   .tile { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #fff; border: 1.5px solid var(--color-line); border-radius: .75rem; transition: transform .15s, border-color .15s; }
   .tile::after { content: ""; position: absolute; top: 0; right: 0; width: 1.5rem; height: 1.5rem; background: linear-gradient(225deg, var(--color-paper) 50%, transparent 50%); }
   .tile:hover { transform: translateY(-2px); border-color: var(--color-ink); }
-  .tile-band { display: flex; align-items: flex-end; min-height: 6.5rem; padding: 1rem; background: var(--tone); color: var(--tone-ink); }
+  .tile-band { position: relative; display: flex; align-items: center; justify-content: center; min-height: 6.5rem; padding: 1rem; background: var(--tone); color: var(--tone-ink); }
   .tile-mark { font-family: var(--font-display); font-weight: 800; font-size: 2.75rem; line-height: 1; letter-spacing: -.02em; }
+  .tile-cover { display: block; width: 100%; height: 6.5rem; object-fit: contain; padding: .8rem 1rem; }
   .tile-mark-lg { display: grid; place-items: center; flex: none; width: 4.5rem; height: 4.5rem; border-radius: .75rem; background: var(--tone); color: var(--tone-ink); font-size: 1.5rem; }
+  .game-detail-cover { display: block; object-fit: contain; padding: .5rem; }
   .tile-body { display: flex; flex: 1; flex-direction: column; gap: .25rem; padding: 1rem; }
   .tile-genre { color: var(--color-muted); font-size: .8125rem; } .tile-name { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.25; }
   .tile-blurb { color: var(--color-muted); } .tile-cta { margin-top: auto; padding-top: .75rem; color: var(--color-signal); font-weight: 700; }
@@ -232,11 +237,18 @@ html.dark :focus-visible { outline-color: #a99aff; }
 .featured-game-art::after { position: absolute; z-index: -1; right: -1.5rem; top: -3.3rem; width: 9rem; height: 9rem; border: 1px solid rgba(255,255,255,.18); border-radius: 2.5rem; content: ""; transform: rotate(28deg); box-shadow: 0 0 0 14px rgba(255,255,255,.035), 0 0 0 30px rgba(255,255,255,.025); }
 .featured-game-art.tone-pubg-mobile::before { background: radial-gradient(circle at 80% 20%, rgba(255,215,145,.65), transparent 34%), linear-gradient(135deg,#76502d,#272b39 80%); }
 .featured-game-art.tone-mobile-legends::before { background: radial-gradient(circle at 80% 20%, rgba(119,178,255,.65), transparent 34%), linear-gradient(135deg,#234b8a,#211d45 80%); }
+.featured-game-art.tone-clash-of-clans::before { background: radial-gradient(circle at 80% 20%, rgba(255,220,145,.5), transparent 34%), linear-gradient(135deg,#98633a,#342338 80%); }
+.featured-game-art.tone-telegram::before { background: radial-gradient(circle at 80% 20%, rgba(140,220,255,.55), transparent 34%), linear-gradient(135deg,#229ed9,#172f55 80%); }
 .featured-game-art.tone-free-fire::before { background: radial-gradient(circle at 80% 20%, rgba(255,184,103,.65), transparent 34%), linear-gradient(135deg,#a44725,#392039 80%); }
 .featured-game-art.tone-roblox::before { background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.35), transparent 34%), linear-gradient(135deg,#a52e42,#392139 80%); }
 .featured-game-art.tone-brawl-stars::before { background: radial-gradient(circle at 80% 20%, rgba(255,205,105,.55), transparent 34%), linear-gradient(135deg,#7740c9,#30214e 80%); }
 .featured-game-index { color: rgba(255,255,255,.62); font-family: var(--font-display); font-size: .58rem; font-weight: 700; letter-spacing: .1em; }
 .featured-game-emoji { position: absolute; right: 1rem; top: .8rem; font-size: 2.4rem; filter: drop-shadow(0 5px 12px rgba(0,0,0,.28)); }
+.featured-game-logo { position: absolute; inset: .65rem 1.2rem; z-index: 1; width: calc(100% - 2.4rem); height: calc(100% - 1.3rem); object-fit: contain; filter: drop-shadow(0 5px 12px rgba(0,0,0,.24)); }
+.featured-game-art.tone-pubg-mobile { background-image: url("/static/images/games/pubg-mobile.svg"); background-position: center; background-size: cover; }
+.featured-game-art.tone-mobile-legends { background-image: url("/static/images/games/mobile-legends.svg"); background-position: center; background-size: cover; }
+.featured-game-art.tone-clash-of-clans { background-image: url("/static/images/games/clash-of-clans.svg"); background-position: center; background-size: cover; }
+.featured-game-art.tone-telegram { background-image: url("/static/images/games/telegram.svg"); background-position: center; background-size: cover; }
 .featured-game-details { display: flex; min-height: 4.15rem; flex-direction: column; justify-content: center; gap: .25rem; padding: .7rem .8rem .8rem; }
 .featured-game-name { overflow: hidden; color: var(--color-ink); font-size: .83rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .featured-game-action { color: #a99aff; font-size: .66rem; font-weight: 750; }

@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).parent
 # Scripts, styles and fonts are all served from this origin; no inline code is used.
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+        "default-src 'self'; img-src 'self' data: https://www.pubgmobile.com; style-src 'self'; script-src 'self'; "
         "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
         "form-action 'self'; frame-ancestors 'none'"
     ),
@@ -106,7 +106,7 @@ async def telegram_miniapp(request: Request):
     """Telegram Web App preview; it never creates orders or initiates payments."""
     response = render(request, "pages/miniapp.html", noindex=True)
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
+        "default-src 'self'; img-src 'self' data: https://www.pubgmobile.com; style-src 'self'; "
         "script-src 'self' https://telegram.org; font-src 'self'; connect-src 'self'; "
         "object-src 'none'; base-uri 'self'; form-action 'self'; "
         "frame-ancestors https://web.telegram.org https://*.telegram.org https://t.me"
