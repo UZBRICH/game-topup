@@ -1,4 +1,4 @@
-""""Aiogram bot for the demo storefront and phone-verified account registration."""
+"""Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
 import uuid
