@@ -71,8 +71,8 @@ async def test_contact_registration_uses_one_lookup_and_one_reply(monkeypatch):
     assert session.added[1].telegram_user_id == 12345
     assert message.answer.await_count == 2
     assert "verifying" in message.answer.await_args_list[0].args[0].lower()
-    assert message.answer.await_args_list[0].return_value.edit_text.await_count == 1
-    assert "verified" in message.answer.await_args_list[0].return_value.edit_text.await_args.args[0].lower()
+    assert message.answer.return_value.edit_text.await_count == 1
+    assert "verified" in message.answer.return_value.edit_text.await_args.args[0].lower()
     # The persistent request_contact keyboard is replaced after successful verification.
     replacement = message.answer.await_args_list[1].kwargs["reply_markup"]
     assert isinstance(replacement, telegram_bot.ReplyKeyboardRemove)
@@ -198,3 +198,77 @@ def test_mini_app_reply_keyboard_is_not_a_contact_request(monkeypatch):
     button = keyboard.keyboard[0][0]
     assert button.web_app.url == "https://game-topupper.onrender.com/uz/miniapp"
     assert button.request_contact is None
+
+
+@pytest.mark.asyncio
+async def test_start_for_registered_user_shows_mini_app_instead_of_contact_request(monkeypatch):
+    identity = SimpleNamespace(user_id=uuid.uuid4())
+    user = SimpleNamespace(preferred_language="en")
+
+    class Result:
+        def scalars(self):
+            return self
+
+        def first(self):
+            return identity
+
+    class Session:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def execute(self, _statement):
+            return Result()
+
+        async def get(self, model, user_id):
+            assert model is telegram_bot.User
+            assert user_id == identity.user_id
+            return user
+
+    monkeypatch.setattr(telegram_bot, "SessionLocal", Session)
+    monkeypatch.setattr(
+        telegram_bot,
+        "get_settings",
+        lambda: SimpleNamespace(mini_app_url="https://game-topupper.onrender.com/uz/miniapp"),
+    )
+    message = SimpleNamespace(from_user=SimpleNamespace(id=12345), answer=AsyncMock())
+
+    await telegram_bot.start(message)
+
+    assert message.answer.await_count == 2
+    launcher = message.answer.await_args_list[1].kwargs["reply_markup"]
+    button = launcher.keyboard[0][0]
+    assert button.web_app.url == "https://game-topupper.onrender.com/uz/miniapp"
+    assert button.request_contact is None
+
+
+@pytest.mark.asyncio
+async def test_start_for_unregistered_user_requests_contact(monkeypatch):
+    class Result:
+        def scalars(self):
+            return self
+
+        def first(self):
+            return None
+
+    class Session:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def execute(self, _statement):
+            return Result()
+
+    monkeypatch.setattr(telegram_bot, "SessionLocal", Session)
+    message = SimpleNamespace(from_user=SimpleNamespace(id=12345), answer=AsyncMock())
+
+    await telegram_bot.start(message)
+
+    assert message.answer.await_count == 1
+    keyboard = message.answer.await_args.kwargs["reply_markup"]
+    button = keyboard.keyboard[0][0]
+    assert button.request_contact is True
