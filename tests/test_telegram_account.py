@@ -15,7 +15,7 @@ def make_init_data(token: str, user_id: int, auth_date: int) -> str:
         "user": json.dumps({"id": user_id, "first_name": "Demo"}, separators=(",", ":")),
     }
     check_string = "\n".join(f"{key}={value}" for key, value in sorted(values.items()))
-    secret = hmac.new(token.encode(), b"WebAppData", hashlib.sha256).digest()
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
     values["hash"] = hmac.new(secret, check_string.encode(), hashlib.sha256).hexdigest()
     return urlencode(values)
 
@@ -40,3 +40,18 @@ def test_expired_init_data_is_rejected():
     raw = make_init_data(token, 123456, 1_700_000_000)
     with pytest.raises(ValueError):
         validate_init_data(raw, token, now=1_700_100_000)
+
+
+
+def test_signature_using_reversed_hmac_key_is_rejected():
+    token = "123:demo-token"
+    values = {
+        "auth_date": "1700000000",
+        "query_id": "demo-query",
+        "user": json.dumps({"id": 123456, "first_name": "Demo"}, separators=(",", ":")),
+    }
+    check_string = "\\n".join(f"{key}={value}" for key, value in sorted(values.items()))
+    wrong_secret = hmac.new(token.encode(), b"WebAppData", hashlib.sha256).digest()
+    values["hash"] = hmac.new(wrong_secret, check_string.encode(), hashlib.sha256).hexdigest()
+    with pytest.raises(ValueError):
+        validate_init_data(urlencode(values), token, now=1_700_000_010)
