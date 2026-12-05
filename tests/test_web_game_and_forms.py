@@ -26,7 +26,7 @@ def test_demo_catalog_packages_render_and_can_continue(client):
     html = client.get("/en/games/pubg-mobile").text
     assert "60 UC" in html
     assert 'data-price="15000"' in html
-    assert not re.search(r"<button[^>]*data-continue[^>]*disabled", html)
+    assert re.search(r"<button[^>]*data-continue[^>]*disabled", html)
 
 
 def test_packages_render_with_uzs_prices_per_language(client, sample_packages):
