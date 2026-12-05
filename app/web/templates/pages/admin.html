@@ -4,23 +4,29 @@
 {% block description %}{{ t('admin.description') }}{% endblock %}
 {% block content %}
 <section class="space-y-6" data-admin-dashboard
-         data-load-error="{{ t('admin.load_error') }}"
-         data-save-error="{{ t('admin.save_error') }}"
-         data-saved="{{ t('admin.saved') }}"
-         data-status-created="{{ t('admin.status.created') }}"
-         data-status-reviewing="{{ t('admin.status.reviewing') }}"
-         data-status-completed="{{ t('admin.status.completed') }}"
-         data-status-cancelled="{{ t('admin.status.cancelled') }}"
-         data-empty="{{ t('admin.empty') }}">
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <p class="eyebrow">{{ t('admin.eyebrow') }}</p>
-      <h1 class="page-title">{{ t('admin.title') }}</h1>
-      <p class="mt-2 text-muted">{{ t('admin.description') }}</p>
-    </div>
-    <a class="btn btn-secondary" href="/{{ lang }}/account">{{ t('admin.back_account') }}</a>
-  </div>
-  <p data-admin-status class="text-sm" role="status" aria-live="polite"></p>
-  <div data-admin-orders class="grid gap-4"></div>
+ data-load-error="{{ t('admin.load_error') }}" data-access-error="{{ t('admin.access_error') }}"
+ data-save-error="{{ t('admin.save_error') }}" data-saved="{{ t('admin.saved') }}"
+ data-status-created="{{ t('admin.status.created') }}" data-status-reviewing="{{ t('admin.status.reviewing') }}"
+ data-status-completed="{{ t('admin.status.completed') }}" data-status-cancelled="{{ t('admin.status.cancelled') }}"
+ data-empty="{{ t('admin.empty') }}" data-no-match="{{ t('admin.no_match') }}"
+ data-showing="{{ t('admin.showing') }}" data-order-status="{{ t('admin.order_status') }}"
+ data-save="{{ t('admin.save') }}" data-game-account="{{ t('admin.game_account') }}"
+ data-customer="{{ t('admin.customer') }}" data-guest="{{ t('admin.guest') }}"
+ data-demo-notice="{{ t('admin.demo_notice') }}" data-total-label="{{ t('admin.total') }}"
+ data-new-label="{{ t('admin.new') }}" data-reviewing-label="{{ t('admin.reviewing') }}"
+ data-completed-label="{{ t('admin.completed') }}">
+ <div class="flex flex-wrap items-end justify-between gap-4">
+  <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('admin.title') }}</h1><p class="mt-2 text-muted">{{ t('admin.description') }}</p></div>
+  <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-secondary" data-admin-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/account">{{ t('admin.back_account') }}</a></div>
+ </div>
+ <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" data-admin-metrics aria-live="polite"></div>
+ <div class="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+  <label class="field"><span class="field-label">{{ t('admin.search.label') }}</span><input class="input" type="search" data-admin-search placeholder="{{ t('admin.search.placeholder') }}" autocomplete="off"></label>
+  <label class="field"><span class="field-label">{{ t('admin.filter.label') }}</span><select class="input" data-admin-filter>
+   <option value="">{{ t('admin.filter.all') }}</option><option value="demo_created">{{ t('admin.status.created') }}</option><option value="demo_reviewing">{{ t('admin.status.reviewing') }}</option><option value="demo_completed">{{ t('admin.status.completed') }}</option><option value="demo_cancelled">{{ t('admin.status.cancelled') }}</option>
+  </select></label>
+ </div>
+ <div class="flex flex-wrap items-center justify-between gap-2"><p data-admin-count class="text-sm text-muted" aria-live="polite"></p><p data-admin-status class="text-sm" role="status" aria-live="polite"></p></div>
+ <div data-admin-orders class="grid gap-4"></div>
 </section>
 {% endblock %}
