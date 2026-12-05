@@ -1,6 +1,6 @@
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-from datetime import datetime, timezone
 import uuid
 
 import pytest
