@@ -1,22 +1,27 @@
-"""Package catalog boundary.
+"""Read-only preview catalog backed by the same sample data as the Telegram bot.
 
-No catalog endpoint exists in the backend yet, so nothing real can be listed. ``list_packages``
-therefore returns an empty list and the UI shows an honest "not available" state. When the
-backend contract is agreed, only this module (and ``static/js/api.js``) should change.
-See docs/FRONTEND_INTEGRATION.md for the shape the storefront needs.
+All prices are illustrative and must not be treated as live supplier offers.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.telegram.demo_catalog import GAMES
+
 
 @dataclass(frozen=True)
 class Package:
     id: str
     name: str
-    price_uzs: int  # integer UZS, matching docs/DATABASE.md
+    price_uzs: int
 
 
 async def list_packages(game_slug: str) -> list[Package]:
-    return []
+    game = GAMES.get(game_slug)
+    if game is None:
+        return []
+    return [
+        Package(id=package_id, name=name, price_uzs=price)
+        for package_id, name, price in game["packages"]
+    ]
