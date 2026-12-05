@@ -49,7 +49,7 @@ async def start(message: Message) -> None:
         one_time_keyboard=True,
     )
     await message.answer(
-        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\\n"
+        "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\n"
         "Game Top-Up akkauntini yaratish uchun pastdagi tugma orqali o‘z telefon raqamingizni ulashing.",
         reply_markup=keyboard,
     )
@@ -147,7 +147,7 @@ async def verify_contact(message: Message) -> None:
 
     # One Telegram API call replaces two sequential messages after successful registration.
     await message.answer(
-        "✅ Your demo account is verified!\\n🌐 Choose your language / Tilni tanlang / Выберите язык:",
+        "✅ Your demo account is verified!\n🌐 Choose your language / Tilni tanlang / Выберите язык:",
         reply_markup=_language_keyboard(),
     )
 
