@@ -56,7 +56,7 @@ export function initTelegramLogin() {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ challenge, code }),
+        body: JSON.stringify({ challenge, code, language: document.documentElement.lang || "uz" }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || message("verifyError"));
