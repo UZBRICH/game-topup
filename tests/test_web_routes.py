@@ -104,3 +104,21 @@ def test_robots_and_sitemap(client):
 def test_backend_routes_are_not_shadowed(client):
     assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/openapi.json").status_code == 200
+
+
+
+def test_website_login_page_offers_telegram_one_time_code(client):
+    response = client.get("/en/account/login")
+    assert response.status_code == 200
+    assert "Continue with Telegram" in response.text
+    assert "6-digit code from Telegram" in response.text
+    assert "data-login-start" in response.text
+    assert "data-login-code-form" in response.text
+
+
+def test_account_page_has_signed_in_and_sign_out_states(client):
+    response = client.get("/uz/account")
+    assert response.status_code == 200
+    assert "data-account-session" in response.text
+    assert "data-account-logout" in response.text
+    assert "data-account-guest" in response.text
