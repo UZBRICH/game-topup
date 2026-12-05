@@ -1,4 +1,4 @@
-"""Aiogram bot for the demo storefront and phone-verified account registration."""
+""""Aiogram bot for the demo storefront and phone-verified account registration."""
 from __future__ import annotations
 
 import logging
@@ -35,6 +35,55 @@ def _games_keyboard(lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def _mini_app_reply_keyboard(lang: str):
+    """Keep a persistent Mini App launcher in the chat keyboard after registration."""
+    mini_app_url = (get_settings().mini_app_url or "").strip()
+    if not mini_app_url.startswith("https://"):
+        return ReplyKeyboardRemove()
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text=TEXT[lang]["open"], web_app=WebAppInfo(url=mini_app_url))]],
+        resize_keyboard=True,
+        is_persistent=True,
+    )
+
+
+def _contact_keyboard() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text="📱 Share my phone number / Telefon raqamimni ulashish", request_contact=True)]],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+
+
+async def _registered_language(telegram_user_id: int) -> str | None:
+    """Return the saved language only when this Telegram user is already linked."""
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(TelegramIdentity).where(TelegramIdentity.telegram_user_id == telegram_user_id)
+        )
+        identity = result.scalars().first()
+        if identity is None:
+            return None
+        user = await session.get(User, identity.user_id)
+        if user is None:
+            return None
+        return user.preferred_language if user.preferred_language in TEXT else "uz"
+
+
+async def _save_language(telegram_user_id: int, lang: str) -> None:
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(TelegramIdentity).where(TelegramIdentity.telegram_user_id == telegram_user_id)
+        )
+        identity = result.scalars().first()
+        if identity is None:
+            return
+        user = await session.get(User, identity.user_id)
+        if user is not None:
+            user.preferred_language = lang
+            await session.commit()
+
+
 def _language_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🇺🇿 Oʻzbekcha", callback_data="lang:uz"),
@@ -45,21 +94,35 @@ def _language_keyboard() -> InlineKeyboardMarkup:
 
 @router.message(CommandStart())
 async def start(message: Message) -> None:
-    keyboard = ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text="📱 Share my phone number / Telefon raqamimni ulashish", request_contact=True)]],
-        resize_keyboard=True,
-        one_time_keyboard=True,
-    )
+    sender = message.from_user
+    if sender is not None:
+        try:
+            lang = await _registered_language(sender.id)
+        except Exception as exc:
+            logger.error("Telegram account lookup failed (%s).", type(exc).__name__)
+            await message.answer(
+                "⚠️ I could not check your account right now. Please try /start again.",
+                reply_markup=ReplyKeyboardRemove(),
+            )
+            return
+        if lang:
+            await message.answer(TEXT[lang]["welcome"], reply_markup=_games_keyboard(lang))
+            await message.answer(
+                "📱 Open the Game Top-Up Mini App using the button below.",
+                reply_markup=_mini_app_reply_keyboard(lang),
+            )
+            return
+
     await message.answer(
         "Welcome to Game Top-Up! To create your demo account, share your own phone number using the button below.\n"
         "Game Top-Up akkauntini yaratish uchun pastdagi tugma orqali o‘z telefon raqamingizni ulashing.",
-        reply_markup=keyboard,
+        reply_markup=_contact_keyboard(),
     )
 
 
 @router.message(F.contact)
 async def verify_contact(message: Message) -> None:
-    """Verify a user's own contact with one lookup and an immediate acknowledgement."""
+    """Verify a user's own contact and replace the contact keyboard after success."""
     contact = message.contact
     sender = message.from_user
     if sender is None or contact is None or contact.user_id != sender.id:
@@ -83,7 +146,6 @@ async def verify_contact(message: Message) -> None:
 
     try:
         async with SessionLocal() as session:
-            # Fetch the Telegram identity and possible phone owner in one database round trip.
             result = await session.execute(
                 select(TelegramIdentity).where(
                     or_(
@@ -93,19 +155,12 @@ async def verify_contact(message: Message) -> None:
                 )
             )
             matches = result.scalars().all()
-            identity = next(
-                (item for item in matches if item.telegram_user_id == sender.id),
-                None,
-            )
-            phone_owner = next(
-                (item for item in matches if item.phone_number == phone),
-                None,
-            )
+            identity = next((item for item in matches if item.telegram_user_id == sender.id), None)
+            phone_owner = next((item for item in matches if item.phone_number == phone), None)
 
             if phone_owner is not None and phone_owner.telegram_user_id != sender.id:
                 conflict = True
             elif identity is None:
-                # Assign the UUID before flush so both rows can be inserted in one commit.
                 user = User(id=uuid.uuid4(), preferred_language="uz")
                 session.add(user)
                 session.add(
@@ -124,7 +179,6 @@ async def verify_contact(message: Message) -> None:
                 try:
                     await session.commit()
                 except IntegrityError:
-                    # A duplicate update may win the unique-constraint race.
                     await session.rollback()
                     retry = await session.execute(
                         select(TelegramIdentity).where(
@@ -148,10 +202,8 @@ async def verify_contact(message: Message) -> None:
                     elif retry_identity is not None and retry_identity.phone_number == phone:
                         conflict = False
                     else:
-                        # Do not disguise unrelated database constraint failures as phone conflicts.
                         raise
     except Exception as exc:
-        # Do not log exception text: database errors can include bound phone-number parameters.
         logger.error("Telegram contact verification failed (%s).", type(exc).__name__)
         await status_message.edit_text(
             "⚠️ I could not verify your contact right now. Please try sharing it again in a moment."
@@ -168,6 +220,12 @@ async def verify_contact(message: Message) -> None:
         "✅ Your demo account is verified!\n🌐 Choose your language / Tilni tanlang / Выберите язык:",
         reply_markup=_language_keyboard(),
     )
+    # ReplyKeyboardMarkup is persistent: explicitly replace the old request_contact
+    # keyboard with a Mini App launcher (or remove it when no HTTPS URL is configured).
+    await message.answer(
+        "📱 Your Mini App button is ready below.",
+        reply_markup=_mini_app_reply_keyboard("uz"),
+    )
 
 
 @router.callback_query(F.data.startswith("lang:"))
@@ -176,7 +234,16 @@ async def choose_language(callback: CallbackQuery) -> None:
     if lang not in TEXT:
         await callback.answer("Unknown language", show_alert=True)
         return
+    if callback.from_user is not None:
+        try:
+            await _save_language(callback.from_user.id, lang)
+        except Exception as exc:
+            logger.error("Telegram language preference update failed (%s).", type(exc).__name__)
     await callback.message.edit_text(TEXT[lang]["welcome"], reply_markup=_games_keyboard(lang))
+    await callback.message.answer(
+        "📱 " + TEXT[lang]["open"],
+        reply_markup=_mini_app_reply_keyboard(lang),
+    )
     await callback.answer()
 
 
