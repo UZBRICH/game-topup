@@ -5,6 +5,7 @@ import json
 import secrets
 import time
 import uuid
+from typing import Literal
 
 from aiogram import Bot
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -31,6 +32,7 @@ MAX_CODE_ATTEMPTS = 5
 class VerifyTelegramCode(BaseModel):
     challenge: str = Field(min_length=24, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    language: Literal["uz", "ru", "en"] = "uz"
 
 
 @router.post("/telegram/start")
@@ -133,7 +135,7 @@ async def verify_telegram_login(payload: VerifyTelegramCode, response: Response)
         samesite="lax",
         path="/",
     )
-    return {"authenticated": True, "redirect_url": "/uz/account"}
+    return {"authenticated": True, "redirect_url": f"/{payload.language}/account"}
 
 
 @router.get("/me")
