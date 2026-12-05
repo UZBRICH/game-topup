@@ -1,6 +1,6 @@
 # Frontend integration contracts
 
-Status: **preview catalog, checkout and order tracking are implemented.** Live payments, supplier fulfillment, website account sessions and support submissions remain disabled.
+Status: **preview catalog, demo checkout and order tracking are implemented.** Telegram-verified website sign-in is available; email/password registration, live payments, supplier fulfillment and support submissions remain disabled.
 
 The backend exposes health checks, Telegram Mini App account verification, and persisted demo-order creation/tracking. Demo orders use illustrative catalog prices and never trigger a payment, wallet debit, supplier request or real top-up.
 
@@ -12,7 +12,7 @@ The backend exposes health checks, Telegram Mini App account verification, and p
 | Order and tracking (browser) | `app/web/static/js/api.js` | connected to `/api/demo/orders` and `/api/demo/orders/track`; all results are labelled demo |
 | Feature switch | `app/web/site.py` `DEMO_MODE` | `True`: a site-wide banner explains that no payment or real top-up occurs |
 
-Demo orders are persisted for preview and tracking only. The payment choice is recorded as a preference; it does not contact Click or Payme. Promo codes, website account sessions and support submissions remain unavailable.
+Demo orders are persisted for preview and tracking only. The payment choice is recorded as a preference; it does not contact Click or Payme. Promo codes and support submissions remain unavailable. Website sign-in uses a short-lived Telegram code and a signed HttpOnly browser cookie; account-linked order history is not implemented yet.
 
 ## What the existing schema cannot yet support
 
