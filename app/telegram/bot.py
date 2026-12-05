@@ -16,7 +16,6 @@ from aiogram.types import (
 )
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
-from redis.asyncio import Redis
 
 from app.config import get_settings
 from app.database import SessionLocal
@@ -153,6 +152,7 @@ async def telegram_website_login(message: Message, command: CommandObject) -> No
             await message.answer("This sign-in link has expired. Return to the website and request a new code.")
             return
         await redis.set(key, json.dumps(data), ex=ttl)
+        await redis.delete(key + ":attempts")
         await message.answer(
             f"🔐 Your Game Top-Up website sign-in code is: {code}\n\n"
             "Enter this 6-digit code on the website. It expires in 5 minutes and can only be used once. "
