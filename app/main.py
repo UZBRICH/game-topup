@@ -1,7 +1,6 @@
 """FastAPI application and optional Telegram webhook lifecycle."""
 from contextlib import asynccontextmanager
 import logging
-import os
 
 from aiogram import Bot, Dispatcher
 from fastapi import FastAPI
