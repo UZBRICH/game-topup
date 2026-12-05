@@ -208,5 +208,9 @@
   "admin.new": "New",
   "admin.reviewing": "Under review",
   "admin.completed": "Completed",
-  "admin.limit_note": "The dashboard currently loads only the latest 200 orders."
+  "admin.limit_note": "The dashboard currently loads only the latest 200 orders.",
+  "timeline.title": "Order activity",
+  "timeline.created": "Order created",
+  "timeline.status_changed": "Status updated",
+  "timeline.transition": "{from} → {to}"
 }

@@ -122,3 +122,16 @@ def test_account_page_has_signed_in_and_sign_out_states(client):
     assert "data-account-session" in response.text
     assert "data-account-logout" in response.text
     assert "data-account-guest" in response.text
+
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_order_timeline_labels_are_localized_on_account_and_operator_pages(client, lang):
+    account = client.get(f"/{lang}/account")
+    admin = client.get(f"/{lang}/admin")
+    assert account.status_code == 200
+    assert admin.status_code == 200
+    assert "data-timeline-title=" in account.text
+    assert "data-timeline-created=" in account.text
+    assert "data-timeline-status-changed=" in admin.text
+    assert "data-timeline-transition=" in admin.text

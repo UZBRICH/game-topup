@@ -208,5 +208,9 @@
   "admin.new": "Новые",
   "admin.reviewing": "На проверке",
   "admin.completed": "Завершённые",
-  "admin.limit_note": "Панель пока загружает только последние 200 заказов."
+  "admin.limit_note": "Панель пока загружает только последние 200 заказов.",
+  "timeline.title": "История заказа",
+  "timeline.created": "Заказ создан",
+  "timeline.status_changed": "Статус обновлён",
+  "timeline.transition": "{from} → {to}"
 }
