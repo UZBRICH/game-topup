@@ -54,8 +54,8 @@ def test_package_names_are_escaped(client, sample_packages):
         ("free-fire", ["player_id"]),
         ("roblox", ["username"]),
         ("brawl-stars", ["player_tag"]),
-        ("clash-of-clans", ["player_tag"]),
-        ("telegram", ["username"]),
+        ("clash-of-clans", []),
+        ("telegram", []),
     ],
 )
 def test_game_account_fields(client, slug, expected):
@@ -70,6 +70,13 @@ def test_new_catalog_entries_are_preview_only(client):
     assert "Packages are not available yet" in clash
     assert "Packages are not available yet" in telegram
     assert 'id="acct-username"' not in telegram
+
+
+def test_preview_only_entries_do_not_render_account_inputs(client):
+    for slug in ("clash-of-clans", "telegram"):
+        html = client.get(f"/en/games/{slug}").text
+        assert 'id="acct-' not in html
+        assert 'data-continue disabled' in html
 
 
 def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):
