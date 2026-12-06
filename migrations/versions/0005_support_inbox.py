@@ -16,6 +16,11 @@ def upgrade() -> None:
         "demo_orders", ["demo_order_id"], ["id"],
     )
     op.create_index("ix_support_tickets_user_created", "support_tickets", ["user_id", "created_at"])
+    op.create_check_constraint(
+        "ck_support_tickets_support_ticket_status_valid",
+        "support_tickets",
+        "status IN ('open', 'in_progress', 'waiting_customer', 'closed')",
+    )
     op.create_table(
         "support_ticket_messages",
         sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),
@@ -28,6 +33,11 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["ticket_id"], ["support_tickets.id"]),
         sa.ForeignKeyConstraint(["author_user_id"], ["users.id"]),
         sa.ForeignKeyConstraint(["author_admin_user_id"], ["admin_users.id"]),
+        sa.CheckConstraint(
+            "(author_role = 'customer' AND author_user_id IS NOT NULL AND author_admin_user_id IS NULL) "
+            "OR (author_role = 'operator' AND author_user_id IS NULL AND author_admin_user_id IS NOT NULL)",
+            name="ck_support_ticket_messages_support_ticket_message_author_valid",
+        ),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_support_ticket_messages_ticket_created", "support_ticket_messages", ["ticket_id", "created_at"])
@@ -36,6 +46,11 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_support_ticket_messages_ticket_created", table_name="support_ticket_messages")
     op.drop_table("support_ticket_messages")
+    op.drop_constraint(
+        "ck_support_tickets_support_ticket_status_valid",
+        "support_tickets",
+        type_="check",
+    )
     op.drop_index("ix_support_tickets_user_created", table_name="support_tickets")
     op.drop_constraint("fk_support_tickets_demo_order_id_demo_orders", "support_tickets", type_="foreignkey")
     op.drop_column("support_tickets", "demo_order_id")
