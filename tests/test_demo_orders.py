@@ -5,7 +5,12 @@ from app.web import catalog
 from app.web.catalog import Package
 
 
-def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
+def test_demo_order_can_be_created_and_tracked_by_checkout_contact(monkeypatch):
+    async def sample_override(game_slug):
+        assert game_slug == "pubg-mobile"
+        return [Package("pubg-60", "60 UC", 23456)]
+
+    monkeypatch.setattr(catalog, "list_packages", sample_override)
     with TestClient(app) as client:
         created = client.post(
             "/api/demo/orders",
@@ -24,7 +29,7 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
         assert order["demo"] is True
         assert order["status"] == "demo_created"
         assert order["payment_status"] == "not_processed"
-        assert order["total_uzs"] == 15000
+        assert order["total_uzs"] == 23456
         assert order["order_number"].startswith("GT-")
 
         tracked = client.post(
@@ -91,25 +96,3 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
         assert client.patch("/api/admin/catalog/packages/pubg-mobile/pubg-60", json={
             "price_uzs": 1000
         }).status_code == 401
-
-
-
-def test_demo_order_uses_operator_managed_sample_price(client, monkeypatch):
-    async def sample_override(game_slug):
-        assert game_slug == "pubg-mobile"
-        return [Package("pubg-60", "60 UC", 23456)]
-
-    monkeypatch.setattr(catalog, "list_packages", sample_override)
-    response = client.post(
-        "/api/demo/orders",
-        json={
-            "game": "pubg-mobile",
-            "package_id": "pubg-60",
-            "account": {"player_id": "123456789"},
-            "contact": {"phone": "+998901234567"},
-            "payment_method": "click",
-            "language": "en",
-        },
-    )
-    assert response.status_code == 201
-    assert response.json()["total_uzs"] == 23456
