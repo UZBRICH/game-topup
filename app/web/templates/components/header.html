@@ -17,6 +17,7 @@
       <nav aria-label="{{ t('nav.primary') }}">
         <ul class="nav-list">
           <li><a href="/{{ lang }}/#games">{{ t('nav.games') }}</a></li>
+          <li><a href="/{{ lang }}/news" {% if '/news' in path %}aria-current="page"{% endif %}>{{ t('news.title') }}</a></li>
           <li><a href="/{{ lang }}/track" {% if path.endswith('/track') %}aria-current="page"{% endif %}>{{ t('nav.track') }}</a></li>
           <li><a href="/{{ lang }}/support" {% if path.endswith('/support') %}aria-current="page"{% endif %}>{{ t('nav.support') }}</a></li>
           <li><a href="/{{ lang }}/account" {% if '/account' in path %}aria-current="page"{% endif %}>{{ t('nav.account') }}</a></li>

@@ -7,6 +7,11 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from datetime import datetime, timezone
+from sqlalchemy import desc, or_, select
+
+from app.database import SessionLocal
+from app.models.entities import NewsArticle
 from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
 
@@ -89,10 +94,22 @@ def render(request: Request, template: str, *, status_code: int = 200, **context
 
 @router.get("/", response_class=HTMLResponse)
 async def home(request: Request):
+    latest_news = []
+    try:
+        async with SessionLocal() as session:
+            news_result = await session.execute(select(NewsArticle).where(
+                NewsArticle.status == "published",
+                or_(NewsArticle.publish_at.is_(None), NewsArticle.publish_at <= datetime.now(timezone.utc)),
+            ).order_by(desc(NewsArticle.featured), desc(NewsArticle.published_at)).limit(3))
+            latest_news = [{"slug": row.slug, "title": getattr(row, f"title_{request.state.lang}"),
+                "excerpt": getattr(row, f"excerpt_{request.state.lang}"), "category": row.category,
+                "cover_image_url": row.cover_image_url} for row in news_result.scalars().all()]
+    except Exception:
+        latest_news = []
     package_availability = {game.slug: catalog.has_packages(game.slug) for game in GAMES}
     return render(
         request, "pages/home.html", games=GAMES, genres=GENRES,
-        package_availability=package_availability,
+        package_availability=package_availability, latest_news=latest_news,
     )
 
 
@@ -104,6 +121,46 @@ async def game_page(request: Request, slug: str):
     packages = await catalog.list_packages(slug)
     return render(request, "pages/game.html", game=game, packages=packages)
 
+
+
+
+@router.get("/news", response_class=HTMLResponse)
+async def news_page(request: Request):
+    lang = request.state.lang
+    now = datetime.now(timezone.utc)
+    async with SessionLocal() as session:
+        result = await session.execute(select(NewsArticle).where(
+            NewsArticle.status == "published",
+            or_(NewsArticle.publish_at.is_(None), NewsArticle.publish_at <= now),
+        ).order_by(desc(NewsArticle.featured), desc(NewsArticle.published_at)).limit(30))
+        articles = [{"slug": row.slug, "title": getattr(row, f"title_{lang}"),
+            "excerpt": getattr(row, f"excerpt_{lang}"), "category": row.category,
+            "cover_image_url": row.cover_image_url, "published_at": row.published_at.isoformat() if row.published_at else ""}
+            for row in result.scalars().all()]
+    return render(request, "pages/news.html", articles=articles)
+
+
+@router.get("/news/{slug}", response_class=HTMLResponse)
+async def news_article(request: Request, slug: str):
+    lang = request.state.lang
+    now = datetime.now(timezone.utc)
+    async with SessionLocal() as session:
+        result = await session.execute(select(NewsArticle).where(
+            NewsArticle.slug == slug, NewsArticle.status == "published",
+            or_(NewsArticle.publish_at.is_(None), NewsArticle.publish_at <= now)))
+        row = result.scalar_one_or_none()
+    if row is None:
+        return render(request, "pages/404.html", status_code=404)
+    article = {"slug": row.slug, "title": getattr(row, f"title_{lang}"),
+        "excerpt": getattr(row, f"excerpt_{lang}"), "body": getattr(row, f"body_{lang}"),
+        "category": row.category, "game_slug": row.game_slug, "cover_image_url": row.cover_image_url,
+        "published_at": row.published_at.isoformat() if row.published_at else ""}
+    return render(request, "pages/news_article.html", article=article)
+
+
+@router.get("/admin/news", response_class=HTMLResponse)
+async def admin_news_page(request: Request):
+    return render(request, "pages/admin_news.html")
 
 @router.get("/miniapp", response_class=HTMLResponse)
 async def telegram_miniapp(request: Request):
@@ -192,8 +249,17 @@ async def robots(request: Request) -> PlainTextResponse:
 
 @root_router.get("/sitemap.xml", include_in_schema=False)
 async def sitemap(request: Request) -> Response:
+    news_paths = []
+    try:
+        async with SessionLocal() as session:
+            news_result = await session.execute(select(NewsArticle.slug).where(
+                NewsArticle.status == "published",
+                or_(NewsArticle.publish_at.is_(None), NewsArticle.publish_at <= datetime.now(timezone.utc))))
+            news_paths = [f"/news/{slug}" for (slug,) in news_result.all()]
+    except Exception:
+        news_paths = []
     origin = str(request.base_url).rstrip("/")
-    paths = ["/"] + [f"/games/{game.slug}" for game in GAMES]
+    paths = ["/", "/news"] + [f"/games/{game.slug}" for game in GAMES] + news_paths
     urls = []
     for path in paths:
         alternates = "".join(
