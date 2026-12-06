@@ -70,27 +70,30 @@ export function initAdminSupport() {
       });
       controls.append(select, save); card.append(controls);
 
-      const form = make("form", "space-y-2");
-      const textarea = make("textarea", "input min-h-24");
-      textarea.name = "message"; textarea.required = true; textarea.maxLength = 3000;
-      textarea.setAttribute("aria-label", root.dataset.reply);
-      const send = make("button", "btn btn-primary", root.dataset.reply); send.type = "submit";
-      form.append(textarea, send);
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        if (!textarea.value.trim()) return;
-        send.disabled = true;
-        try {
-          const response = await fetch("/api/admin/support/tickets/" + encodeURIComponent(ticket.id) + "/messages", {
-            method: "POST", credentials: "same-origin",
-            headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: textarea.value.trim() }),
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.detail || root.dataset.saveError);
-          status.textContent = root.dataset.sent; await load();
-        } catch (error) { status.textContent = error.message || root.dataset.saveError; send.disabled = false; }
-      });
-      card.append(form); list.append(card);
+      if (ticket.status !== "closed") {
+        const form = make("form", "space-y-2");
+        const textarea = make("textarea", "input min-h-24");
+        textarea.name = "message"; textarea.required = true; textarea.maxLength = 3000;
+        textarea.setAttribute("aria-label", root.dataset.reply);
+        const send = make("button", "btn btn-primary", root.dataset.reply); send.type = "submit";
+        form.append(textarea, send);
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!textarea.value.trim()) return;
+          send.disabled = true;
+          try {
+            const response = await fetch("/api/admin/support/tickets/" + encodeURIComponent(ticket.id) + "/messages", {
+              method: "POST", credentials: "same-origin",
+              headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: textarea.value.trim() }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.detail || root.dataset.saveError);
+            status.textContent = root.dataset.sent; await load();
+          } catch (error) { status.textContent = error.message || root.dataset.saveError; send.disabled = false; }
+        });
+        card.append(form);
+      }
+      list.append(card);
     }
   };
   refresh.addEventListener("click", load);
