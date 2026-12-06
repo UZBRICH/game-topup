@@ -157,7 +157,8 @@ export function initAccountArea() {
         put("telegram", account.telegram_username ? "@" + account.telegram_username : "—");
         put("role", account.role === "operator" ? sessionPanel.dataset.operatorRole : sessionPanel.dataset.customerRole);
         put("member-since", formatDate(account.member_since, language));
-        const languageLabel = sessionPanel.dataset["language" + (account.preferred_language || "uz").toUpperCase()];
+        const languageCode = (account.preferred_language || "uz").toLowerCase();
+        const languageLabel = sessionPanel.dataset["language" + languageCode.charAt(0).toUpperCase() + languageCode.slice(1)];
         put("language", languageLabel || account.preferred_language || "—");
         const adminLink = sessionPanel.querySelector("[data-account-admin]");
         if (adminLink) adminLink.hidden = account.role !== "operator";
