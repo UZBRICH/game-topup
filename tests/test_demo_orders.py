@@ -74,6 +74,23 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
         assert client.get("/api/admin/support/tickets").status_code == 401
         assert client.get("/api/admin/catalog/packages").status_code == 401
         assert client.get("/api/admin/analytics").status_code == 401
+        assert client.get("/api/admin/orders?limit=25&offset=25&q=pubg").status_code == 401
+        ticket_id = "00000000-0000-0000-0000-000000000001"
+        assert client.post("/api/support/tickets", json={
+            "subject": "Need help", "message": "Please help with my demo order."
+        }).status_code == 401
+        assert client.post(f"/api/support/tickets/{ticket_id}/messages", json={
+            "message": "Any update?"
+        }).status_code == 401
+        assert client.post(f"/api/admin/support/tickets/{ticket_id}/messages", json={
+            "message": "We are reviewing this."
+        }).status_code == 401
+        assert client.patch(f"/api/admin/support/tickets/{ticket_id}/status", json={
+            "status": "closed"
+        }).status_code == 401
+        assert client.patch("/api/admin/catalog/packages/pubg-mobile/pubg-60", json={
+            "price_uzs": 1000
+        }).status_code == 401
 
 
 

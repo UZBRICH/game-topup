@@ -139,6 +139,8 @@ def test_operator_dashboard_has_localized_search_filters_and_metrics(client, lan
     assert 'data-admin-filter' in html
     assert 'data-admin-metrics' in html
     assert 'data-admin-refresh' in html
+    assert 'data-admin-previous' in html
+    assert 'data-admin-next' in html
     assert search_label in html
     assert refresh_label in html
 
