@@ -207,12 +207,28 @@ class AdminLog(UUIDPrimaryKey, Base):
 
 class SupportTicket(UUIDPrimaryKey, TimestampMixin, Base):
     __tablename__ = "support_tickets"
+    __table_args__ = (Index("ix_support_tickets_user_created", "user_id", "created_at"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
     order_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("orders.id"))
+    demo_order_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("demo_orders.id"))
     status: Mapped[str] = mapped_column(String(30), default="open")
     subject: Mapped[str] = mapped_column(String(160))
     message: Mapped[str] = mapped_column(Text)
+
+
+class SupportTicketMessage(UUIDPrimaryKey, Base):
+    __tablename__ = "support_ticket_messages"
+    __table_args__ = (Index("ix_support_ticket_messages_ticket_created", "ticket_id", "created_at"),)
+
+    ticket_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("support_tickets.id"))
+    author_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
+    author_admin_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("admin_users.id"))
+    author_role: Mapped[str] = mapped_column(String(20), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
 
 
 class SystemSetting(UUIDPrimaryKey, TimestampMixin, Base):

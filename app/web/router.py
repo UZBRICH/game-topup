@@ -149,6 +149,11 @@ async def support(request: Request):
     return render(request, "pages/support.html")
 
 
+@router.get("/admin/support", response_class=HTMLResponse)
+async def admin_support(request: Request):
+    return render(request, "pages/admin_support.html")
+
+
 @router.get("/{rest:path}", response_class=HTMLResponse, include_in_schema=False)
 async def not_found(request: Request, rest: str):
     return render(request, "pages/404.html", status_code=404)
