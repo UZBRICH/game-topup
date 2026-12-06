@@ -89,7 +89,11 @@ def render(request: Request, template: str, *, status_code: int = 200, **context
 
 @router.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return render(request, "pages/home.html", games=GAMES, genres=GENRES)
+    package_availability = {game.slug: catalog.has_packages(game.slug) for game in GAMES}
+    return render(
+        request, "pages/home.html", games=GAMES, genres=GENRES,
+        package_availability=package_availability,
+    )
 
 
 @router.get("/games/{slug}", response_class=HTMLResponse)
