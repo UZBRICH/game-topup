@@ -1,10 +1,13 @@
 """Private customer support tickets and conversation history."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import desc, select
+from sqlalchemy import desc, func, select
 
 from app.database import SessionLocal
 from app.models.entities import DemoOrder, SupportTicket, SupportTicketMessage
@@ -72,6 +75,15 @@ async def create_support_ticket(
     if len(subject) < 3 or len(message) < 10:
         raise HTTPException(status_code=422, detail="Subject or message is too short")
     async with SessionLocal() as session:
+        recent_tickets = await session.scalar(
+            select(func.count(SupportTicket.id)).where(
+                SupportTicket.user_id == account["user_id"],
+                SupportTicket.created_at >= datetime.now(timezone.utc) - timedelta(hours=1),
+            )
+        ) or 0
+        if recent_tickets >= 5:
+            raise HTTPException(status_code=429, detail="Support request limit reached. Try again later.")
+
         demo_order_id = None
         if payload.order_number and payload.order_number.strip():
             result = await session.execute(
@@ -121,6 +133,14 @@ async def reply_to_own_ticket(
             raise HTTPException(status_code=404, detail="Support request not found")
         if ticket.status == "closed":
             raise HTTPException(status_code=409, detail="This support request is closed")
+        recent_replies = await session.scalar(
+            select(func.count(SupportTicketMessage.id)).where(
+                SupportTicketMessage.author_user_id == account["user_id"],
+                SupportTicketMessage.created_at >= datetime.now(timezone.utc) - timedelta(hours=1),
+            )
+        ) or 0
+        if recent_replies >= 10:
+            raise HTTPException(status_code=429, detail="Reply limit reached. Try again later.")
         session.add(SupportTicketMessage(
             ticket_id=ticket.id,
             author_user_id=account["user_id"],

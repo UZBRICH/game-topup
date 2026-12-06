@@ -21,6 +21,11 @@ class Package:
     price_uzs: int
 
 
+def has_packages(game_slug: str) -> bool:
+    game = GAMES.get(game_slug)
+    return bool(game and game["packages"])
+
+
 async def list_packages(game_slug: str) -> list[Package]:
     game = GAMES.get(game_slug)
     if game is None:
