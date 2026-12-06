@@ -35,8 +35,9 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
 
 
 def test_demo_order_rejects_unknown_packages_without_saving():
-    response = client.post(
-        "/api/demo/orders",
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/demo/orders",
             json={
                 "game": "pubg-mobile",
                 "package_id": "not-a-real-package",
