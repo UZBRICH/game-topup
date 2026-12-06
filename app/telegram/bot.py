@@ -22,6 +22,7 @@ from app.database import SessionLocal
 from app.models.entities import User
 from app.models.telegram_identity import TelegramIdentity
 from app.telegram.demo_catalog import GAMES, TEXT
+from app.web import catalog
 from app.services.telegram_login import challenge_key, code_digest, login_redis
 
 logger = logging.getLogger(__name__)
@@ -331,14 +332,18 @@ async def choose_game(callback: CallbackQuery) -> None:
     if lang not in TEXT or game is None:
         await callback.answer("Unavailable", show_alert=True)
         return
+    packages = await catalog.list_packages(slug)
     rows = [
-        [InlineKeyboardButton(text=f"{name} — {price:,} UZS (DEMO)", callback_data=f"pack:{lang}:{slug}:{package_id}")]
-        for package_id, name, price in game["packages"]
+        [InlineKeyboardButton(
+            text=f"{package.name} — {package.price_uzs:,} UZS (DEMO)",
+            callback_data=f"pack:{lang}:{slug}:{package.id}",
+        )]
+        for package in packages
     ]
     rows.append([InlineKeyboardButton(text=TEXT[lang]["back"], callback_data=f"back:{lang}")])
     message_text = (
         TEXT[lang]["packages"].format(game=game["name"])
-        if game["packages"]
+        if packages
         else TEXT[lang]["coming_soon"].format(game=game["name"])
     )
     await callback.message.edit_text(
@@ -355,12 +360,14 @@ async def preview_package(callback: CallbackQuery) -> None:
     if lang not in TEXT or game is None:
         await callback.answer("Unavailable", show_alert=True)
         return
-    package = next((p for p in game["packages"] if p[0] == package_id), None)
+    packages = await catalog.list_packages(slug)
+    package = next((item for item in packages if item.id == package_id), None)
     if package is None:
         await callback.answer("Unavailable", show_alert=True)
         return
-    _, name, price = package
-    text = TEXT[lang]["preview"].format(game=game["name"], package=name, price=price)
+    text = TEXT[lang]["preview"].format(
+        game=game["name"], package=package.name, price=package.price_uzs
+    )
     await callback.message.edit_text(text, reply_markup=_games_keyboard(lang))
     await callback.answer("DEMO only")
 

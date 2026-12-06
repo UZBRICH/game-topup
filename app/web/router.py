@@ -89,7 +89,11 @@ def render(request: Request, template: str, *, status_code: int = 200, **context
 
 @router.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return render(request, "pages/home.html", games=GAMES, genres=GENRES)
+    package_availability = {game.slug: catalog.has_packages(game.slug) for game in GAMES}
+    return render(
+        request, "pages/home.html", games=GAMES, genres=GENRES,
+        package_availability=package_availability,
+    )
 
 
 @router.get("/games/{slug}", response_class=HTMLResponse)
@@ -147,6 +151,21 @@ async def register(request: Request):
 @router.get("/support", response_class=HTMLResponse)
 async def support(request: Request):
     return render(request, "pages/support.html")
+
+
+@router.get("/admin/support", response_class=HTMLResponse)
+async def admin_support(request: Request):
+    return render(request, "pages/admin_support.html")
+
+
+@router.get("/admin/catalog", response_class=HTMLResponse)
+async def admin_catalog(request: Request):
+    return render(request, "pages/admin_catalog.html")
+
+
+@router.get("/admin/analytics", response_class=HTMLResponse)
+async def admin_analytics(request: Request):
+    return render(request, "pages/admin_analytics.html")
 
 
 @router.get("/{rest:path}", response_class=HTMLResponse, include_in_schema=False)

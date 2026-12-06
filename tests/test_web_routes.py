@@ -7,7 +7,7 @@ from app.main import app
 from app.web.games import GAMES
 from app.web.i18n import LANGUAGES
 
-PAGES = ["/", "/checkout", "/track", "/account", "/account/login", "/account/register", "/support"]
+PAGES = ["/", "/checkout", "/track", "/account", "/account/login", "/account/register", "/support", "/admin/support", "/admin/catalog", "/admin/analytics"]
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +72,7 @@ def test_hreflang_and_canonical_links(client):
 
 
 def test_transactional_pages_are_noindex_and_catalog_pages_are_not(client):
-    for page in ("/checkout", "/track", "/account", "/support"):
+    for page in ("/checkout", "/track", "/account", "/support", "/admin/support", "/admin/catalog", "/admin/analytics"):
         assert 'name="robots" content="noindex"' in client.get(f"/uz{page}").text
     assert "noindex" not in client.get("/uz/").text
     assert "noindex" not in client.get("/uz/games/roblox").text
@@ -107,6 +107,20 @@ def test_backend_routes_are_not_shadowed(client):
 
 
 
+def test_support_and_operator_tools_render_in_all_languages(client):
+    for lang in LANGUAGES:
+        support = client.get(f"/{lang}/support")
+        inbox = client.get(f"/{lang}/admin/support")
+        prices = client.get(f"/{lang}/admin/catalog")
+        analytics = client.get(f"/{lang}/admin/analytics")
+        assert support.status_code == inbox.status_code == prices.status_code == analytics.status_code == 200
+        assert "data-support-app" in support.text
+        assert "data-support-form" in support.text
+        assert "data-admin-support" in inbox.text
+        assert "data-admin-catalog" in prices.text
+        assert "data-admin-analytics" in analytics.text
+
+
 def test_website_login_page_offers_telegram_one_time_code(client):
     response = client.get("/en/account/login")
     assert response.status_code == 200
@@ -114,6 +128,14 @@ def test_website_login_page_offers_telegram_one_time_code(client):
     assert "6-digit code from Telegram" in response.text
     assert "data-login-start" in response.text
     assert "data-login-code-form" in response.text
+
+
+def test_operator_analytics_page_is_localized(client):
+    for lang in LANGUAGES:
+        response = client.get(f"/{lang}/admin/analytics")
+        assert response.status_code == 200
+        assert "data-admin-analytics" in response.text
+        assert "data-analytics-metrics" in response.text
 
 
 def test_account_page_has_signed_in_and_sign_out_states(client):

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('analytics.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('analytics.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-6" data-admin-analytics
+ data-load-error="{{ t('analytics.load_error') }}"
+ data-total="{{ t('analytics.total') }}" data-recent="{{ t('analytics.recent') }}"
+ data-value="{{ t('analytics.value') }}" data-customers="{{ t('analytics.customers') }}"
+ data-guests="{{ t('analytics.guests') }}" data-games="{{ t('analytics.games') }}"
+ data-statuses="{{ t('analytics.statuses') }}" data-daily="{{ t('analytics.daily') }}"
+ data-no-data="{{ t('analytics.no_data') }}" data-demo="{{ t('analytics.demo_note') }}">
+ <div class="flex flex-wrap items-end justify-between gap-4">
+  <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('analytics.title') }}</h1><p class="mt-2 text-muted">{{ t('analytics.description') }}</p></div>
+  <div class="flex gap-2"><button class="btn btn-secondary" type="button" data-analytics-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/admin">{{ t('admin.title') }}</a></div>
+ </div>
+ <p class="rounded-xl border border-line bg-surface p-4 text-sm text-muted">{{ t('analytics.demo_note') }}</p>
+ <p data-analytics-status class="text-sm" role="status" aria-live="polite"></p>
+ <div data-analytics-metrics class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+ <div class="grid gap-6 lg:grid-cols-2">
+  <section class="rounded-2xl border border-line bg-surface p-5 space-y-3"><h2 class="section-title">{{ t('analytics.games') }}</h2><div data-analytics-games></div></section>
+  <section class="rounded-2xl border border-line bg-surface p-5 space-y-3"><h2 class="section-title">{{ t('analytics.statuses') }}</h2><div data-analytics-statuses></div></section>
+ </div>
+ <section class="rounded-2xl border border-line bg-surface p-5 space-y-3"><h2 class="section-title">{{ t('analytics.daily') }}</h2><div data-analytics-daily></div></section>
+</section>
+{% endblock %}

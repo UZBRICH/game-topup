@@ -32,12 +32,23 @@
       <button type="button" class="chip" data-filter="{{ genre }}" aria-pressed="false">{{ t('genre.' ~ genre) }}</button>
       {% endfor %}
     </div>
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="field min-w-48 flex-1">
+        <span class="field-label">{{ t('catalog.sort.label') }}</span>
+        <select class="input" data-sort>
+          <option value="recommended">{{ t('catalog.sort.recommended') }}</option>
+          <option value="available">{{ t('catalog.sort.available') }}</option>
+          <option value="name">{{ t('catalog.sort.name') }}</option>
+        </select>
+      </label>
+      <button type="button" class="btn btn-secondary" data-reset>{{ t('catalog.reset') }}</button>
+    </div>
     <p class="text-sm text-muted" role="status" aria-live="polite" data-count
        data-template="{{ t('catalog.count', count='{count}') }}"></p>
   </div>
 
   <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>
-    {% for game in games %}{{ game_card(game) }}{% endfor %}
+    {% for game in games %}{{ game_card(game, package_availability[game.slug]) }}{% endfor %}
   </ul>
   <p class="mt-6 rounded-lg border border-dashed border-line p-6 text-muted" data-empty hidden>{{ t('catalog.empty') }}</p>
 </section>

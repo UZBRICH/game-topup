@@ -4,9 +4,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import desc, select
+from sqlalchemy import String, cast, desc, func, or_, select
 
 from app.database import SessionLocal
 from app.models.entities import AdminLog, AdminUser, DemoOrder
@@ -22,14 +22,49 @@ class OrderStatusUpdate(BaseModel):
 
 
 @router.get("/orders")
-async def all_demo_orders(_: Operator = Depends(require_operator)) -> dict:
+async def all_demo_orders(
+    _: Operator = Depends(require_operator),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    q: str | None = Query(default=None, max_length=100),
+    status: Literal["demo_created", "demo_reviewing", "demo_completed", "demo_cancelled"] | None = None,
+) -> dict:
+    filters = []
+    if status:
+        filters.append(DemoOrder.status == status)
+    if q and q.strip():
+        term = f"%{q.strip()}%"
+        filters.append(or_(
+            DemoOrder.order_number.ilike(term),
+            DemoOrder.game_name.ilike(term),
+            DemoOrder.package_name.ilike(term),
+            DemoOrder.contact_phone.ilike(term),
+            DemoOrder.contact_email.ilike(term),
+            cast(DemoOrder.user_id, String).ilike(term),
+            cast(DemoOrder.account_data, String).ilike(term),
+        ))
     async with SessionLocal() as session:
+        total = await session.scalar(
+            select(func.count(DemoOrder.id)).where(*filters)
+        ) or 0
+        total_all = await session.scalar(select(func.count(DemoOrder.id))) or 0
+        status_result = await session.execute(
+            select(DemoOrder.status, func.count(DemoOrder.id)).group_by(DemoOrder.status)
+        )
+        status_counts = {key: int(value) for key, value in status_result.all()}
         result = await session.execute(
-            select(DemoOrder).order_by(desc(DemoOrder.created_at)).limit(200)
+            select(DemoOrder).where(*filters)
+            .order_by(desc(DemoOrder.created_at))
+            .offset(offset).limit(limit)
         )
         orders = result.scalars().all()
         timelines = await load_demo_order_timelines(session, orders)
         return {
+            "total": int(total),
+            "total_all": int(total_all),
+            "limit": limit,
+            "offset": offset,
+            "status_counts": status_counts,
             "orders": [
                 {
                     "id": str(order.id),

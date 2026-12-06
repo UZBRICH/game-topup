@@ -139,12 +139,27 @@ def test_operator_dashboard_has_localized_search_filters_and_metrics(client, lan
     assert 'data-admin-filter' in html
     assert 'data-admin-metrics' in html
     assert 'data-admin-refresh' in html
+    assert 'data-admin-previous' in html
+    assert 'data-admin-next' in html
     assert search_label in html
     assert refresh_label in html
 
 
 def test_operator_dashboard_search_uses_safe_text_rendering(client):
     script = client.get("/static/js/admin.js").text
-    assert "toLocaleLowerCase" in script
+    assert "URLSearchParams" in script
     assert "textContent" in script
     assert "innerHTML" not in script
+
+
+
+def test_catalogue_shows_real_package_availability_and_sort_controls(client):
+    html = client.get("/en/").text
+    assert 'data-available="true"' in html
+    assert 'data-available="false"' in html
+    assert "Sample packages available" in html
+    assert "Coming soon" in html
+    assert 'data-sort' in html and 'data-reset' in html
+    script = client.get("/static/js/catalog.js").text
+    assert "data-search-text" in script or "searchText" in script
+    assert 'sort.value === "available"' in script

@@ -307,3 +307,30 @@ html:not(.dark) .miniapp .miniapp .input { background: #fff; }
   .game-card-skeleton { animation: none; }
   .featured-game-card, .tab-button, .miniapp-primary-button, .miniapp-secondary-button { transition: none; }
 }
+
+/* Catalogue availability and filter controls. */
+.catalog-availability {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  padding: .25rem .55rem;
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.catalog-availability-ready {
+  border-color: rgba(11, 143, 109, .35);
+  background: rgba(11, 143, 109, .09);
+  color: #087455;
+}
+.catalog-availability-soon {
+  background: var(--color-paper);
+  color: var(--color-muted);
+}
+html.dark .catalog-availability-ready {
+  border-color: rgba(87, 214, 170, .35);
+  background: rgba(87, 214, 170, .1);
+  color: #83e3bf;
+}

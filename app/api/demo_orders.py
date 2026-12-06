@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
 from app.services.account_access import optional_account
-from app.telegram.demo_catalog import GAMES
+from app.web import catalog
 from app.web.games import GAMES_BY_SLUG
 
 router = APIRouter(prefix="/api/demo", tags=["demo-orders"])
@@ -53,14 +53,11 @@ async def create_demo_order(
     signed_in_account: dict | None = Depends(optional_account),
 ) -> dict:
     game = GAMES_BY_SLUG.get(payload.game)
-    catalog_game = GAMES.get(payload.game)
-    if game is None or catalog_game is None:
+    if game is None:
         raise HTTPException(status_code=404, detail="Unknown game")
 
-    package = next(
-        (item for item in catalog_game["packages"] if item[0] == payload.package_id),
-        None,
-    )
+    packages = await catalog.list_packages(payload.game)
+    package = next((item for item in packages if item.id == payload.package_id), None)
     if package is None:
         raise HTTPException(status_code=404, detail="Package is not available")
 
@@ -85,7 +82,7 @@ async def create_demo_order(
     if payload.promo_code:
         raise HTTPException(status_code=422, detail="Promo codes are not enabled in demo mode")
 
-    _, package_name, price_uzs = package
+    package_name, price_uzs = package.name, package.price_uzs
     order_number = f"GT-{secrets.token_hex(6).upper()}"
     order = DemoOrder(
         user_id=signed_in_account["user_id"] if signed_in_account else None,

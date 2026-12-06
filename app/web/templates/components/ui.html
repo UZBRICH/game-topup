@@ -61,8 +61,8 @@
 {% endmacro %}
 
 {# Game cartridge card for the catalog. Brand logos are not used; initials stand in. #}
-{% macro game_card(game) %}
-<li data-game-card data-name="{{ game.name|lower }}" data-genre="{{ game.genre }}">
+{% macro game_card(game, has_packages) %}
+<li data-game-card data-name="{{ game.name|lower }}" data-search-text="{{ (game.name ~ ' ' ~ game.slug ~ ' ' ~ t('genre.' ~ game.genre))|lower }}" data-genre="{{ game.genre }}" data-available="{{ 'true' if has_packages else 'false' }}">
   <a class="tile tone-{{ game.slug }}" href="/{{ lang }}/games/{{ game.slug }}">
     <span class="tile-band tone-{{ game.slug }}" aria-hidden="true">
       {% if game.cover %}
@@ -75,6 +75,7 @@
       <span class="tile-genre">{{ t('genre.' ~ game.genre) }}</span>
       <span class="tile-name">{{ game.name }}</span>
       <span class="tile-blurb">{{ t('game.' ~ game.slug ~ '.blurb') }}</span>
+      <span class="catalog-availability {{ 'catalog-availability-ready' if has_packages else 'catalog-availability-soon' }}">{{ t('catalog.available') if has_packages else t('catalog.coming_soon') }}</span>
       <span class="tile-cta">{{ t('catalog.card.cta') }}</span>
     </span>
   </a>

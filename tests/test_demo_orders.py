@@ -1,9 +1,16 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.web import catalog
+from app.web.catalog import Package
 
 
-def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
+def test_demo_order_can_be_created_and_tracked_by_checkout_contact(monkeypatch):
+    async def sample_override(game_slug):
+        assert game_slug == "pubg-mobile"
+        return [Package("pubg-60", "60 UC", 23456)]
+
+    monkeypatch.setattr(catalog, "list_packages", sample_override)
     with TestClient(app) as client:
         created = client.post(
             "/api/demo/orders",
@@ -22,7 +29,7 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
         assert order["demo"] is True
         assert order["status"] == "demo_created"
         assert order["payment_status"] == "not_processed"
-        assert order["total_uzs"] == 15000
+        assert order["total_uzs"] == 23456
         assert order["order_number"].startswith("GT-")
 
         tracked = client.post(
@@ -68,3 +75,24 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
     with TestClient(app) as client:
         assert client.get("/api/account/orders").status_code == 401
         assert client.get("/api/admin/orders").status_code == 401
+        assert client.get("/api/support/tickets").status_code == 401
+        assert client.get("/api/admin/support/tickets").status_code == 401
+        assert client.get("/api/admin/catalog/packages").status_code == 401
+        assert client.get("/api/admin/analytics").status_code == 401
+        assert client.get("/api/admin/orders?limit=25&offset=25&q=pubg").status_code == 401
+        ticket_id = "00000000-0000-0000-0000-000000000001"
+        assert client.post("/api/support/tickets", json={
+            "subject": "Need help", "message": "Please help with my demo order."
+        }).status_code == 401
+        assert client.post(f"/api/support/tickets/{ticket_id}/messages", json={
+            "message": "Any update?"
+        }).status_code == 401
+        assert client.post(f"/api/admin/support/tickets/{ticket_id}/messages", json={
+            "message": "We are reviewing this."
+        }).status_code == 401
+        assert client.patch(f"/api/admin/support/tickets/{ticket_id}/status", json={
+            "status": "closed"
+        }).status_code == 401
+        assert client.patch("/api/admin/catalog/packages/pubg-mobile/pubg-60", json={
+            "price_uzs": 1000
+        }).status_code == 401

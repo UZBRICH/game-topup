@@ -6,6 +6,10 @@ import { initOrder } from "./order.js";
 import { initTelegramLogin } from "./telegram-login.js";
 import { initAccountArea } from "./account.js";
 import { initAdminDashboard } from "./admin.js";
+import { initSupport } from "./support.js";
+import { initAdminSupport } from "./admin-support.js";
+import { initAdminCatalog } from "./admin-catalog.js";
+import { initAdminAnalytics } from "./admin-analytics.js";
 
 initNav();
 initCatalog();
@@ -15,3 +19,7 @@ initForms();
 initTelegramLogin();
 initAccountArea();
 initAdminDashboard();
+initSupport();
+initAdminSupport();
+initAdminCatalog();
+initAdminAnalytics();
