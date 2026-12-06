@@ -267,5 +267,6 @@
   "support.inbox.description": "Mijoz murojaatlarini ko‘ring va javob bering. Bu yerda to‘lov yoki hisob to‘ldirish bajarilmaydi.",
   "support.inbox.empty": "Hozircha murojaatlar yo‘q.",
   "support.reply_sent": "Javob yuborildi.",
-  "support.save_status": "Holatni yangilash"
+  "support.save_status": "Holatni yangilash",
+  "support.reply": "Javob yozish"
 }

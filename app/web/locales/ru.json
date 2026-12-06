@@ -267,5 +267,6 @@
   "support.inbox.description": "Просматривайте обращения клиентов и отвечайте на них. Оплата и пополнение здесь не выполняются.",
   "support.inbox.empty": "Обращений пока нет.",
   "support.reply_sent": "Ответ отправлен.",
-  "support.save_status": "Обновить статус"
+  "support.save_status": "Обновить статус",
+  "support.reply": "Написать ответ"
 }

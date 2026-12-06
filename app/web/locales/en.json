@@ -267,5 +267,6 @@
   "support.inbox.description": "Review customer requests and reply. This inbox does not process payments or top-ups.",
   "support.inbox.empty": "There are no support requests yet.",
   "support.reply_sent": "Reply sent.",
-  "support.save_status": "Update status"
+  "support.save_status": "Update status",
+  "support.reply": "Write a reply"
 }
