@@ -148,3 +148,16 @@ def test_operator_dashboard_search_uses_safe_text_rendering(client):
     assert "toLocaleLowerCase" in script
     assert "textContent" in script
     assert "innerHTML" not in script
+
+
+
+def test_catalogue_shows_real_package_availability_and_sort_controls(client):
+    html = client.get("/en/").text
+    assert 'data-available="true"' in html
+    assert 'data-available="false"' in html
+    assert "Sample packages available" in html
+    assert "Coming soon" in html
+    assert 'data-sort' in html and 'data-reset' in html
+    script = client.get("/static/js/catalog.js").text
+    assert "data-search-text" in script or "searchText" in script
+    assert 'sort.value === "available"' in script
