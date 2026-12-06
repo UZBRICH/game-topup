@@ -37,6 +37,34 @@ export function initSupport() {
         bubble.append(make("time", "text-xs text-muted", new Date(message.created_at).toLocaleString()));
         card.append(bubble);
       }
+      if (ticket.status !== "closed") {
+        const replyForm = make("form", "space-y-2");
+        const reply = make("textarea", "input min-h-20");
+        reply.name = "message"; reply.required = true; reply.maxLength = 3000;
+        reply.setAttribute("aria-label", root.dataset.reply);
+        const send = make("button", "btn btn-secondary", root.dataset.reply);
+        send.type = "submit";
+        replyForm.append(reply, send);
+        replyForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!reply.value.trim()) return;
+          send.disabled = true;
+          try {
+            const response = await fetch("/api/support/tickets/" + encodeURIComponent(ticket.id) + "/messages", {
+              method: "POST", credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ message: reply.value.trim() }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.detail || root.dataset.sendError);
+            await load();
+          } catch (error) {
+            status.textContent = error.message || root.dataset.sendError;
+            send.disabled = false;
+          }
+        });
+        card.append(replyForm);
+      }
       list.append(card);
     }
   };

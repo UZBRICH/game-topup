@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import desc, select
 
@@ -17,6 +18,11 @@ class TicketCreate(BaseModel):
     subject: str = Field(min_length=3, max_length=160)
     message: str = Field(min_length=10, max_length=3000)
     order_number: str | None = Field(default=None, max_length=24)
+
+
+class TicketMessageCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(min_length=1, max_length=3000)
 
 
 @router.get("/tickets")
@@ -91,3 +97,36 @@ async def create_support_ticket(
         await session.commit()
         await session.refresh(ticket)
         return {"id": str(ticket.id), "subject": ticket.subject, "status": ticket.status}
+
+
+
+@router.post("/tickets/{ticket_id}/messages", status_code=201)
+async def reply_to_own_ticket(
+    ticket_id: UUID,
+    payload: TicketMessageCreate,
+    account: dict = Depends(require_account),
+) -> dict:
+    message = payload.message.strip()
+    if not message:
+        raise HTTPException(status_code=422, detail="Message cannot be empty")
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(SupportTicket).where(
+                SupportTicket.id == ticket_id,
+                SupportTicket.user_id == account["user_id"],
+            )
+        )
+        ticket = result.scalar_one_or_none()
+        if ticket is None:
+            raise HTTPException(status_code=404, detail="Support request not found")
+        if ticket.status == "closed":
+            raise HTTPException(status_code=409, detail="This support request is closed")
+        session.add(SupportTicketMessage(
+            ticket_id=ticket.id,
+            author_user_id=account["user_id"],
+            author_role="customer",
+            body=message,
+        ))
+        ticket.status = "open"
+        await session.commit()
+        return {"id": str(ticket.id), "status": ticket.status}
