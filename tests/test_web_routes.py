@@ -128,6 +128,18 @@ def test_support_pages_render_private_customer_and_operator_views(client):
         assert "data-admin-support" in operator.text
 
 
+def test_support_pages_render_private_customer_and_operator_views(client):
+    for lang in LANGUAGES:
+        customer = client.get(f"/{lang}/support")
+        operator = client.get(f"/{lang}/admin/support")
+        assert customer.status_code == 200
+        assert "data-support-app" in customer.text
+        assert "data-support-form" in customer.text
+        assert "data-support-tickets" in customer.text
+        assert operator.status_code == 200
+        assert "data-admin-support" in operator.text
+
+
 def test_account_page_has_signed_in_and_sign_out_states(client):
     response = client.get("/uz/account")
     assert response.status_code == 200
