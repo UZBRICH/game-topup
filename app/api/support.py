@@ -5,7 +5,6 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import desc, func, select
 
