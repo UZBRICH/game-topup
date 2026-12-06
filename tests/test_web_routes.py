@@ -116,6 +116,14 @@ def test_website_login_page_offers_telegram_one_time_code(client):
     assert "data-login-code-form" in response.text
 
 
+def test_operator_analytics_page_is_localized(client):
+    for lang in LANGUAGES:
+        response = client.get(f"/{lang}/admin/analytics")
+        assert response.status_code == 200
+        assert "data-admin-analytics" in response.text
+        assert "data-analytics-metrics" in response.text
+
+
 def test_account_page_has_signed_in_and_sign_out_states(client):
     response = client.get("/uz/account")
     assert response.status_code == 200
