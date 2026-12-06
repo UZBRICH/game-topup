@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ article.excerpt }}{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-3xl space-y-7">
+ <nav class="text-sm text-muted"><a class="link" href="/{{ lang }}/news">{{ t('news.title') }}</a> / {{ t('news.cat.' ~ article.category) }}</nav>
+ {% if article.cover_image_url %}<img class="aspect-video w-full rounded-3xl border border-line object-cover" src="{{ article.cover_image_url }}" alt="" loading="lazy">{% endif %}
+ <header class="space-y-4"><p class="eyebrow">{{ t('news.cat.' ~ article.category) }}{% if article.game_slug %} · {{ article.game_slug|replace('-', ' ')|title }}{% endif %}</p><h1 class="page-title">{{ article.title }}</h1><p class="text-lg text-muted">{{ article.excerpt }}</p><time class="text-sm text-muted" datetime="{{ article.published_at }}">{{ article.published_at[:10] if article.published_at else '' }}</time></header>
+ <div class="news-body whitespace-pre-line text-base leading-8">{{ article.body }}</div>
+ <a class="btn btn-secondary" href="/{{ lang }}/news">{{ t('news.back') }}</a>
+</article>
+{% endblock %}

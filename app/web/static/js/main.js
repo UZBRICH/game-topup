@@ -10,6 +10,8 @@ import { initSupport } from "./support.js";
 import { initAdminSupport } from "./admin-support.js";
 import { initAdminCatalog } from "./admin-catalog.js";
 import { initAdminAnalytics } from "./admin-analytics.js";
+import { initNews } from "./news.js";
+import { initAdminNews } from "./admin-news.js";
 
 initNav();
 initCatalog();
@@ -23,3 +25,5 @@ initSupport();
 initAdminSupport();
 initAdminCatalog();
 initAdminAnalytics();
+initNews();
+initAdminNews();

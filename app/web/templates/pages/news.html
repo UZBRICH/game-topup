@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('news.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('news.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-8" data-news-page data-lang="{{ lang }}">
+ <header class="max-w-2xl space-y-3"><p class="eyebrow">{{ t('news.eyebrow') }}</p><h1 class="page-title">{{ t('news.title') }}</h1><p class="text-muted">{{ t('news.description') }}</p></header>
+ <div class="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+  <label class="field"><span class="field-label">{{ t('news.search') }}</span><input class="input" type="search" data-news-search placeholder="{{ t('news.search_placeholder') }}"></label>
+  <label class="field"><span class="field-label">{{ t('news.category') }}</span><select class="input" data-news-category><option value="">{{ t('news.all_categories') }}</option><option value="game_update">{{ t('news.cat.game_update') }}</option><option value="new_release">{{ t('news.cat.new_release') }}</option><option value="esports">{{ t('news.cat.esports') }}</option><option value="promotion">{{ t('news.cat.promotion') }}</option><option value="platform">{{ t('news.cat.platform') }}</option></select></label>
+ </div>
+ <div data-news-list class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
+ <div class="flex justify-center"><button class="btn btn-secondary" type="button" data-news-more hidden>{{ t('news.load_more') }}</button></div>
+ <p class="text-sm text-muted" role="status" data-news-status aria-live="polite"></p>
+</section>
+
+{% endblock %}

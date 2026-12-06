@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('news.admin.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('news.admin.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-6" data-admin-news
+ data-load-error="{{ t('news.admin.load_error') }}" data-save-error="{{ t('news.admin.save_error') }}"
+ data-saved="{{ t('news.admin.saved') }}" data-delete-confirm="{{ t('news.admin.delete_confirm') }}"
+ data-announce="{{ t('news.admin.announce') }}" data-announced="{{ t('news.admin.announced') }}"
+ data-draft="{{ t('news.admin.draft') }}" data-published="{{ t('news.admin.published') }}"
+ data-category-game_update="{{ t('news.cat.game_update') }}" data-category-new_release="{{ t('news.cat.new_release') }}"
+ data-category-esports="{{ t('news.cat.esports') }}" data-category-promotion="{{ t('news.cat.promotion') }}"
+ data-category-platform="{{ t('news.cat.platform') }}">
+ <header class="flex flex-wrap items-end justify-between gap-4"><div><p class="eyebrow">{{ t('news.admin.eyebrow') }}</p><h1 class="page-title">{{ t('news.admin.title') }}</h1><p class="mt-2 text-muted">{{ t('news.admin.description') }}</p></div><div class="flex gap-2"><a class="btn btn-secondary" href="/{{ lang }}/admin">{{ t('admin.title') }}</a><button class="btn btn-secondary" type="button" data-news-refresh>{{ t('admin.refresh') }}</button></div></header>
+ <form class="grid gap-4 rounded-3xl border border-line bg-surface p-5" data-news-form>
+  <input type="hidden" data-news-id>
+  <div class="grid gap-3 sm:grid-cols-2"><label class="field"><span class="field-label">{{ t('news.admin.slug') }}</span><input class="input" required minlength="3" maxlength="180" pattern="[a-z0-9]+(-[a-z0-9]+)*" data-field="slug"></label><label class="field"><span class="field-label">{{ t('news.admin.category') }}</span><select class="input" data-field="category"><option value="game_update">{{ t('news.cat.game_update') }}</option><option value="new_release">{{ t('news.cat.new_release') }}</option><option value="esports">{{ t('news.cat.esports') }}</option><option value="promotion">{{ t('news.cat.promotion') }}</option><option value="platform">{{ t('news.cat.platform') }}</option></select></label></div>
+  <div class="grid gap-3 sm:grid-cols-2"><label class="field"><span class="field-label">{{ t('news.admin.game') }}</span><input class="input" maxlength="80" data-field="game_slug" placeholder="pubg-mobile"></label><label class="field"><span class="field-label">{{ t('news.admin.cover') }}</span><input class="input" type="url" maxlength="1000" data-field="cover_image_url" placeholder="https://..."></label></div>
+  <div class="grid gap-3 sm:grid-cols-2"><label class="field"><span class="field-label">{{ t('news.admin.status') }}</span><select class="input" data-field="status"><option value="draft">{{ t('news.admin.draft') }}</option><option value="published">{{ t('news.admin.published') }}</option></select></label><label class="field"><span class="field-label">{{ t('news.admin.publish_at') }}</span><input class="input" type="datetime-local" data-field="publish_at"></label></div>
+  <label class="flex items-center gap-2 text-sm"><input type="checkbox" data-field="featured"> {{ t('news.admin.featured') }}</label>
+  {% for lang_code, lang_name in [('uz','Oʻzbekcha'),('ru','Русский'),('en','English')] %}
+  <fieldset class="grid gap-3 rounded-2xl border border-line p-4"><legend class="px-2 font-semibold">{{ lang_name }}</legend>
+   <label class="field"><span class="field-label">{{ t('news.admin.headline') }}</span><input class="input" required maxlength="180" data-field="title_{{ lang_code }}"></label>
+   <label class="field"><span class="field-label">{{ t('news.admin.excerpt') }}</span><textarea class="input" required maxlength="400" rows="2" data-field="excerpt_{{ lang_code }}"></textarea></label>
+   <label class="field"><span class="field-label">{{ t('news.admin.body') }}</span><textarea class="input" required maxlength="20000" rows="7" data-field="body_{{ lang_code }}"></textarea></label>
+  </fieldset>
+  {% endfor %}
+  <div class="flex flex-wrap gap-2"><button class="btn btn-primary" type="submit" data-news-save>{{ t('news.admin.save') }}</button><button class="btn btn-secondary" type="button" data-news-reset>{{ t('news.admin.new') }}</button></div>
+  <p class="text-sm" data-news-form-status role="status" aria-live="polite"></p>
+ </form>
+ <div><h2 class="section-title mb-4">{{ t('news.admin.articles') }}</h2><div class="grid gap-3" data-news-admin-list></div><p class="mt-3 text-sm" data-news-admin-status role="status" aria-live="polite"></p></div>
+</section>
+
+{% endblock %}

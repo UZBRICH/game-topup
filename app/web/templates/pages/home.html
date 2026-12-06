@@ -52,4 +52,18 @@
   </ul>
   <p class="mt-6 rounded-lg border border-dashed border-line p-6 text-muted" data-empty hidden>{{ t('catalog.empty') }}</p>
 </section>
+
+{% if latest_news %}
+<section class="mt-16 space-y-5" aria-labelledby="latest-news-title">
+ <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="eyebrow">{{ t('news.eyebrow') }}</p><h2 id="latest-news-title" class="section-title">{{ t('news.latest') }}</h2></div><a class="btn btn-secondary" href="/{{ lang }}/news">{{ t('news.view_all') }}</a></div>
+ <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+ {% for article in latest_news %}
+  <article class="overflow-hidden rounded-3xl border border-line bg-surface">
+   {% if article.cover_image_url %}<img class="aspect-video w-full object-cover" src="{{ article.cover_image_url }}" alt="" loading="lazy">{% else %}<div class="aspect-video bg-gradient-to-br from-brand/20 to-paper"></div>{% endif %}
+   <div class="space-y-3 p-5"><p class="eyebrow">{{ t('news.cat.' ~ article.category) }}</p><h3 class="text-lg font-bold"><a class="link" href="/{{ lang }}/news/{{ article.slug }}">{{ article.title }}</a></h3><p class="text-sm leading-6 text-muted">{{ article.excerpt }}</p></div>
+  </article>
+ {% endfor %}
+ </div>
+</section>
+{% endif %}
 {% endblock %}

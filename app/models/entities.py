@@ -226,6 +226,41 @@ class AdminLog(UUIDPrimaryKey, Base):
     details: Mapped[dict] = mapped_column(JSONB, default=dict)
 
 
+class NewsArticle(UUIDPrimaryKey, TimestampMixin, Base):
+    """Multilingual gaming news article with operator-controlled publication."""
+
+    __tablename__ = "news_articles"
+    __table_args__ = (
+        UniqueConstraint("slug"),
+        CheckConstraint("category IN ('game_update','new_release','esports','promotion','platform')", name="news_article_category_valid"),
+        CheckConstraint("status IN ('draft','published')", name="news_article_status_valid"),
+        Index("ix_news_articles_status_publish", "status", "publish_at", "published_at"),
+        Index("ix_news_articles_category", "category"),
+    )
+
+    slug: Mapped[str] = mapped_column(String(180), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False)
+    game_slug: Mapped[str | None] = mapped_column(String(80))
+    cover_image_url: Mapped[str | None] = mapped_column(String(1000))
+    featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="draft", nullable=False)
+    publish_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc), nullable=False,
+    )
+    title_uz: Mapped[str] = mapped_column(String(180), nullable=False)
+    title_ru: Mapped[str] = mapped_column(String(180), nullable=False)
+    title_en: Mapped[str] = mapped_column(String(180), nullable=False)
+    excerpt_uz: Mapped[str] = mapped_column(String(400), nullable=False)
+    excerpt_ru: Mapped[str] = mapped_column(String(400), nullable=False)
+    excerpt_en: Mapped[str] = mapped_column(String(400), nullable=False)
+    body_uz: Mapped[str] = mapped_column(Text, nullable=False)
+    body_ru: Mapped[str] = mapped_column(Text, nullable=False)
+    body_en: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class SupportTicket(UUIDPrimaryKey, TimestampMixin, Base):
     __tablename__ = "support_tickets"
     __table_args__ = (
