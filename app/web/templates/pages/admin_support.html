@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('support.inbox.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('support.inbox.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-6" data-admin-support
+ data-load-error="{{ t('support.load_error') }}" data-save-error="{{ t('support.send_error') }}"
+ data-sent="{{ t('support.reply_sent') }}" data-empty="{{ t('support.inbox.empty') }}"
+ data-status-open="{{ t('support.status.open') }}" data-status-in-progress="{{ t('support.status.in_progress') }}"
+ data-status-waiting-customer="{{ t('support.status.waiting_customer') }}" data-status-closed="{{ t('support.status.closed') }}"
+ data-customer="{{ t('support.customer') }}" data-operator="{{ t('support.operator') }}"
+ data-reply="{{ t('support.reply') }}" data-save-status="{{ t('support.save_status') }}">
+ <div class="flex flex-wrap items-end justify-between gap-4">
+  <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('support.inbox.title') }}</h1><p class="mt-2 text-muted">{{ t('support.inbox.description') }}</p></div>
+  <div class="flex gap-2"><button class="btn btn-secondary" type="button" data-support-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/admin">{{ t('admin.title') }}</a></div>
+ </div>
+ <p data-support-admin-status class="text-sm" role="status" aria-live="polite"></p>
+ <div data-support-admin-list class="grid gap-4"></div>
+</section>
+{% endblock %}
