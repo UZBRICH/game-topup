@@ -172,6 +172,8 @@ async def current_account(request: Request) -> dict:
             "telegram_username": identity.telegram_username,
             "role": admin.role if admin and admin.role == "operator" else "customer",
             "preferred_language": user.preferred_language,
+            "member_since": user.created_at.isoformat(),
+            "email": user.email,
         }
 
 

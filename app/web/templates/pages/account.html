@@ -10,12 +10,17 @@
   </div>
   <section data-account-session hidden class="rounded-2xl border border-line bg-surface p-6 space-y-4"
            data-operator-role="{{ t('account.role.operator') }}"
-           data-customer-role="{{ t('account.role.customer') }}">
+           data-customer-role="{{ t('account.role.customer') }}"
+           data-language-uz="{{ t('language.uz') }}"
+           data-language-ru="{{ t('language.ru') }}"
+           data-language-en="{{ t('language.en') }}">
     <p class="font-semibold" aria-live="polite">{{ t('account.telegram.signed_in') }}</p>
     <dl class="grid gap-3 sm:grid-cols-2">
       <div><dt class="text-sm text-muted">{{ t('account.phone') }}</dt><dd data-account-phone class="font-semibold">—</dd></div>
       <div><dt class="text-sm text-muted">{{ t('account.telegram') }}</dt><dd data-account-telegram class="font-semibold">—</dd></div>
       <div><dt class="text-sm text-muted">{{ t('account.role') }}</dt><dd data-account-role class="font-semibold">—</dd></div>
+      <div><dt class="text-sm text-muted">{{ t('account.member_since') }}</dt><dd data-account-member-since class="font-semibold">—</dd></div>
+      <div><dt class="text-sm text-muted">{{ t('account.preferred_language') }}</dt><dd data-account-language class="font-semibold">—</dd></div>
     </dl>
     <div class="flex flex-wrap gap-3">
       <a data-account-admin hidden class="btn btn-primary" href="/{{ lang }}/admin">{{ t('account.admin_link') }}</a>
@@ -27,7 +32,12 @@
     <p class="text-muted">{{ t('account.guest.body') }}</p>
     <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
   </div>
+  <p data-account-error hidden class="rounded-xl border border-line bg-surface p-4 text-sm" role="alert">{{ t('account.load_error') }} <button type="button" data-account-retry class="ml-2 font-semibold underline">{{ t('account.retry') }}</button></p>
   <section data-order-history hidden class="space-y-4" data-currency-unit="{{ currency_unit }}"
+           data-support-url="/{{ lang }}/support"
+           data-copy-label="{{ t('account.orders.copy') }}"
+           data-copied-label="{{ t('account.orders.copied') }}"
+           data-copy-error="{{ t('account.orders.copy_error') }}"
            data-status-created="{{ t('account.status.created') }}"
            data-status-reviewing="{{ t('account.status.reviewing') }}"
            data-status-completed="{{ t('account.status.completed') }}"
@@ -37,8 +47,11 @@
            data-timeline-created="{{ t('timeline.created') }}"
            data-timeline-status-changed="{{ t('timeline.status_changed') }}"
            data-timeline-transition="{{ t('timeline.transition') }}">
-    <h2 class="section-title">{{ t('account.orders.title') }}</h2>
-    <p data-order-empty hidden class="text-muted">{{ t('account.orders.empty') }}</p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="section-title">{{ t('account.orders.title') }}</h2>
+      <button type="button" data-account-refresh class="btn btn-secondary">{{ t('account.orders.refresh') }}</button>
+    </div>
+    <p data-order-empty hidden class="text-muted">{{ t('account.orders.empty') }} <a class="font-semibold underline" href="/{{ lang }}/">{{ t('account.orders.shop') }}</a></p>
     <div data-order-items class="grid gap-4"></div>
   </section>
 </div>

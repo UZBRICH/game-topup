@@ -310,5 +310,18 @@
   "news.admin.saved": "Article saved.",
   "news.admin.delete_confirm": "Delete this article permanently?",
   "news.admin.announce": "Post to Telegram channel",
-  "news.admin.announced": "Telegram announcement sent."
+  "news.admin.announced": "Telegram announcement sent.",
+  "account.member_since": "Member since",
+  "account.preferred_language": "Preferred language",
+  "account.load_error": "We couldn't load your account or orders.",
+  "account.retry": "Try again",
+  "account.orders.copy": "Copy order number",
+  "account.orders.copied": "Copied",
+  "account.orders.copy_error": "Copy unavailable",
+  "account.orders.refresh": "Refresh orders",
+  "account.orders.shop": "Browse games",
+  "account.orders.support": "Get help",
+  "language.uz": "Uzbek",
+  "language.ru": "Russian",
+  "language.en": "English"
 }
