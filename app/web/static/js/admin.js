@@ -47,6 +47,10 @@ export function initAdminDashboard() {
   const search = root.querySelector("[data-admin-search]");
   const filter = root.querySelector("[data-admin-filter]");
   const refresh = root.querySelector("[data-admin-refresh]");
+  const previous = root.querySelector("[data-admin-previous]");
+  const next = root.querySelector("[data-admin-next]");
+  const pageLabel = root.querySelector("[data-admin-page]");
+  const pageSize = 50;
   const labels = {
     demo_created: root.dataset.statusCreated,
     demo_reviewing: root.dataset.statusReviewing,
@@ -55,37 +59,39 @@ export function initAdminDashboard() {
   };
   const options = Object.keys(labels);
   let orders = [];
+  let total = 0;
+  let totalAll = 0;
+  let statusCounts = {};
+  let offset = 0;
   let loading = false;
+  let searchTimer;
 
   const render = () => {
-    const term = (search.value || "").trim().toLocaleLowerCase();
-    const selectedStatus = filter.value;
-    const visible = orders.filter((order) => {
-      if (selectedStatus && order.status !== selectedStatus) return false;
-      const haystack = [
-        order.order_number, order.game, order.package, order.phone, order.email,
-        order.user_id, ...Object.values(order.account || {}),
-      ].join(" ").toLocaleLowerCase();
-      return !term || haystack.includes(term);
-    });
-
     metrics.replaceChildren(
-      metric(root.dataset.totalLabel, orders.length),
-      metric(root.dataset.newLabel, orders.filter((o) => o.status === "demo_created").length),
-      metric(root.dataset.reviewingLabel, orders.filter((o) => o.status === "demo_reviewing").length),
-      metric(root.dataset.completedLabel, orders.filter((o) => o.status === "demo_completed").length),
+      metric(root.dataset.totalLabel, totalAll),
+      metric(root.dataset.newLabel, statusCounts.demo_created || 0),
+      metric(root.dataset.reviewingLabel, statusCounts.demo_reviewing || 0),
+      metric(root.dataset.completedLabel, statusCounts.demo_completed || 0),
     );
     count.textContent = root.dataset.showing
-      .replace("{visible}", String(visible.length))
-      .replace("{total}", String(orders.length));
+      .replace("{visible}", String(orders.length))
+      .replace("{page}", String(orders.length))
+      .replace("{total}", String(total));
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    pageLabel.textContent = root.dataset.page
+      .replace("{page}", String(Math.min(pages, Math.floor(offset / pageSize) + 1)))
+      .replace("{pages}", String(pages));
+    previous.disabled = offset <= 0 || loading;
+    next.disabled = offset + orders.length >= total || loading;
     list.replaceChildren();
-    if (!visible.length) {
+    if (!orders.length) {
+      const hasQuery = search.value.trim() || filter.value;
       list.append(node("p", "rounded-xl border border-dashed border-line p-8 text-center text-muted",
-        orders.length ? root.dataset.noMatch : root.dataset.empty));
+        hasQuery ? root.dataset.noMatch : root.dataset.empty));
       return;
     }
 
-    for (const order of visible) {
+    for (const order of orders) {
       const card = node("article", "rounded-2xl border border-line bg-surface p-5 space-y-3");
       const heading = node("div", "flex flex-wrap items-center justify-between gap-2");
       heading.append(node("strong", "font-bold", order.order_number));
@@ -115,8 +121,7 @@ export function initAdminDashboard() {
         status.textContent = "";
         try {
           const update = await fetch("/api/admin/orders/" + encodeURIComponent(order.order_number) + "/status", {
-            method: "PATCH",
-            credentials: "same-origin",
+            method: "PATCH", credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: select.value }),
           });
@@ -146,25 +151,45 @@ export function initAdminDashboard() {
     if (loading) return;
     loading = true;
     refresh.disabled = true;
+    previous.disabled = true;
+    next.disabled = true;
     status.textContent = "";
     try {
-      const response = await fetch("/api/admin/orders", { credentials: "same-origin", cache: "no-store" });
+      const params = new URLSearchParams({
+        limit: String(pageSize),
+        offset: String(offset),
+        q: search.value.trim(),
+      });
+      if (filter.value) params.set("status", filter.value);
+      const response = await fetch("/api/admin/orders?" + params.toString(), {
+        credentials: "same-origin", cache: "no-store",
+      });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(response.status === 401 || response.status === 403 ? root.dataset.accessError : root.dataset.loadError);
       }
       orders = Array.isArray(data.orders) ? data.orders : [];
+      total = Number(data.total) || 0;
+      totalAll = Number(data.total_all) || 0;
+      statusCounts = data.status_counts || {};
       render();
     } catch (error) {
       status.textContent = error.message || root.dataset.loadError;
     } finally {
       loading = false;
       refresh.disabled = false;
+      previous.disabled = offset <= 0;
+      next.disabled = offset + orders.length >= total;
     }
   };
 
-  search.addEventListener("input", render);
-  filter.addEventListener("change", render);
+  search.addEventListener("input", () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => { offset = 0; load(); }, 250);
+  });
+  filter.addEventListener("change", () => { offset = 0; load(); });
   refresh.addEventListener("click", load);
+  previous.addEventListener("click", () => { offset = Math.max(0, offset - pageSize); load(); });
+  next.addEventListener("click", () => { if (offset + pageSize < total) { offset += pageSize; load(); } });
   load();
 }
