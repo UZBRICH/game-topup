@@ -159,6 +159,11 @@ async def admin_catalog(request: Request):
     return render(request, "pages/admin_catalog.html")
 
 
+@router.get("/admin/analytics", response_class=HTMLResponse)
+async def admin_analytics(request: Request):
+    return render(request, "pages/admin_analytics.html")
+
+
 @router.get("/{rest:path}", response_class=HTMLResponse, include_in_schema=False)
 async def not_found(request: Request, rest: str):
     return render(request, "pages/404.html", status_code=404)

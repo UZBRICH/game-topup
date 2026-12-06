@@ -9,6 +9,7 @@ import { initAdminDashboard } from "./admin.js";
 import { initSupport } from "./support.js";
 import { initAdminSupport } from "./admin-support.js";
 import { initAdminCatalog } from "./admin-catalog.js";
+import { initAdminAnalytics } from "./admin-analytics.js";
 
 initNav();
 initCatalog();
@@ -21,3 +22,4 @@ initAdminDashboard();
 initSupport();
 initAdminSupport();
 initAdminCatalog();
+initAdminAnalytics();

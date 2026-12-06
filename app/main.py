@@ -13,6 +13,7 @@ from app.api.admin import router as admin_router
 from app.api.support import router as support_router
 from app.api.admin_support import router as admin_support_router
 from app.api.admin_catalog import router as admin_catalog_router
+from app.api.admin_analytics import router as admin_analytics_router
 from app.api.health import router as health_router
 from app.api.telegram_account import router as telegram_account_router
 from app.api.telegram_login import router as telegram_login_router
@@ -114,6 +115,7 @@ app.include_router(admin_router)
 app.include_router(support_router)
 app.include_router(admin_support_router)
 app.include_router(admin_catalog_router)
+app.include_router(admin_analytics_router)
 app.include_router(telegram_webhook_router)
 app.include_router(telegram_account_router)
 app.include_router(telegram_login_router)
