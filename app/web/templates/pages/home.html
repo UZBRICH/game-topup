@@ -37,7 +37,7 @@
   </div>
 
   <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>
-    {% for game in games %}{{ game_card(game) }}{% endfor %}
+    {% for game in games %}{{ game_card(game, package_availability[game.slug]) }}{% endfor %}
   </ul>
   <p class="mt-6 rounded-lg border border-dashed border-line p-6 text-muted" data-empty hidden>{{ t('catalog.empty') }}</p>
 </section>
