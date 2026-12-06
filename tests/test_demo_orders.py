@@ -99,17 +99,16 @@ def test_demo_order_uses_operator_managed_sample_price(client, monkeypatch):
         return [Package("pubg-60", "60 UC", 23456)]
 
     monkeypatch.setattr(catalog, "list_packages", sample_override)
-    with TestClient(app) as client:
-        response = client.post(
-            "/api/demo/orders",
-            json={
-                "game": "pubg-mobile",
-                "package_id": "pubg-60",
-                "account": {"player_id": "123456789"},
-                "contact": {"phone": "+998901234567"},
-                "payment_method": "click",
-                "language": "en",
-            },
-        )
+    response = client.post(
+        "/api/demo/orders",
+        json={
+            "game": "pubg-mobile",
+            "package_id": "pubg-60",
+            "account": {"player_id": "123456789"},
+            "contact": {"phone": "+998901234567"},
+            "payment_method": "click",
+            "language": "en",
+        },
+    )
     assert response.status_code == 201
     assert response.json()["total_uzs"] == 23456
