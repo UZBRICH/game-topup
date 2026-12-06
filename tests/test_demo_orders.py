@@ -35,9 +35,8 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
 
 
 def test_demo_order_rejects_unknown_packages_without_saving():
-    with TestClient(app) as client:
-        response = client.post(
-            "/api/demo/orders",
+    response = client.post(
+        "/api/demo/orders",
             json={
                 "game": "pubg-mobile",
                 "package_id": "not-a-real-package",
@@ -94,7 +93,7 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
 
 
 
-def test_demo_order_uses_operator_managed_sample_price(monkeypatch):
+def test_demo_order_uses_operator_managed_sample_price(client, monkeypatch):
     async def sample_override(game_slug):
         assert game_slug == "pubg-mobile"
         return [Package("pubg-60", "60 UC", 23456)]

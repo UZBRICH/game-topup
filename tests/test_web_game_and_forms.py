@@ -147,7 +147,7 @@ def test_operator_dashboard_has_localized_search_filters_and_metrics(client, lan
 
 def test_operator_dashboard_search_uses_safe_text_rendering(client):
     script = client.get("/static/js/admin.js").text
-    assert "toLocaleLowerCase" in script
+    assert "URLSearchParams" in script
     assert "textContent" in script
     assert "innerHTML" not in script
 
