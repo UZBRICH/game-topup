@@ -1,20 +1,33 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import field, textarea, notice with context %}
+{% from "components/ui.html" import field, textarea with context %}
 {% set noindex = true %}
 {% block title %}{{ t('meta.support.title', site=site_name) }}{% endblock %}
 {% block description %}{{ t('meta.support.description') }}{% endblock %}
 {% block content %}
-<div class="max-w-xl">
-  <h1 class="page-title">{{ t('support.title') }}</h1>
-  <p class="mt-2 text-muted">{{ t('support.lead') }}</p>
-  <form class="mt-8 space-y-5" novalidate data-form data-action="sendSupportMessage"
-        data-msg-required="{{ t('form.required') }}">
-    {{ field("support-name", "name", t('support.name'), required=true, maxlength=120, autocomplete="name") }}
-    {{ field("support-contact", "contact", t('support.contact'), required=true, maxlength=320, autocomplete="on") }}
-    {{ field("support-order", "order_number", t('support.order'), maxlength=64) }}
-    {{ textarea("support-message", "message", t('support.message'), required=true) }}
-    <button type="submit" class="btn btn-primary">{{ t('support.submit') }}</button>
-    <div data-status hidden>{{ notice(t('support.unavailable'), none, 'warning') }}</div>
+<section class="max-w-3xl space-y-6" data-support-app
+ data-load-error="{{ t('support.load_error') }}" data-send-error="{{ t('support.send_error') }}"
+ data-sent="{{ t('support.sent') }}" data-empty="{{ t('support.empty') }}"
+ data-status-open="{{ t('support.status.open') }}" data-status-in-progress="{{ t('support.status.in_progress') }}"
+ data-status-waiting-customer="{{ t('support.status.waiting_customer') }}" data-status-closed="{{ t('support.status.closed') }}"
+ data-customer="{{ t('support.customer') }}" data-operator="{{ t('support.operator') }}">
+ <div><h1 class="page-title">{{ t('support.title') }}</h1><p class="mt-2 text-muted">{{ t('support.lead') }}</p></div>
+ <div data-support-guest hidden class="rounded-2xl border border-line bg-surface p-6 space-y-3">
+  <p class="font-semibold">{{ t('support.login_required') }}</p>
+  <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
+ </div>
+ <div data-support-member hidden class="space-y-6">
+  <form class="rounded-2xl border border-line bg-surface p-5 space-y-4" data-support-form>
+   <h2 class="section-title">{{ t('support.new_ticket') }}</h2>
+   {{ field("support-subject", "subject", t('support.subject'), required=true, maxlength=160) }}
+   {{ field("support-order", "order_number", t('support.order'), maxlength=24) }}
+   {{ textarea("support-message", "message", t('support.message'), required=true, maxlength=3000) }}
+   <button type="submit" class="btn btn-primary" data-support-submit>{{ t('support.submit') }}</button>
+   <p data-support-status class="text-sm" role="status" aria-live="polite"></p>
   </form>
-</div>
+  <section class="space-y-3"><h2 class="section-title">{{ t('support.my_tickets') }}</h2>
+   <div data-support-tickets class="grid gap-4"></div>
+   <p data-support-empty hidden class="text-muted">{{ t('support.empty') }}</p>
+  </section>
+ </div>
+</section>
 {% endblock %}

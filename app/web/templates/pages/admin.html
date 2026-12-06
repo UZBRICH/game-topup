@@ -21,7 +21,7 @@
  data-timeline-transition="{{ t('timeline.transition') }}">
  <div class="flex flex-wrap items-end justify-between gap-4">
   <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('admin.title') }}</h1><p class="mt-2 text-muted">{{ t('admin.description') }}</p></div>
-  <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-secondary" data-admin-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/account">{{ t('admin.back_account') }}</a></div>
+  <div class="flex flex-wrap gap-2"><a class="btn btn-secondary" href="/{{ lang }}/admin/support">{{ t('support.inbox.link') }}</a><button type="button" class="btn btn-secondary" data-admin-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/account">{{ t('admin.back_account') }}</a></div>
  </div>
  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" data-admin-metrics aria-live="polite"></div>
  <div class="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
