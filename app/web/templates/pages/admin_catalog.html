@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('catalog.admin.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('catalog.admin.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-6" data-admin-catalog
+ data-load-error="{{ t('catalog.admin.load_error') }}" data-save-error="{{ t('catalog.admin.save_error') }}"
+ data-saved="{{ t('catalog.admin.saved') }}" data-demo="{{ t('catalog.admin.demo_note') }}"
+ data-save="{{ t('catalog.admin.save') }}" data-price-label="{{ t('catalog.admin.price') }}"
+ data-original="{{ t('catalog.admin.original') }}" data-override="{{ t('catalog.admin.override') }}">
+ <div class="flex flex-wrap items-end justify-between gap-4">
+  <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('catalog.admin.title') }}</h1><p class="mt-2 text-muted">{{ t('catalog.admin.description') }}</p></div>
+  <div class="flex gap-2"><button class="btn btn-secondary" type="button" data-catalog-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/admin">{{ t('admin.title') }}</a></div>
+ </div>
+ <p class="rounded-xl border border-line bg-surface p-4 text-sm text-muted">{{ t('catalog.admin.demo_note') }}</p>
+ <p data-catalog-admin-status class="text-sm" role="status" aria-live="polite"></p>
+ <div data-catalog-admin-list class="grid gap-3 sm:grid-cols-2"></div>
+</section>
+{% endblock %}
