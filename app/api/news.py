@@ -175,7 +175,7 @@ async def update_news(article_id: uuid.UUID, payload: NewsPayload,
 
 
 @router.delete("/api/admin/news/{article_id}", status_code=204)
-async def delete_news(article_id: uuid.UUID, operator: Operator = Depends(require_operator)):
+async def delete_news(article_id: uuid.UUID, operator: Operator = Depends(require_operator)) -> None:
     async with SessionLocal() as session:
         row = await session.get(NewsArticle, article_id)
         if row is None:
