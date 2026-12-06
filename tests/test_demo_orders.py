@@ -70,6 +70,10 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
     with TestClient(app) as client:
         assert client.get("/api/account/orders").status_code == 401
         assert client.get("/api/admin/orders").status_code == 401
+        assert client.get("/api/support/tickets").status_code == 401
+        assert client.get("/api/admin/support/tickets").status_code == 401
+        assert client.get("/api/admin/catalog/packages").status_code == 401
+        assert client.get("/api/admin/analytics").status_code == 401
 
 
 
