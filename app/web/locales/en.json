@@ -213,11 +213,15 @@
   "timeline.created": "Order created",
   "timeline.status_changed": "Status updated",
   "timeline.transition": "{from} → {to}",
-  "catalog.available": "Sample packages available",
-  "catalog.coming_soon": "Coming soon",
-  "catalog.sort.label": "Sort games",
-  "catalog.sort.recommended": "Recommended",
-  "catalog.sort.available": "Available first",
-  "catalog.sort.name": "Name A–Z",
-  "catalog.reset": "Clear filters"
+  "catalog.admin.title": "Demo package prices",
+  "catalog.admin.description": "Manage illustrative website package prices. These are not supplier prices or live offers.",
+  "catalog.admin.link": "Demo prices",
+  "catalog.admin.load_error": "Could not load demo packages.",
+  "catalog.admin.save_error": "Could not save the sample price.",
+  "catalog.admin.saved": "Sample price updated.",
+  "catalog.admin.demo_note": "DEMO ONLY — these sample prices do not charge customers and do not trigger real top-ups.",
+  "catalog.admin.save": "Save price",
+  "catalog.admin.price": "Sample price (UZS)",
+  "catalog.admin.original": "Original sample price",
+  "catalog.admin.override": "Custom demo price is active"
 }

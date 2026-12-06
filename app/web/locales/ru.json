@@ -213,11 +213,15 @@
   "timeline.created": "Заказ создан",
   "timeline.status_changed": "Статус обновлён",
   "timeline.transition": "{from} → {to}",
-  "catalog.available": "Есть демо-пакеты",
-  "catalog.coming_soon": "Скоро",
-  "catalog.sort.label": "Сортировка игр",
-  "catalog.sort.recommended": "Рекомендуемые",
-  "catalog.sort.available": "Сначала доступные",
-  "catalog.sort.name": "По названию А–Я",
-  "catalog.reset": "Сбросить фильтры"
+  "catalog.admin.title": "Цены демо-пакетов",
+  "catalog.admin.description": "Управляйте примерными ценами пакетов на сайте. Это не цены поставщиков и не реальные предложения.",
+  "catalog.admin.link": "Демо-цены",
+  "catalog.admin.load_error": "Не удалось загрузить демо-пакеты.",
+  "catalog.admin.save_error": "Не удалось сохранить примерную цену.",
+  "catalog.admin.saved": "Примерная цена обновлена.",
+  "catalog.admin.demo_note": "ТОЛЬКО ДЕМО — эти примерные цены не списывают деньги и не запускают реальные пополнения.",
+  "catalog.admin.save": "Сохранить цену",
+  "catalog.admin.price": "Примерная цена (UZS)",
+  "catalog.admin.original": "Исходная примерная цена",
+  "catalog.admin.override": "Используется изменённая демо-цена"
 }

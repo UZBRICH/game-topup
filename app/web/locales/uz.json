@@ -213,11 +213,15 @@
   "timeline.created": "Buyurtma yaratildi",
   "timeline.status_changed": "Holat yangilandi",
   "timeline.transition": "{from} → {to}",
-  "catalog.available": "Demo paketlar mavjud",
-  "catalog.coming_soon": "Tez orada",
-  "catalog.sort.label": "O‘yinlarni saralash",
-  "catalog.sort.recommended": "Tavsiya etilgan",
-  "catalog.sort.available": "Avval mavjudlari",
-  "catalog.sort.name": "Nom bo‘yicha A–Z",
-  "catalog.reset": "Filtrlarni tozalash"
+  "catalog.admin.title": "Demo paket narxlari",
+  "catalog.admin.description": "Saytdagi namunaviy paket narxlarini boshqaring. Bu yetkazib beruvchi narxlari yoki haqiqiy takliflar emas.",
+  "catalog.admin.link": "Demo narxlar",
+  "catalog.admin.load_error": "Demo paketlarni yuklab bo‘lmadi.",
+  "catalog.admin.save_error": "Namunaviy narxni saqlab bo‘lmadi.",
+  "catalog.admin.saved": "Namunaviy narx yangilandi.",
+  "catalog.admin.demo_note": "FAQAT DEMO — bu namunaviy narxlar mijozlardan pul yechmaydi va haqiqiy hisob to‘ldirishni boshlamaydi.",
+  "catalog.admin.save": "Narxni saqlash",
+  "catalog.admin.price": "Namunaviy narx (UZS)",
+  "catalog.admin.original": "Dastlabki namunaviy narx",
+  "catalog.admin.override": "Maxsus demo narxi faol"
 }
