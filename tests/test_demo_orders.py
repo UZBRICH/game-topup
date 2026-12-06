@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.web import catalog
+from app.web.catalog import Package
 
 
 def test_demo_order_can_be_created_and_tracked_by_checkout_contact():
@@ -68,3 +70,26 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
     with TestClient(app) as client:
         assert client.get("/api/account/orders").status_code == 401
         assert client.get("/api/admin/orders").status_code == 401
+
+
+
+def test_demo_order_uses_operator_managed_sample_price(monkeypatch):
+    async def sample_override(game_slug):
+        assert game_slug == "pubg-mobile"
+        return [Package("pubg-60", "60 UC", 23456)]
+
+    monkeypatch.setattr(catalog, "list_packages", sample_override)
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/demo/orders",
+            json={
+                "game": "pubg-mobile",
+                "package_id": "pubg-60",
+                "account": {"player_id": "123456789"},
+                "contact": {"phone": "+998901234567"},
+                "payment_method": "click",
+                "language": "en",
+            },
+        )
+    assert response.status_code == 201
+    assert response.json()["total_uzs"] == 23456

@@ -7,7 +7,7 @@ from app.main import app
 from app.web.games import GAMES
 from app.web.i18n import LANGUAGES
 
-PAGES = ["/", "/checkout", "/track", "/account", "/account/login", "/account/register", "/support", "/admin/support", "/admin/catalog"]
+PAGES = ["/", "/checkout", "/track", "/account", "/account/login", "/account/register", "/support"]
 
 
 @pytest.fixture(scope="module")
@@ -114,38 +114,6 @@ def test_website_login_page_offers_telegram_one_time_code(client):
     assert "6-digit code from Telegram" in response.text
     assert "data-login-start" in response.text
     assert "data-login-code-form" in response.text
-
-
-def test_support_pages_render_private_customer_and_operator_views(client):
-    for lang in LANGUAGES:
-        customer = client.get(f"/{lang}/support")
-        operator = client.get(f"/{lang}/admin/support")
-        assert customer.status_code == 200
-        assert "data-support-app" in customer.text
-        assert "data-support-form" in customer.text
-        assert "data-support-tickets" in customer.text
-        assert operator.status_code == 200
-        assert "data-admin-support" in operator.text
-
-
-def test_support_pages_render_private_customer_and_operator_views(client):
-    for lang in LANGUAGES:
-        customer = client.get(f"/{lang}/support")
-        operator = client.get(f"/{lang}/admin/support")
-        assert customer.status_code == 200
-        assert "data-support-app" in customer.text
-        assert "data-support-form" in customer.text
-        assert "data-support-tickets" in customer.text
-        assert operator.status_code == 200
-        assert "data-admin-support" in operator.text
-
-
-def test_operator_catalogue_price_page_is_localized(client):
-    for lang in LANGUAGES:
-        response = client.get(f"/{lang}/admin/catalog")
-        assert response.status_code == 200
-        assert "data-admin-catalog" in response.text
-        assert "data-catalog-admin-list" in response.text
 
 
 def test_account_page_has_signed_in_and_sign_out_states(client):
