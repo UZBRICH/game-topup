@@ -110,3 +110,31 @@ def test_demo_order_request_accepts_explicit_demo_payment_method():
         language="en",
     )
     assert payload.payment_method == "demo"
+
+
+
+def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
+    async def sample_override(game_slug):
+        assert game_slug == "pubg-mobile"
+        return [Package("pubg-60", "60 UC", 23456)]
+
+    monkeypatch.setattr(catalog, "list_packages", sample_override)
+    payload = {
+        "game": "pubg-mobile",
+        "package_id": "pubg-60",
+        "account": {"player_id": "123456789"},
+        "contact": {"phone": "+998991234567", "email": None},
+        "payment_method": "demo",
+        "language": "en",
+    }
+
+    with TestClient(app) as client:
+        responses = [
+            client.post("/api/demo/orders", json=payload)
+            for _ in range(4)
+        ]
+
+    assert [response.status_code for response in responses] == [201, 201, 201, 429]
+    assert responses[-1].json()["detail"] == (
+        "Too many demo orders. Please wait before trying again."
+    )
