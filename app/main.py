@@ -17,6 +17,7 @@ from app.api.admin_analytics import router as admin_analytics_router
 from app.api.news import router as news_router
 from app.api.health import router as health_router
 from app.api.telegram_account import router as telegram_account_router
+from app.api.telegram_support import router as telegram_support_router
 from app.api.telegram_login import router as telegram_login_router
 from app.config import get_settings
 from app.core.errors import install_error_handlers
@@ -120,5 +121,6 @@ app.include_router(admin_analytics_router)
 app.include_router(news_router)
 app.include_router(telegram_webhook_router)
 app.include_router(telegram_account_router)
+app.include_router(telegram_support_router)
 app.include_router(telegram_login_router)
 install_web(app)

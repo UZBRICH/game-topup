@@ -143,3 +143,21 @@ async def miniapp_orders(response: Response, authorization: str = Header(default
                 for order in orders
             ],
         }
+
+
+async def require_miniapp_account(authorization: str = Header(default="")) -> dict:
+    """Resolve a verified user account from Telegram-signed Mini App initData."""
+    identity = _validated_telegram_identity(authorization)
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(TelegramIdentity).where(
+                TelegramIdentity.telegram_user_id == identity["telegram_user_id"]
+            )
+        )
+        linked = result.scalar_one_or_none()
+        if linked is None or linked.phone_verified_at is None:
+            raise HTTPException(status_code=401, detail="Verified Telegram account required")
+        user = await session.get(User, linked.user_id)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Verified Telegram account required")
+        return {"user_id": user.id, "phone_number": linked.phone_number}
