@@ -310,5 +310,18 @@
   "news.admin.saved": "Maqola saqlandi.",
   "news.admin.delete_confirm": "Ushbu maqolani butunlay oʻchirasizmi?",
   "news.admin.announce": "Telegram kanaliga yuborish",
-  "news.admin.announced": "Telegram eʼloni yuborildi."
+  "news.admin.announced": "Telegram eʼloni yuborildi.",
+  "account.member_since": "Ro‘yxatdan o‘tgan sana",
+  "account.preferred_language": "Tanlangan til",
+  "account.load_error": "Akkaunt yoki buyurtmalarni yuklab bo‘lmadi.",
+  "account.retry": "Qayta urinish",
+  "account.orders.copy": "Buyurtma raqamini nusxalash",
+  "account.orders.copied": "Nusxalandi",
+  "account.orders.copy_error": "Nusxalash imkonsiz",
+  "account.orders.refresh": "Buyurtmalarni yangilash",
+  "account.orders.shop": "O‘yinlarni ko‘rish",
+  "account.orders.support": "Yordam olish",
+  "language.uz": "O‘zbekcha",
+  "language.ru": "Ruscha",
+  "language.en": "Inglizcha"
 }

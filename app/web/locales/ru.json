@@ -310,5 +310,18 @@
   "news.admin.saved": "Статья сохранена.",
   "news.admin.delete_confirm": "Удалить эту статью без возможности восстановления?",
   "news.admin.announce": "Опубликовать в Telegram-канале",
-  "news.admin.announced": "Объявление отправлено в Telegram."
+  "news.admin.announced": "Объявление отправлено в Telegram.",
+  "account.member_since": "Дата регистрации",
+  "account.preferred_language": "Предпочитаемый язык",
+  "account.load_error": "Не удалось загрузить аккаунт или заказы.",
+  "account.retry": "Повторить",
+  "account.orders.copy": "Скопировать номер",
+  "account.orders.copied": "Скопировано",
+  "account.orders.copy_error": "Копирование недоступно",
+  "account.orders.refresh": "Обновить заказы",
+  "account.orders.shop": "Выбрать игру",
+  "account.orders.support": "Поддержка",
+  "language.uz": "Узбекский",
+  "language.ru": "Русский",
+  "language.en": "Английский"
 }

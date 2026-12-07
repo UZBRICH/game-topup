@@ -159,3 +159,16 @@ def test_order_timeline_labels_are_localized_on_account_and_operator_pages(clien
     assert "data-timeline-created=" in account.text
     assert "data-timeline-status-changed=" in admin.text
     assert "data-timeline-transition=" in admin.text
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_account_and_tracking_pages_expose_complete_private_account_ui(client, lang):
+    account = client.get(f"/{lang}/account")
+    tracking = client.get(f"/{lang}/track")
+    assert account.status_code == tracking.status_code == 200
+    for response in (account, tracking):
+        assert "data-account-member-since" in response.text
+        assert "data-account-language" in response.text
+        assert "data-account-retry" in response.text
+        assert "data-timeline-title=" in response.text
+        assert "data-account-refresh" in response.text
