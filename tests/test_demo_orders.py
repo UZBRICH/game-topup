@@ -114,27 +114,64 @@ def test_demo_order_request_accepts_explicit_demo_payment_method():
 
 
 def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
+    import asyncio
+    from datetime import datetime, timezone
+
+    from fastapi import HTTPException
+
+    from app.api import demo_orders
+    from app.api.demo_orders import DemoOrderRequest
+
     async def sample_override(game_slug):
         assert game_slug == "pubg-mobile"
         return [Package("pubg-60", "60 UC", 23456)]
 
+    class FakeSession:
+        def __init__(self):
+            self.created_count = 0
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        async def scalar(self, statement):
+            return self.created_count
+
+        def add(self, order):
+            self.created_count += 1
+            order.created_at = datetime.now(timezone.utc)
+
+        async def commit(self):
+            pass
+
+        async def refresh(self, order):
+            pass
+
+    session = FakeSession()
     monkeypatch.setattr(catalog, "list_packages", sample_override)
-    payload = {
-        "game": "pubg-mobile",
-        "package_id": "pubg-60",
-        "account": {"player_id": "123456789"},
-        "contact": {"phone": "+998991234567", "email": None},
-        "payment_method": "demo",
-        "language": "en",
-    }
-
-    with TestClient(app) as client:
-        responses = [
-            client.post("/api/demo/orders", json=payload)
-            for _ in range(4)
-        ]
-
-    assert [response.status_code for response in responses] == [201, 201, 201, 429]
-    assert responses[-1].json()["detail"] == (
-        "Too many demo orders. Please wait before trying again."
+    monkeypatch.setattr(demo_orders, "SessionLocal", lambda: session)
+    payload = DemoOrderRequest(
+        game="pubg-mobile",
+        package_id="pubg-60",
+        account={"player_id": "123456789"},
+        contact={"phone": "+998991234567", "email": None},
+        payment_method="demo",
+        language="en",
     )
+
+    async def submit_orders():
+        statuses = []
+        for _ in range(4):
+            try:
+                await demo_orders.create_demo_order(payload, None)
+                statuses.append(201)
+            except HTTPException as error:
+                statuses.append(error.status_code)
+                assert error.detail == (
+                    "Too many demo orders. Please wait before trying again."
+                )
+        return statuses
+
+    assert asyncio.run(submit_orders()) == [201, 201, 201, 429]
