@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
 from app.services.account_access import optional_account
+from app.telegram.demo_catalog import GAMES
 from app.web import catalog
 from app.web.games import GAMES_BY_SLUG
 
