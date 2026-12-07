@@ -83,6 +83,10 @@ export function initCheckout() {
       });
       statusTitle.textContent = form.dataset.msgSuccess;
       statusMessage.textContent = result.message;
+      // The server is authoritative if an operator changed a sample price after selection.
+      if (Number.isSafeInteger(result.total_uzs) && result.total_uzs > 0) {
+        filled.querySelector("[data-s-total]").textContent = formatUzs(result.total_uzs, filled.dataset.currencyUnit);
+      }
       orderNumber.textContent = result.order_number;
       status.hidden = false;
       clearSelection();

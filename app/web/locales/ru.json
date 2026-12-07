@@ -323,5 +323,10 @@
   "account.orders.support": "Поддержка",
   "language.uz": "Узбекский",
   "language.ru": "Русский",
-  "language.en": "Английский"
+  "language.en": "Английский",
+  "field.hint.player_id": "Укажите числовой Player ID из игрового профиля, а не имя игрока.",
+  "field.hint.ml_user_id": "Укажите User ID из профиля. Не объединяйте его с Zone ID.",
+  "field.hint.ml_zone_id": "Укажите Zone ID, который отображается рядом с User ID.",
+  "field.hint.roblox_username": "Укажите имя пользователя Roblox, а не отображаемое имя.",
+  "field.hint.player_tag": "Введите тег игрока точно как в профиле, включая символ #."
 }

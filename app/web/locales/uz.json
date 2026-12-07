@@ -323,5 +323,10 @@
   "account.orders.support": "Yordam olish",
   "language.uz": "O‘zbekcha",
   "language.ru": "Ruscha",
-  "language.en": "Inglizcha"
+  "language.en": "Inglizcha",
+  "field.hint.player_id": "O‘yindagi profilingizda ko‘rsatilgan raqamli Player ID’ni kiriting, taxallusni emas.",
+  "field.hint.ml_user_id": "Profilingizdagi User ID’ni kiriting. Uni Zone ID bilan qo‘shmang.",
+  "field.hint.ml_zone_id": "User ID yonida ko‘rsatilgan Zone ID’ni kiriting.",
+  "field.hint.roblox_username": "Roblox foydalanuvchi nomini kiriting, ko‘rinadigan ismni emas.",
+  "field.hint.player_tag": "Profilingizda ko‘rsatilgan o‘yinchi tegini # belgisi bilan birga aynan kiriting."
 }
