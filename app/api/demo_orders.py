@@ -35,7 +35,7 @@ class DemoOrderRequest(BaseModel):
     package_id: str = Field(min_length=1, max_length=100)
     account: dict[str, str]
     contact: DemoContact
-    payment_method: Literal["click", "payme"]
+    payment_method: Literal["click", "payme", "demo"]
     promo_code: str | None = Field(default=None, max_length=60)
     language: Literal["uz", "ru", "en"] = "uz"
 

@@ -19,13 +19,30 @@ const translations = {
     "games.eyebrow": "KEYINGI O‘YINNI TANLANG",
     "games.featured": "O‘yinlar va xizmatlar",
     "games.title": "O‘yinni tanlang",
-    "games.subtitle": "O‘yinni va paketni tanlang, so‘ng buyurtma namunasini ko‘ring.",
+    "games.subtitle": "O‘yin va paketni tanlang, ma’lumotlarni kiriting va demo buyurtmani saqlang.",
     "games.cta": "Tanlash",
     "common.viewAll": "Barchasi ↗",
     "common.game": "O‘yin",
     "common.package": "Paket",
     "common.player": "O‘yinchi ID (namuna)",
-    "common.playerNote": "Faqat namuna ma’lumotidan foydalaning — ID yuborilmaydi.",
+    "common.playerNote": "Faqat namuna ma’lumotidan foydalaning. Buyurtma saqlansa ham, haqiqiy to‘lov yoki to‘ldirish bo‘lmaydi.",
+    "common.playerId": "O‘yinchi ID",
+    "common.userId": "User ID",
+    "common.zoneId": "Zone ID",
+    "common.username": "Foydalanuvchi nomi",
+    "common.playerTag": "O‘yinchi tegi",
+    "field.hint.playerId": "Profilingizda ko‘rsatilgan raqamli Player ID’ni kiriting, taxallusni emas.",
+    "field.hint.mlUserId": "Profilingizdagi User ID’ni kiriting. Uni Zone ID bilan qo‘shmang.",
+    "field.hint.mlZoneId": "User ID yonida ko‘rsatilgan Zone ID’ni kiriting.",
+    "field.hint.robloxUsername": "Roblox foydalanuvchi nomini kiriting, ko‘rinadigan ismni emas.",
+    "field.hint.telegramUsername": "Telegram foydalanuvchi nomini bo‘sh joylarsiz kiriting.",
+    "field.hint.playerTag": "Profilingizda ko‘rsatilgan tegni # belgisi bilan birga aynan kiriting.",
+    "common.saveDemo": "Demo buyurtmani saqlash",
+    "common.savingDemo": "Saqlanmoqda…",
+    "common.demoOrderNote": "Bu faqat demo buyurtmani saqlaydi. To‘lov ham, o‘yinni to‘ldirish ham amalga oshmaydi.",
+    "common.loginRequired": "Demo buyurtmani saqlash uchun Telegram akkauntingizni bot orqali tasdiqlang.",
+    "common.fieldsRequired": "Davom etish uchun barcha o‘yin maydonlarini to‘ldiring.",
+    "common.demoOrderError": "Demo buyurtmani saqlab bo‘lmadi. Qayta urinib ko‘ring.",
     "common.preview": "Buyurtmani ko‘rish",
     "common.total": "Namuna narxi",
     "common.done": "Bu faqat namuna. Buyurtma yaratilmadi va to‘lov amalga oshirilmadi.",
@@ -112,13 +129,30 @@ const translations = {
     "games.eyebrow": "ВЫБЕРИТЕ СЛЕДУЮЩУЮ ИГРУ",
     "games.featured": "Игры и сервисы",
     "games.title": "Выберите игру",
-    "games.subtitle": "Выберите игру и пакет, затем просмотрите заказ.",
+    "games.subtitle": "Выберите игру и пакет, укажите данные и сохраните демо-заказ.",
     "games.cta": "Выбрать",
     "common.viewAll": "Все игры ↗",
     "common.game": "Игра",
     "common.package": "Пакет",
     "common.player": "ID игрока (пример)",
-    "common.playerNote": "Используйте только пример — ID никуда не отправляется.",
+    "common.playerNote": "Используйте примерные данные. Даже сохранённый демо-заказ не запускает оплату или пополнение.",
+    "common.playerId": "ID игрока",
+    "common.userId": "User ID",
+    "common.zoneId": "Zone ID",
+    "common.username": "Имя пользователя",
+    "common.playerTag": "Тег игрока",
+    "field.hint.playerId": "Укажите числовой Player ID из игрового профиля, а не имя игрока.",
+    "field.hint.mlUserId": "Укажите User ID из профиля. Не объединяйте его с Zone ID.",
+    "field.hint.mlZoneId": "Укажите Zone ID рядом с User ID.",
+    "field.hint.robloxUsername": "Укажите имя пользователя Roblox, а не отображаемое имя.",
+    "field.hint.telegramUsername": "Укажите имя пользователя Telegram без пробелов.",
+    "field.hint.playerTag": "Введите тег игрока точно как в профиле, включая символ #.",
+    "common.saveDemo": "Сохранить демо-заказ",
+    "common.savingDemo": "Сохраняем…",
+    "common.demoOrderNote": "Сохраняется только демо-заказ. Оплата и пополнение не выполняются.",
+    "common.loginRequired": "Подтвердите аккаунт Telegram через бота, чтобы сохранить демо-заказ.",
+    "common.fieldsRequired": "Заполните все поля игры, чтобы продолжить.",
+    "common.demoOrderError": "Не удалось сохранить демо-заказ. Попробуйте ещё раз.",
     "common.preview": "Предпросмотр заказа",
     "common.total": "Примерная цена",
     "common.done": "Это только пример. Заказ не создан, оплата не выполнялась.",
@@ -205,13 +239,30 @@ const translations = {
     "games.eyebrow": "PICK YOUR NEXT MOVE",
     "games.featured": "Games & services",
     "games.title": "Choose a game",
-    "games.subtitle": "Select a game, choose a package and preview your order.",
+    "games.subtitle": "Choose a game and package, enter the details, and save a demo order.",
     "games.cta": "Select",
     "common.viewAll": "View all ↗",
     "common.game": "Game",
     "common.package": "Package",
     "common.player": "Player ID (sample)",
-    "common.playerNote": "Use sample data only — your ID is not sent anywhere.",
+    "common.playerNote": "Use sample details. Even a saved demo order does not trigger payment or a game top-up.",
+    "common.playerId": "Player ID",
+    "common.userId": "User ID",
+    "common.zoneId": "Zone ID",
+    "common.username": "Username",
+    "common.playerTag": "Player tag",
+    "field.hint.playerId": "Enter the numeric Player ID shown in your in-game profile, not your nickname.",
+    "field.hint.mlUserId": "Enter the User ID from your profile. Keep it separate from the Zone ID.",
+    "field.hint.mlZoneId": "Enter the Zone ID shown next to your User ID.",
+    "field.hint.robloxUsername": "Enter your Roblox username, not your display name.",
+    "field.hint.telegramUsername": "Enter the Telegram username without spaces.",
+    "field.hint.playerTag": "Enter the player tag exactly as shown in your profile, including the # symbol.",
+    "common.saveDemo": "Save demo order",
+    "common.savingDemo": "Saving…",
+    "common.demoOrderNote": "This saves a demo order only. No payment or game top-up takes place.",
+    "common.loginRequired": "Verify your Telegram account through the bot to save a demo order.",
+    "common.fieldsRequired": "Complete all game account fields to continue.",
+    "common.demoOrderError": "Could not save the demo order. Please try again.",
     "common.preview": "Preview order",
     "common.total": "Sample price",
     "common.done": "Preview only. No order was created and no payment was made.",
@@ -290,6 +341,19 @@ const featuredGames = document.querySelector("#featured-games");
 let catalog;
 let currentInitData = "";
 let miniappAccountRegistered = false;
+const GAME_ACCOUNT_FIELDS = {
+  "pubg-mobile": [{ name: "player_id", label: "common.playerId", hint: "field.hint.playerId", inputmode: "numeric", placeholder: "123456789", maxLength: 40 }],
+  "mobile-legends": [
+    { name: "user_id", label: "common.userId", hint: "field.hint.mlUserId", inputmode: "numeric", placeholder: "123456789", maxLength: 40 },
+    { name: "zone_id", label: "common.zoneId", hint: "field.hint.mlZoneId", inputmode: "numeric", placeholder: "1234", maxLength: 10 }
+  ],
+  "clash-of-clans": [{ name: "player_tag", label: "common.playerTag", hint: "field.hint.playerTag", placeholder: "#ABC123", maxLength: 40 }],
+  "telegram": [{ name: "username", label: "common.username", hint: "field.hint.telegramUsername", placeholder: "@sample", maxLength: 40 }],
+  "free-fire": [{ name: "player_id", label: "common.playerId", hint: "field.hint.playerId", inputmode: "numeric", placeholder: "123456789", maxLength: 40 }],
+  "roblox": [{ name: "username", label: "common.username", hint: "field.hint.robloxUsername", placeholder: "sample_username", maxLength: 40 }],
+  "brawl-stars": [{ name: "player_tag", label: "common.playerTag", hint: "field.hint.playerTag", placeholder: "#ABC123", maxLength: 40 }]
+};
+
 
 function applyTranslations() {
   document.querySelectorAll("[data-i18n]").forEach(element => {
@@ -301,12 +365,10 @@ function applyTranslations() {
   document.querySelector("#profile-name").textContent = t("profile.guest");
   document.querySelector("#game-label").textContent = t("common.game");
   document.querySelector("#package-label").textContent = t("common.package");
-  document.querySelector("#player-label").textContent = t("common.player");
   document.querySelector("#player-note").textContent = t("common.playerNote");
   document.querySelector("#preview-button").textContent = t("common.preview");
   gameSelect.setAttribute("aria-label", t("common.game"));
   packageSelect.setAttribute("aria-label", t("common.package"));
-  document.querySelector("#player-id").setAttribute("aria-label", t("common.player"));
 }
 
 function setActiveTab(name) {
@@ -329,6 +391,56 @@ document.querySelector("#language-button").addEventListener("click", () => {
   window.location.assign("/" + next + "/miniapp");
 });
 
+function renderPlayerFields(game) {
+  const container = document.querySelector("#player-fields");
+  const fields = GAME_ACCOUNT_FIELDS[game.slug] || [];
+  container.hidden = !game.packages.length;
+  container.replaceChildren(...fields.map(field => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "space-y-1";
+    const label = document.createElement("label");
+    label.className = "field-label";
+    label.htmlFor = "miniapp-field-" + field.name;
+    label.textContent = t(field.label);
+    const hint = document.createElement("p");
+    hint.className = "field-hint";
+    hint.id = "miniapp-field-hint-" + field.name;
+    hint.textContent = t(field.hint);
+    const input = document.createElement("input");
+    input.id = "miniapp-field-" + field.name;
+    input.className = "input";
+    input.name = field.name;
+    input.dataset.accountField = field.name;
+    input.required = true;
+    input.autocomplete = "off";
+    input.maxLength = field.maxLength;
+    input.placeholder = field.placeholder;
+    input.setAttribute("aria-label", t(field.label));
+    input.setAttribute("aria-describedby", hint.id);
+    if (field.inputmode) input.inputMode = field.inputmode;
+    wrapper.append(label, hint, input);
+    return wrapper;
+  }));
+}
+
+function collectAccountFields(useSampleValues = false) {
+  const inputs = [...document.querySelectorAll("#player-fields [data-account-field]")];
+  const account = {};
+  const display = [];
+  for (const input of inputs) {
+    const value = input.value.trim() || (useSampleValues ? input.placeholder : "");
+    account[input.dataset.accountField] = value;
+    display.push(input.name + ": " + value);
+  }
+  return { account, display, missing: inputs.find(input => !input.value.trim()) };
+}
+
+function updateDemoOrderButton() {
+  const game = catalog?.games.find(item => item.slug === gameSelect.value);
+  const button = document.querySelector("#save-demo-order-button");
+  if (button) button.disabled = !miniappAccountRegistered || !game || !game.packages.length;
+}
+
 function fillPackages() {
   const game = catalog?.games.find(item => item.slug === gameSelect.value);
   if (!game) return;
@@ -348,9 +460,8 @@ function fillPackages() {
   }
   packageSelect.disabled = !game.packages.length;
   document.querySelector("#preview-button").disabled = !game.packages.length;
-  const playerField = document.querySelector("#player-id").closest("div");
-  playerField.hidden = !game.packages.length;
-  document.querySelector("#player-id").disabled = !game.packages.length;
+  renderPlayerFields(game);
+  updateDemoOrderButton();
   result.classList.add("hidden");
 }
 
@@ -709,6 +820,7 @@ async function loadAccount() {
     }
 
     miniappAccountRegistered = true;
+    updateDemoOrderButton();
     const firstName = account.first_name || "player";
     title.textContent = firstName;
     profileName.textContent = firstName;
@@ -724,6 +836,7 @@ async function loadAccount() {
     profileStatus.textContent = t("account.error");
     showOrdersMessage("orders.errorTitle", "orders.errorText");
     miniappAccountRegistered = false;
+    updateDemoOrderButton();
     showSupportGuest();
   }
 }
@@ -734,7 +847,7 @@ function renderOrderPreview() {
   const pack = game?.packages.find(item => item.id === packageSelect.value);
   if (!game || !pack) return;
 
-  const player = document.querySelector("#player-id").value.trim() || "DEMO-PLAYER-123";
+  const fields = collectAccountFields(true);
   result.replaceChildren();
 
   const heading = document.createElement("h2");
@@ -743,7 +856,7 @@ function renderOrderPreview() {
 
   const details = document.createElement("p");
   details.className = "mb-2 text-sm text-muted";
-  details.textContent = game.name + " · " + pack.name + " · " + player;
+  details.textContent = game.name + " · " + pack.name + " · " + fields.display.join(" · ");
 
   const total = document.createElement("p");
   total.className = "mb-3 font-display text-lg font-bold";
@@ -757,12 +870,74 @@ function renderOrderPreview() {
   result.classList.remove("hidden");
 }
 
+async function saveDemoOrder() {
+  const status = document.querySelector("#demo-order-status");
+  const button = document.querySelector("#save-demo-order-button");
+  const game = catalog?.games.find(item => item.slug === gameSelect.value);
+  const pack = game?.packages.find(item => item.id === packageSelect.value);
+  if (!miniappAccountRegistered || !currentInitData) {
+    status.textContent = t("common.loginRequired");
+    return;
+  }
+  if (!game || !pack) return;
+  const fields = collectAccountFields(false);
+  if (fields.missing) {
+    status.textContent = t("common.fieldsRequired");
+    fields.missing.focus();
+    return;
+  }
+  button.disabled = true;
+  button.textContent = t("common.savingDemo");
+  status.textContent = "";
+  try {
+    const response = await fetch("/api/miniapp/demo/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "tma " + currentInitData },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify({
+        game: game.slug,
+        package_id: pack.id,
+        account: fields.account,
+        contact: { phone: null, email: null },
+        payment_method: "demo",
+        promo_code: null,
+        language
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || t("common.demoOrderError"));
+    status.textContent = data.message || t("common.demoOrderError");
+    result.replaceChildren();
+    const heading = document.createElement("h2");
+    heading.className = "font-display text-lg font-bold";
+    heading.textContent = t("common.order") + " " + data.order_number;
+    const total = document.createElement("p");
+    total.className = "mt-2 font-display text-lg font-extrabold";
+    total.textContent = money(data.total_uzs);
+    const note = document.createElement("p");
+    note.className = "mt-2 text-sm leading-6 text-muted";
+    note.textContent = data.message;
+    result.append(heading, total, note);
+    result.classList.remove("hidden");
+    await loadOrders(currentInitData);
+    setActiveTab("orders");
+  } catch (error) {
+    status.textContent = error.message || t("common.demoOrderError");
+  } finally {
+    button.textContent = t("common.saveDemo");
+    updateDemoOrderButton();
+  }
+}
+
+
 applyTranslations();
 document.querySelector("#orders-refresh").addEventListener("click", () => loadOrders(window.Telegram?.WebApp?.initData || ""));
 document.querySelector("#miniapp-support-refresh").addEventListener("click", () => loadSupport(currentInitData));
 document.querySelector("#miniapp-support-form").addEventListener("submit", submitSupportTicket);
 gameSelect.addEventListener("change", fillPackages);
 document.querySelector("#preview-button").addEventListener("click", renderOrderPreview);
+document.querySelector("#save-demo-order-button").addEventListener("click", saveDemoOrder);
 
 fetch("/static/data/demo-catalog.json")
   .then(response => {

@@ -96,3 +96,17 @@ def test_private_order_and_operator_apis_reject_anonymous_visitors():
         assert client.patch("/api/admin/catalog/packages/pubg-mobile/pubg-60", json={
             "price_uzs": 1000
         }).status_code == 401
+
+
+def test_demo_order_request_accepts_explicit_demo_payment_method():
+    from app.api.demo_orders import DemoOrderRequest
+
+    payload = DemoOrderRequest(
+        game="pubg-mobile",
+        package_id="pubg-60",
+        account={"player_id": "123456789"},
+        contact={"phone": None, "email": None},
+        payment_method="demo",
+        language="en",
+    )
+    assert payload.payment_method == "demo"

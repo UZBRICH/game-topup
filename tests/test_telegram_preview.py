@@ -145,3 +145,60 @@ def test_miniapp_support_ui_is_available_in_all_languages():
             assert page.status_code == 200
             assert 'id="miniapp-support-form"' in page.text
             assert 'id="miniapp-support-tickets"' in page.text
+
+
+def test_miniapp_demo_order_creation_requires_verified_telegram_account(monkeypatch):
+    from uuid import uuid4
+
+    from app.api import telegram_demo_orders
+    from app.api.telegram_account import require_miniapp_account
+
+    user_id = uuid4()
+
+    async def fake_create(payload, account):
+        assert account["user_id"] == user_id
+        assert account["phone_number"] == "+998901234567"
+        assert payload.game == "mobile-legends"
+        assert payload.account == {"user_id": "12345678", "zone_id": "1234"}
+        assert payload.payment_method == "demo"
+        return {
+            "order_number": "GT-DEMO123",
+            "status": "demo_created",
+            "total_uzs": 15000,
+            "payment_status": "not_processed",
+            "message": "Demo order saved. No payment was made.",
+            "demo": True,
+        }
+
+    monkeypatch.setattr(telegram_demo_orders, "create_demo_order", fake_create)
+    app.dependency_overrides[require_miniapp_account] = lambda: {
+        "user_id": user_id, "phone_number": "+998901234567"
+    }
+    try:
+        with TestClient(app) as client:
+            response = client.post("/api/miniapp/demo/orders", json={
+                "game": "mobile-legends",
+                "package_id": "ml-86",
+                "account": {"user_id": "12345678", "zone_id": "1234"},
+                "contact": {"phone": None, "email": None},
+                "payment_method": "demo",
+                "language": "en",
+            })
+        assert response.status_code == 201
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.json()["demo"] is True
+        assert response.json()["payment_status"] == "not_processed"
+    finally:
+        app.dependency_overrides.pop(require_miniapp_account, None)
+
+
+def test_miniapp_order_form_has_game_specific_fields_and_demo_only_action():
+    with TestClient(app) as client:
+        page = client.get("/en/miniapp")
+        script = client.get("/static/js/miniapp.js").text
+    assert page.status_code == 200
+    assert 'id="player-fields"' in page.text
+    assert 'id="save-demo-order-button"' in page.text
+    assert 'payment_method: "demo"' in script
+    assert "GAME_ACCOUNT_FIELDS" in script
+    assert "/api/miniapp/demo/orders" in script
