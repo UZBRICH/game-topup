@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     session_cookie_name: str = "game_topup_session"
     session_ttl_seconds: int = 86400
     cookie_secure: bool = False
-    allowed_hosts: list[str] = ["localhost", "127.0.0.1"]
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver"]
     log_level: str = "INFO"
     default_language: Literal["uz", "ru", "en"] = "uz"
     run_migrations_on_start: bool = False
