@@ -8,11 +8,12 @@ import time
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Header, HTTPException
-from sqlalchemy import select
+from sqlalchemy import desc, select
 
 from app.config import get_settings
 from app.database import SessionLocal
-from app.models.entities import User
+from app.models.entities import DemoOrder, User
+from app.services.orders.demo_timeline import load_demo_order_timelines
 from app.models.telegram_identity import TelegramIdentity
 
 router = APIRouter(prefix="/api/miniapp", tags=["telegram-account"])
@@ -45,8 +46,7 @@ def validate_init_data(init_data: str, bot_token: str, *, now: int | None = None
     return {"telegram_user_id": telegram_user_id, "first_name": str(telegram_user.get("first_name", ""))[:120], "username": str(telegram_user.get("username", ""))[:64]}
 
 
-@router.get("/account")
-async def miniapp_account(authorization: str = Header(default="")) -> dict:
+def _validated_telegram_identity(authorization: str) -> dict:
     configured_token = get_settings().bot_token
     token = configured_token.get_secret_value().strip() if configured_token else ""
     if not token:
@@ -54,9 +54,14 @@ async def miniapp_account(authorization: str = Header(default="")) -> dict:
     if not authorization.startswith("tma "):
         raise HTTPException(status_code=401, detail="Telegram Mini App authorization required")
     try:
-        identity = validate_init_data(authorization[4:], token)
+        return validate_init_data(authorization[4:], token)
     except (ValueError, TypeError):
         raise HTTPException(status_code=401, detail="Invalid or expired Telegram login") from None
+
+
+@router.get("/account")
+async def miniapp_account(authorization: str = Header(default="")) -> dict:
+    identity = _validated_telegram_identity(authorization)
 
     async with SessionLocal() as session:
         result = await session.execute(
@@ -90,4 +95,49 @@ async def miniapp_account(authorization: str = Header(default="")) -> dict:
                 "spendable": False,
                 "label": "Illustrative demo credit — not real money",
             },
+        }
+
+
+@router.get("/orders")
+async def miniapp_orders(authorization: str = Header(default="")) -> dict:
+    """Return only demo orders belonging to the verified Telegram account."""
+    identity = _validated_telegram_identity(authorization)
+
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(TelegramIdentity).where(
+                TelegramIdentity.telegram_user_id == identity["telegram_user_id"]
+            )
+        )
+        linked = result.scalar_one_or_none()
+        if linked is None or linked.phone_verified_at is None:
+            return {"registered": False, "orders": []}
+
+        user = await session.get(User, linked.user_id)
+        if user is None:
+            return {"registered": False, "orders": []}
+
+        result = await session.execute(
+            select(DemoOrder)
+            .where(DemoOrder.user_id == user.id)
+            .order_by(desc(DemoOrder.created_at))
+            .limit(50)
+        )
+        orders = result.scalars().all()
+        timelines = await load_demo_order_timelines(session, orders)
+        return {
+            "registered": True,
+            "orders": [
+                {
+                    "order_number": order.order_number,
+                    "game": order.game_name,
+                    "package": order.package_name,
+                    "total_uzs": order.total_uzs,
+                    "status": order.status,
+                    "created_at": order.created_at.isoformat(),
+                    "timeline": timelines.get(str(order.id), []),
+                    "demo": True,
+                }
+                for order in orders
+            ],
         }

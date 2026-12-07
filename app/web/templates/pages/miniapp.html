@@ -122,12 +122,14 @@
         <p class="eyebrow mb-2" data-i18n="orders.eyebrow">YOUR ACTIVITY</p>
         <h1 class="font-display text-2xl font-extrabold tracking-tight" data-i18n="orders.title">Orders</h1>
       </div>
-      <div class="empty-state">
+      <div id="orders-message" class="empty-state" aria-live="polite">
         <span class="empty-state-icon" aria-hidden="true">▤</span>
-        <h2 class="mt-4 font-bold" data-i18n="orders.emptyTitle">No orders yet</h2>
-        <p class="mt-2 text-sm leading-6 text-muted" data-i18n="orders.emptyText">Your demo order history will appear here when available.</p>
+        <h2 class="mt-4 font-bold" data-orders-message-title>No orders yet</h2>
+        <p class="mt-2 text-sm leading-6 text-muted" data-orders-message-body>Your demo order history will appear here when available.</p>
         <button type="button" data-tab-target="games" class="miniapp-secondary-button mt-5" data-i18n="orders.cta">Explore games</button>
       </div>
+      <div id="orders-list" class="hidden space-y-3" aria-live="polite"></div>
+      <button type="button" id="orders-refresh" class="miniapp-secondary-button mt-4 w-full" data-i18n="orders.refresh">Refresh orders</button>
     </section>
 
     <section id="profile-panel" data-tab-panel="profile" class="tab-panel" hidden>
