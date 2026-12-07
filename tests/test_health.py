@@ -16,3 +16,39 @@ def test_account_api_responses_are_not_cacheable():
     assert response.status_code == 200
     assert response.json() == {"authenticated": False}
     assert response.headers["cache-control"] == "private, no-store"
+
+
+def test_cross_origin_api_mutations_are_rejected_and_not_cacheable():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "https://attacker.example"},
+        )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Cross-origin API requests are not allowed"
+    assert response.headers["cache-control"] == "private, no-store"
+
+
+def test_same_origin_api_mutations_are_allowed():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "http://testserver"},
+        )
+    assert response.status_code == 200
+    assert response.json() == {"authenticated": False}
+
+
+def test_cross_site_fetch_metadata_is_rejected_without_origin():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={"Sec-Fetch-Site": "cross-site"},
+        )
+    assert response.status_code == 403
+
+
+def test_non_browser_api_clients_without_origin_remain_supported():
+    with TestClient(app) as client:
+        response = client.post("/api/auth/logout")
+    assert response.status_code == 200
