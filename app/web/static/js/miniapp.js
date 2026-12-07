@@ -60,6 +60,32 @@ const translations = {
     "profile.language": "Til",
     "profile.theme": "Ko‘rinish",
     "profile.demo": "Demo rejimi yoqilgan. Haqiqiy to‘lovlar va o‘yin to‘ldirishlari mavjud emas.",
+    "support.title": "Mijozlarni qo‘llab-quvvatlash",
+    "support.lead": "Do‘kon jamoasiga xabar yuboring va javoblarni shu yerda kuzating.",
+    "support.connectTitle": "Tasdiqlangan Telegram akkauntingizni ulang",
+    "support.connectText": "Yordam xizmatiga yozish uchun bot orqali telefon raqamingizni tasdiqlang.",
+    "support.subject": "Mavzu",
+    "support.order": "Buyurtma raqami (ixtiyoriy)",
+    "support.message": "Xabar",
+    "support.send": "Xabar yuborish",
+    "support.sending": "Yuborilmoqda…",
+    "support.sent": "Xabaringiz yuborildi.",
+    "support.sendError": "Xabarni yuborib bo‘lmadi. Qayta urinib ko‘ring.",
+    "support.loadError": "Murojaatlarni yuklab bo‘lmadi.",
+    "support.tickets": "Murojaatlaringiz",
+    "support.refresh": "Yangilash",
+    "support.emptyTitle": "Hozircha murojaatlar yo‘q",
+    "support.emptyText": "Yuqorida murojaat yarating, jamoa javobi shu yerda ko‘rinadi.",
+    "support.loading": "Murojaatlar yuklanmoqda…",
+    "support.customer": "Siz",
+    "support.operator": "Do‘kon jamoasi",
+    "support.reply": "Javob yozish",
+    "support.replyPlaceholder": "Xabaringiz…",
+    "support.replySent": "Javob yuborildi.",
+    "support.status.open": "Ochiq",
+    "support.status.in_progress": "Jarayonda",
+    "support.status.waiting_customer": "Sizning javobingiz kutilmoqda",
+    "support.status.closed": "Yopilgan",
     "nav.home": "Bosh sahifa",
     "nav.games": "O‘yinlar",
     "nav.orders": "Buyurtmalar",
@@ -127,6 +153,32 @@ const translations = {
     "profile.language": "Язык",
     "profile.theme": "Оформление",
     "profile.demo": "Включён демо-режим. Реальные платежи и пополнения недоступны.",
+    "support.title": "Служба поддержки",
+    "support.lead": "Напишите команде магазина и следите за ответами здесь.",
+    "support.connectTitle": "Подключите подтверждённый аккаунт Telegram",
+    "support.connectText": "Подтвердите телефон через бота, чтобы обратиться в поддержку.",
+    "support.subject": "Тема",
+    "support.order": "Номер заказа (необязательно)",
+    "support.message": "Сообщение",
+    "support.send": "Отправить сообщение",
+    "support.sending": "Отправка…",
+    "support.sent": "Ваше сообщение отправлено.",
+    "support.sendError": "Не удалось отправить сообщение. Попробуйте ещё раз.",
+    "support.loadError": "Не удалось загрузить обращения.",
+    "support.tickets": "Ваши обращения",
+    "support.refresh": "Обновить",
+    "support.emptyTitle": "Обращений пока нет",
+    "support.emptyText": "Создайте обращение выше — ответ команды появится здесь.",
+    "support.loading": "Загружаем обращения…",
+    "support.customer": "Вы",
+    "support.operator": "Команда магазина",
+    "support.reply": "Ответить",
+    "support.replyPlaceholder": "Ваше сообщение…",
+    "support.replySent": "Ответ отправлен.",
+    "support.status.open": "Открыто",
+    "support.status.in_progress": "В работе",
+    "support.status.waiting_customer": "Ожидается ваш ответ",
+    "support.status.closed": "Закрыто",
     "nav.home": "Главная",
     "nav.games": "Игры",
     "nav.orders": "Заказы",
@@ -194,6 +246,32 @@ const translations = {
     "profile.language": "Language",
     "profile.theme": "Appearance",
     "profile.demo": "Demo mode is enabled. No real payments or top-ups are available.",
+    "support.title": "Customer support",
+    "support.lead": "Message the store team and follow their replies here.",
+    "support.connectTitle": "Connect your verified Telegram account",
+    "support.connectText": "Verify your phone through the bot to contact support.",
+    "support.subject": "Subject",
+    "support.order": "Order number (optional)",
+    "support.message": "Message",
+    "support.send": "Send message",
+    "support.sending": "Sending…",
+    "support.sent": "Your message was sent.",
+    "support.sendError": "Could not send your message. Please try again.",
+    "support.loadError": "Could not load support requests.",
+    "support.tickets": "Your support requests",
+    "support.refresh": "Refresh",
+    "support.emptyTitle": "No support requests yet",
+    "support.emptyText": "Create a request above and the team will reply here.",
+    "support.loading": "Loading support requests…",
+    "support.customer": "You",
+    "support.operator": "Store team",
+    "support.reply": "Reply",
+    "support.replyPlaceholder": "Your message…",
+    "support.replySent": "Your reply was sent.",
+    "support.status.open": "Open",
+    "support.status.in_progress": "In progress",
+    "support.status.waiting_customer": "Waiting for your reply",
+    "support.status.closed": "Closed",
     "nav.home": "Home",
     "nav.games": "Games",
     "nav.orders": "Orders",
@@ -210,6 +288,8 @@ const packageSelect = document.querySelector("#package-select");
 const result = document.querySelector("#preview-result");
 const featuredGames = document.querySelector("#featured-games");
 let catalog;
+let currentInitData = "";
+let miniappAccountRegistered = false;
 
 function applyTranslations() {
   document.querySelectorAll("[data-i18n]").forEach(element => {
@@ -323,6 +403,159 @@ function renderFeaturedGames() {
     });
     return button;
   }));
+}
+
+function supportText(key) {
+  return t("support." + key);
+}
+
+function showSupportGuest() {
+  document.querySelector("#support-guest-state").classList.remove("hidden");
+  document.querySelector("#support-member-state").classList.add("hidden");
+}
+
+function renderSupportTickets(tickets) {
+  const list = document.querySelector("#miniapp-support-tickets");
+  const empty = document.querySelector("#miniapp-support-empty");
+  list.replaceChildren();
+  empty.classList.toggle("hidden", tickets.length > 0);
+  for (const ticket of tickets) {
+    const card = document.createElement("article");
+    card.className = "account-card space-y-3";
+    const heading = document.createElement("div");
+    heading.className = "flex flex-wrap items-center justify-between gap-2";
+    const subject = document.createElement("strong");
+    subject.className = "font-bold";
+    subject.textContent = ticket.subject;
+    const status = document.createElement("span");
+    status.className = "demo-pill";
+    status.textContent = t("support.status." + ticket.status);
+    heading.append(subject, status);
+    card.append(heading);
+    for (const message of ticket.messages || []) {
+      const bubble = document.createElement("div");
+      bubble.className = "rounded-xl bg-paper p-3 space-y-1";
+      const author = document.createElement("p");
+      author.className = "text-xs font-bold text-muted";
+      author.textContent = message.role === "operator" ? t("support.operator") : t("support.customer");
+      const body = document.createElement("p");
+      body.className = "whitespace-pre-wrap text-sm";
+      body.textContent = message.message;
+      const time = document.createElement("time");
+      time.className = "text-xs text-muted";
+      time.textContent = formatOrderDate(message.created_at);
+      time.dateTime = message.created_at || "";
+      bubble.append(author, body, time);
+      card.append(bubble);
+    }
+    if (ticket.status !== "closed") {
+      const form = document.createElement("form");
+      form.className = "space-y-2 border-t border-line/70 pt-3";
+      const reply = document.createElement("textarea");
+      reply.className = "input min-h-20";
+      reply.required = true;
+      reply.maxLength = 3000;
+      reply.placeholder = t("support.replyPlaceholder");
+      reply.setAttribute("aria-label", t("support.reply"));
+      const send = document.createElement("button");
+      send.type = "submit";
+      send.className = "miniapp-secondary-button w-full";
+      send.textContent = t("support.reply");
+      form.append(reply, send);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!reply.value.trim()) return;
+        send.disabled = true;
+        try {
+          const response = await fetch("/api/miniapp/support/tickets/" + encodeURIComponent(ticket.id) + "/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "tma " + currentInitData },
+            credentials: "same-origin",
+            cache: "no-store",
+            body: JSON.stringify({ message: reply.value.trim() })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.detail || t("support.sendError"));
+          document.querySelector("#miniapp-support-status").textContent = t("support.replySent");
+          await loadSupport(currentInitData);
+        } catch (error) {
+          document.querySelector("#miniapp-support-status").textContent = error.message || t("support.sendError");
+          send.disabled = false;
+        }
+      });
+      card.append(form);
+    }
+    list.append(card);
+  }
+}
+
+async function loadSupport(initData) {
+  const member = document.querySelector("#support-member-state");
+  const guest = document.querySelector("#support-guest-state");
+  const list = document.querySelector("#miniapp-support-tickets");
+  const empty = document.querySelector("#miniapp-support-empty");
+  const refresh = document.querySelector("#miniapp-support-refresh");
+  if (!initData || !miniappAccountRegistered) {
+    showSupportGuest();
+    return;
+  }
+  guest.classList.add("hidden");
+  member.classList.remove("hidden");
+  list.replaceChildren();
+  empty.classList.add("hidden");
+  const status = document.querySelector("#miniapp-support-status");
+  status.textContent = t("support.loading");
+  if (refresh) refresh.disabled = true;
+  try {
+    const response = await fetch("/api/miniapp/support/tickets", {
+      headers: { Authorization: "tma " + initData },
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || t("support.loadError"));
+    renderSupportTickets(Array.isArray(data.tickets) ? data.tickets : []);
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = error.message || t("support.loadError");
+  } finally {
+    if (refresh) refresh.disabled = false;
+  }
+}
+
+async function submitSupportTicket(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.querySelector("#miniapp-support-status");
+  const submit = document.querySelector("#miniapp-support-submit");
+  const subject = document.querySelector("#miniapp-support-subject").value.trim();
+  const message = document.querySelector("#miniapp-support-message").value.trim();
+  const orderNumber = document.querySelector("#miniapp-support-order").value.trim();
+  if (subject.length < 3 || message.length < 10) {
+    status.textContent = t("support.sendError");
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = t("support.sending");
+  try {
+    const response = await fetch("/api/miniapp/support/tickets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "tma " + currentInitData },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify({ subject, message, order_number: orderNumber || null })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || t("support.sendError"));
+    form.reset();
+    status.textContent = t("support.sent");
+    await loadSupport(currentInitData);
+  } catch (error) {
+    status.textContent = error.message || t("support.sendError");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = t("support.send");
+  }
 }
 
 function showOrdersMessage(titleKey, bodyKey) {
@@ -443,6 +676,8 @@ async function loadAccount() {
   status.textContent = t("account.checking");
 
   const initData = window.Telegram?.WebApp?.initData || "";
+  currentInitData = initData;
+  miniappAccountRegistered = false;
   if (!initData) {
     status.textContent = t("account.open");
     help.textContent = t("account.register");
@@ -473,6 +708,7 @@ async function loadAccount() {
       return;
     }
 
+    miniappAccountRegistered = true;
     const firstName = account.first_name || "player";
     title.textContent = firstName;
     profileName.textContent = firstName;
@@ -482,10 +718,13 @@ async function loadAccount() {
     wallet.classList.remove("hidden");
     help.textContent = account.demo_wallet.label;
     await loadOrders(initData);
+    await loadSupport(initData);
   } catch {
     status.textContent = t("account.error");
     profileStatus.textContent = t("account.error");
     showOrdersMessage("orders.errorTitle", "orders.errorText");
+    miniappAccountRegistered = false;
+    showSupportGuest();
   }
 }
 
@@ -520,6 +759,8 @@ function renderOrderPreview() {
 
 applyTranslations();
 document.querySelector("#orders-refresh").addEventListener("click", () => loadOrders(window.Telegram?.WebApp?.initData || ""));
+document.querySelector("#miniapp-support-refresh").addEventListener("click", () => loadSupport(currentInitData));
+document.querySelector("#miniapp-support-form").addEventListener("submit", submitSupportTicket);
 gameSelect.addEventListener("change", fillPackages);
 document.querySelector("#preview-button").addEventListener("click", renderOrderPreview);
 

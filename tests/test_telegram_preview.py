@@ -92,3 +92,56 @@ def test_telegram_mini_app_exposes_private_order_history_controls():
     assert "/api/miniapp/orders" in script
     assert "renderMiniappOrder" in script
     assert "textContent" in script
+
+
+def test_miniapp_support_routes_reuse_verified_account_ticket_workflows(monkeypatch):
+    from uuid import uuid4
+
+    from app.api import telegram_support
+    from app.api.telegram_account import require_miniapp_account
+
+    user_id = uuid4()
+
+    async def fake_list(account):
+        assert account["user_id"] == user_id
+        return {"tickets": []}
+
+    async def fake_create(payload, account):
+        assert account["user_id"] == user_id
+        assert payload.subject == "Need help"
+        return {"id": "ticket-1", "status": "open"}
+
+    async def fake_reply(ticket_id, payload, account):
+        assert account["user_id"] == user_id
+        assert str(ticket_id) == "00000000-0000-0000-0000-000000000001"
+        return {"id": str(ticket_id), "status": "open"}
+
+    monkeypatch.setattr(telegram_support, "my_support_tickets", fake_list)
+    monkeypatch.setattr(telegram_support, "create_support_ticket", fake_create)
+    monkeypatch.setattr(telegram_support, "reply_to_own_ticket", fake_reply)
+    app.dependency_overrides[require_miniapp_account] = lambda: {"user_id": user_id}
+    try:
+        with TestClient(app) as client:
+            listed = client.get("/api/miniapp/support/tickets")
+            created = client.post("/api/miniapp/support/tickets", json={
+                "subject": "Need help", "message": "Please help with my order."
+            })
+            replied = client.post(
+                "/api/miniapp/support/tickets/00000000-0000-0000-0000-000000000001/messages",
+                json={"message": "Any update?"},
+            )
+        assert listed.status_code == 200 and listed.json() == {"tickets": []}
+        assert listed.headers["cache-control"] == "private, no-store"
+        assert created.status_code == 201 and created.json()["status"] == "open"
+        assert replied.status_code == 201 and replied.json()["status"] == "open"
+    finally:
+        app.dependency_overrides.pop(require_miniapp_account, None)
+
+
+def test_miniapp_support_ui_is_available_in_all_languages():
+    with TestClient(app) as client:
+        for language in ("uz", "ru", "en"):
+            page = client.get(f"/{language}/miniapp")
+            assert page.status_code == 200
+            assert 'id="miniapp-support-form"' in page.text
+            assert 'id="miniapp-support-tickets"' in page.text
