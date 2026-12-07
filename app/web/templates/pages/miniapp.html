@@ -108,11 +108,15 @@
           <select id="package-select" class="input"></select>
         </div>
         <div>
-          <label class="field-label" for="player-id" id="player-label"></label>
-          <p id="player-note" class="field-hint"></p>
-          <input id="player-id" autocomplete="off" maxlength="40" class="input" placeholder="DEMO-PLAYER-123">
+          <p id="player-note" class="field-hint mb-3"></p>
+          <div id="player-fields" class="space-y-3"></div>
         </div>
-        <button id="preview-button" type="button" class="miniapp-primary-button w-full"></button>
+        <div class="space-y-3">
+          <button id="preview-button" type="button" class="miniapp-secondary-button w-full"></button>
+          <button id="save-demo-order-button" type="button" class="miniapp-primary-button w-full" data-i18n="common.saveDemo">Save demo order</button>
+          <p id="demo-order-note" class="text-xs leading-5 text-muted" data-i18n="common.demoOrderNote">This saves a demo order only. No payment or top-up happens.</p>
+          <p id="demo-order-status" class="text-sm text-muted" role="status" aria-live="polite"></p>
+        </div>
       </section>
       <section id="preview-result" class="preview-card mt-4 hidden" aria-live="polite"></section>
     </section>
