@@ -35,7 +35,23 @@ const translations = {
     "orders.eyebrow": "FAOLIYATINGIZ",
     "orders.title": "Buyurtmalar",
     "orders.emptyTitle": "Hozircha buyurtmalar yo‘q",
-    "orders.emptyText": "Demo buyurtmalaringiz tarixi mavjud bo‘lganda shu yerda ko‘rinadi.",
+    "orders.emptyText": "Sayt orqali rasmiylashtirilgan demo buyurtmalaringiz shu yerda ko‘rinadi.",
+    "orders.loadingTitle": "Buyurtmalar yuklanmoqda",
+    "orders.loadingText": "Shaxsiy buyurtmalar tarixi tekshirilmoqda…",
+    "orders.connectTitle": "Telegram akkauntingizni ulang",
+    "orders.connectText": "Buyurtmalarni ko‘rish uchun bot orqali telefon raqamingizni tasdiqlang.",
+    "orders.errorTitle": "Buyurtmalarni yuklab bo‘lmadi",
+    "orders.errorText": "Internetni tekshiring va qayta urinib ko‘ring.",
+    "orders.refresh": "Buyurtmalarni yangilash",
+    "orders.number": "Buyurtma",
+    "orders.created": "Yaratilgan",
+    "orders.timeline": "Buyurtma tarixi",
+    "orders.event.created": "Buyurtma yaratildi",
+    "orders.event.changed": "Holat o‘zgartirildi",
+    "orders.status.demo_created": "Yangi",
+    "orders.status.demo_reviewing": "Ko‘rib chiqilmoqda",
+    "orders.status.demo_completed": "Yakunlangan",
+    "orders.status.demo_cancelled": "Bekor qilingan",
     "orders.cta": "O‘yinlarni ko‘rish",
     "profile.eyebrow": "O‘YINCHI SOZLAMALARI",
     "profile.title": "Profil",
@@ -86,7 +102,23 @@ const translations = {
     "orders.eyebrow": "ВАША АКТИВНОСТЬ",
     "orders.title": "Заказы",
     "orders.emptyTitle": "Заказов пока нет",
-    "orders.emptyText": "История ваших демо-заказов появится здесь, когда станет доступна.",
+    "orders.emptyText": "Здесь отображаются демо-заказы, оформленные на сайте.",
+    "orders.loadingTitle": "Загружаем заказы",
+    "orders.loadingText": "Проверяем вашу личную историю заказов…",
+    "orders.connectTitle": "Подключите аккаунт Telegram",
+    "orders.connectText": "Подтвердите номер телефона через бота, чтобы видеть свои заказы.",
+    "orders.errorTitle": "Не удалось загрузить заказы",
+    "orders.errorText": "Проверьте подключение к интернету и попробуйте снова.",
+    "orders.refresh": "Обновить заказы",
+    "orders.number": "Заказ",
+    "orders.created": "Создан",
+    "orders.timeline": "История заказа",
+    "orders.event.created": "Заказ создан",
+    "orders.event.changed": "Статус изменён",
+    "orders.status.demo_created": "Новый",
+    "orders.status.demo_reviewing": "На рассмотрении",
+    "orders.status.demo_completed": "Завершён",
+    "orders.status.demo_cancelled": "Отменён",
     "orders.cta": "Выбрать игру",
     "profile.eyebrow": "НАСТРОЙКИ ИГРОКА",
     "profile.title": "Профиль",
@@ -137,7 +169,23 @@ const translations = {
     "orders.eyebrow": "YOUR ACTIVITY",
     "orders.title": "Orders",
     "orders.emptyTitle": "No orders yet",
-    "orders.emptyText": "Your demo order history will appear here when available.",
+    "orders.emptyText": "Demo orders placed through the website will appear here.",
+    "orders.loadingTitle": "Loading your orders",
+    "orders.loadingText": "Checking your private order history…",
+    "orders.connectTitle": "Connect your Telegram account",
+    "orders.connectText": "Verify your phone number through the bot to view your orders.",
+    "orders.errorTitle": "Could not load orders",
+    "orders.errorText": "Check your connection and try again.",
+    "orders.refresh": "Refresh orders",
+    "orders.number": "Order",
+    "orders.created": "Created",
+    "orders.timeline": "Order activity",
+    "orders.event.created": "Order created",
+    "orders.event.changed": "Status changed",
+    "orders.status.demo_created": "New",
+    "orders.status.demo_reviewing": "Under review",
+    "orders.status.demo_completed": "Completed",
+    "orders.status.demo_cancelled": "Cancelled",
     "orders.cta": "Explore games",
     "profile.eyebrow": "PLAYER SETTINGS",
     "profile.title": "Profile",
@@ -277,6 +325,114 @@ function renderFeaturedGames() {
   }));
 }
 
+function showOrdersMessage(titleKey, bodyKey) {
+  const message = document.querySelector("#orders-message");
+  const list = document.querySelector("#orders-list");
+  message.hidden = false;
+  list.hidden = true;
+  document.querySelector("[data-orders-message-title]").textContent = t(titleKey);
+  document.querySelector("[data-orders-message-body]").textContent = t(bodyKey);
+}
+
+function formatOrderDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(language === "en" ? "en-US" : language === "ru" ? "ru-RU" : "uz-UZ", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
+}
+
+function renderMiniappOrder(order) {
+  const card = document.createElement("article");
+  card.className = "account-card space-y-3";
+  const header = document.createElement("div");
+  header.className = "flex flex-wrap items-center justify-between gap-2";
+  const number = document.createElement("strong");
+  number.className = "text-sm font-extrabold";
+  number.textContent = t("orders.number") + " " + order.order_number;
+  const status = document.createElement("span");
+  status.className = "demo-pill";
+  status.textContent = t("orders.status." + order.status);
+  header.append(number, status);
+  const product = document.createElement("p");
+  product.className = "font-bold";
+  product.textContent = order.game + " · " + order.package;
+  const total = document.createElement("p");
+  total.className = "font-display text-lg font-extrabold";
+  total.textContent = money(order.total_uzs);
+  const created = document.createElement("p");
+  created.className = "text-xs text-muted";
+  created.textContent = t("orders.created") + ": " + formatOrderDate(order.created_at);
+  card.append(header, product, total, created);
+
+  if (Array.isArray(order.timeline) && order.timeline.length) {
+    const details = document.createElement("details");
+    details.className = "border-t border-line/70 pt-3";
+    const summary = document.createElement("summary");
+    summary.className = "cursor-pointer text-sm font-semibold";
+    summary.textContent = t("orders.timeline");
+    const list = document.createElement("ol");
+    list.className = "mt-3 space-y-2 border-l border-line pl-4";
+    for (const event of order.timeline) {
+      const item = document.createElement("li");
+      item.className = "space-y-1";
+      const label = document.createElement("p");
+      label.className = "text-sm font-semibold";
+      label.textContent = t(event.type === "created" ? "orders.event.created" : "orders.event.changed");
+      const eventStatus = document.createElement("p");
+      eventStatus.className = "text-xs text-muted";
+      eventStatus.textContent = t("orders.status." + (event.to_status || ""));
+      const time = document.createElement("time");
+      time.className = "text-xs text-muted";
+      time.textContent = formatOrderDate(event.at);
+      time.dateTime = event.at || "";
+      item.append(label, eventStatus, time);
+      list.append(item);
+    }
+    details.append(summary, list);
+    card.append(details);
+  }
+  return card;
+}
+
+async function loadOrders(initData) {
+  const refresh = document.querySelector("#orders-refresh");
+  refresh.disabled = true;
+  showOrdersMessage("orders.loadingTitle", "orders.loadingText");
+  if (!initData) {
+    showOrdersMessage("orders.connectTitle", "orders.connectText");
+    refresh.disabled = false;
+    return;
+  }
+  try {
+    const response = await fetch("/api/miniapp/orders", {
+      headers: { Authorization: "tma " + initData },
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Order history unavailable");
+    const data = await response.json();
+    if (!data.registered) {
+      showOrdersMessage("orders.connectTitle", "orders.connectText");
+      return;
+    }
+    const list = document.querySelector("#orders-list");
+    const message = document.querySelector("#orders-message");
+    if (!Array.isArray(data.orders) || !data.orders.length) {
+      showOrdersMessage("orders.emptyTitle", "orders.emptyText");
+      return;
+    }
+    list.replaceChildren(...data.orders.map(renderMiniappOrder));
+    message.hidden = true;
+    list.hidden = false;
+  } catch {
+    showOrdersMessage("orders.errorTitle", "orders.errorText");
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
 async function loadAccount() {
   const status = document.querySelector("#account-status");
   const wallet = document.querySelector("#wallet-panel");
@@ -290,6 +446,7 @@ async function loadAccount() {
   if (!initData) {
     status.textContent = t("account.open");
     help.textContent = t("account.register");
+    showOrdersMessage("orders.connectTitle", "orders.connectText");
     return;
   }
 
@@ -302,6 +459,7 @@ async function loadAccount() {
     if (response.status === 401) {
       status.textContent = t("account.error");
       profileStatus.textContent = t("account.error");
+      showOrdersMessage("orders.errorTitle", "orders.errorText");
       return;
     }
     if (!response.ok) throw new Error("Account verification unavailable");
@@ -311,6 +469,7 @@ async function loadAccount() {
       status.textContent = t("account.unregistered");
       help.textContent = account.message || t("account.register");
       profileStatus.textContent = t("account.unregistered");
+      showOrdersMessage("orders.connectTitle", "orders.connectText");
       return;
     }
 
@@ -322,9 +481,11 @@ async function loadAccount() {
     document.querySelector("#wallet-balance").textContent = money(account.demo_wallet.balance_uzs);
     wallet.classList.remove("hidden");
     help.textContent = account.demo_wallet.label;
+    await loadOrders(initData);
   } catch {
     status.textContent = t("account.error");
     profileStatus.textContent = t("account.error");
+    showOrdersMessage("orders.errorTitle", "orders.errorText");
   }
 }
 
@@ -358,6 +519,7 @@ function renderOrderPreview() {
 }
 
 applyTranslations();
+document.querySelector("#orders-refresh").addEventListener("click", () => loadOrders(window.Telegram?.WebApp?.initData || ""));
 gameSelect.addEventListener("change", fillPackages);
 document.querySelector("#preview-button").addEventListener("click", renderOrderPreview);
 
