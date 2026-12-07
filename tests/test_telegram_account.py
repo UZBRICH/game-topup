@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import time
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from uuid import uuid4
@@ -95,7 +96,7 @@ def test_miniapp_orders_are_scoped_to_the_verified_telegram_account(monkeypatch)
     telegram_user_id = 123456
     user_id = uuid4()
     order_id = uuid4()
-    now = 1_700_000_010
+    now = int(time.time())
     linked = SimpleNamespace(
         telegram_user_id=telegram_user_id,
         user_id=user_id,

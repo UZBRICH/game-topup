@@ -80,3 +80,15 @@ def test_webhook_rejects_incorrect_secret_when_configured():
             app.state.telegram_bot = None
             app.state.telegram_dispatcher = None
             app.state.telegram_webhook_secret = None
+
+
+def test_telegram_mini_app_exposes_private_order_history_controls():
+    with TestClient(app) as client:
+        page = client.get("/uz/miniapp")
+        script = client.get("/static/js/miniapp.js").text
+    assert page.status_code == 200
+    assert 'id="orders-list"' in page.text
+    assert 'id="orders-refresh"' in page.text
+    assert "/api/miniapp/orders" in script
+    assert "renderMiniappOrder" in script
+    assert "textContent" in script

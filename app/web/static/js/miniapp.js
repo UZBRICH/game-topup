@@ -459,6 +459,7 @@ async function loadAccount() {
     if (response.status === 401) {
       status.textContent = t("account.error");
       profileStatus.textContent = t("account.error");
+      showOrdersMessage("orders.errorTitle", "orders.errorText");
       return;
     }
     if (!response.ok) throw new Error("Account verification unavailable");

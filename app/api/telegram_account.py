@@ -13,8 +13,8 @@ from sqlalchemy import desc, select
 from app.config import get_settings
 from app.database import SessionLocal
 from app.models.entities import DemoOrder, User
-from app.services.orders.demo_timeline import load_demo_order_timelines
 from app.models.telegram_identity import TelegramIdentity
+from app.services.orders.demo_timeline import load_demo_order_timelines
 
 router = APIRouter(prefix="/api/miniapp", tags=["telegram-account"])
 
