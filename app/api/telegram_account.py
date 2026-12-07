@@ -7,7 +7,7 @@ import json
 import time
 from urllib.parse import parse_qsl
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Response
 from sqlalchemy import desc, select
 
 from app.config import get_settings
@@ -60,7 +60,8 @@ def _validated_telegram_identity(authorization: str) -> dict:
 
 
 @router.get("/account")
-async def miniapp_account(authorization: str = Header(default="")) -> dict:
+async def miniapp_account(response: Response, authorization: str = Header(default="")) -> dict:
+    response.headers["Cache-Control"] = "private, no-store"
     identity = _validated_telegram_identity(authorization)
 
     async with SessionLocal() as session:
@@ -99,8 +100,9 @@ async def miniapp_account(authorization: str = Header(default="")) -> dict:
 
 
 @router.get("/orders")
-async def miniapp_orders(authorization: str = Header(default="")) -> dict:
+async def miniapp_orders(response: Response, authorization: str = Header(default="")) -> dict:
     """Return only demo orders belonging to the verified Telegram account."""
+    response.headers["Cache-Control"] = "private, no-store"
     identity = _validated_telegram_identity(authorization)
 
     async with SessionLocal() as session:

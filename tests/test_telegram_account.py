@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 import pytest
 from pydantic import SecretStr
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 
 from app.models.entities import AdminLog, DemoOrder
 from app.models.telegram_identity import TelegramIdentity
@@ -162,8 +162,10 @@ def test_miniapp_orders_are_scoped_to_the_verified_telegram_account(monkeypatch)
     monkeypatch.setattr(telegram_account, "SessionLocal", FakeSessionContext)
 
     raw = make_init_data(token, telegram_user_id, now)
-    response = asyncio.run(telegram_account.miniapp_orders("tma " + raw))
+    response_headers = Response()
+    response = asyncio.run(telegram_account.miniapp_orders(response_headers, "tma " + raw))
 
+    assert response_headers.headers["cache-control"] == "private, no-store"
     assert response["registered"] is True
     assert len(response["orders"]) == 1
     saved = response["orders"][0]
@@ -182,5 +184,5 @@ def test_miniapp_orders_rejects_missing_telegram_authorization(monkeypatch):
         lambda: SimpleNamespace(bot_token=SecretStr("123:demo-token")),
     )
     with pytest.raises(HTTPException) as error:
-        asyncio.run(telegram_account.miniapp_orders(""))
+        asyncio.run(telegram_account.miniapp_orders(Response(), ""))
     assert error.value.status_code == 401
