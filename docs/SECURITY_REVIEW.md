@@ -14,6 +14,7 @@ Review scope: the current preview storefront, Telegram login, private order hist
 - Telegram website sign-in challenges expire, are single-use, and limit incorrect code attempts.
 - Telegram Mini App identity is accepted only after validating Telegram-signed initData.
 - The webhook checks Telegram's configured secret token before processing updates.
+- Browser-originated API mutations reject mismatched Origin hosts/schemes and cross-site Fetch Metadata requests. API responses use Cache-Control: private, no-store.
 - Operator actions for order status, support replies/status, and demo price changes are written to the immutable admin audit log.
 - The storefront sends a restrictive Content Security Policy and standard security headers.
 - Dynamic customer and operator content is rendered with DOM text nodes rather than HTML string injection.
@@ -21,7 +22,7 @@ Review scope: the current preview storefront, Telegram login, private order hist
 ## Items to verify before production
 
 1. **Cookie configuration:** set secure cookies in production, use HTTPS only, and verify HttpOnly, Secure, and an appropriate SameSite policy on every authentication cookie.
-2. **CSRF review:** test every authenticated state-changing route from a hostile origin. Keep payment and account-changing endpoints protected with an explicit CSRF strategy if cookie authentication is used.
+2. **CSRF verification:** exercise every cookie-authenticated mutation from a hostile origin, including a sibling subdomain and requests with missing Origin headers. The current middleware permits non-browser clients that omit both Origin and Fetch Metadata; add an explicit CSRF token if a supported browser flow cannot reliably send these headers.
 3. **Session revocation:** the signed session is stateless; a copied token can remain valid until expiry. Decide whether production needs server-side revocation or shorter session lifetimes.
 4. **Rate limiting:** current limits cover Telegram login and support activity. Add Redis-backed limits for any new public order, promo, or payment endpoints before exposing them.
 5. **Host and proxy configuration:** set trusted hosts and configure forwarded headers only for trusted Render proxies. Do not trust arbitrary client-supplied forwarding headers.
