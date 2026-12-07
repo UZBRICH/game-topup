@@ -7,10 +7,12 @@ Click/Payme payments, debit a wallet, contact a supplier, or perform a real top-
 from __future__ import annotations
 
 import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, or_, select
 
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
@@ -122,6 +124,35 @@ async def create_demo_order(
     )
 
     async with SessionLocal() as session:
+        cutoff = datetime.now(timezone.utc) - timedelta(minutes=15)
+        if signed_in_account:
+            recent_filters = [
+                DemoOrder.user_id == signed_in_account["user_id"],
+                DemoOrder.created_at >= cutoff,
+            ]
+            order_limit = 5
+        else:
+            contact_filters = []
+            if phone:
+                contact_filters.append(DemoOrder.contact_phone == phone)
+            if email:
+                contact_filters.append(DemoOrder.contact_email == email)
+            recent_filters = [
+                DemoOrder.user_id.is_(None),
+                DemoOrder.created_at >= cutoff,
+                or_(*contact_filters),
+            ]
+            order_limit = 3
+
+        recent_count = await session.scalar(
+            select(func.count(DemoOrder.id)).where(*recent_filters)
+        ) or 0
+        if recent_count >= order_limit:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many demo orders. Please wait before trying again.",
+            )
+
         session.add(order)
         await session.commit()
         await session.refresh(order)
