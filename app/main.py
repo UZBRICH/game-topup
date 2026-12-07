@@ -52,7 +52,7 @@ async def lifespan(application: FastAPI):
 
     settings = get_settings()
     if settings.run_migrations_on_start:
-        logger.info("Applying database migrations before serving requests.")
+        logger.info("Applying pending database migrations before serving requests.")
         try:
             await asyncio.to_thread(run_database_migrations)
         except Exception:
@@ -118,7 +118,9 @@ install_error_handlers(app)
 
 def _is_same_origin_mutation(request: Request) -> bool:
     """Reject browser mutations initiated by a different origin."""
-    if request.headers.get("sec-fetch-site", "").lower() == "cross-site":
+    fetch_site = request.headers.get("sec-fetch-site", "").lower()
+    if fetch_site and fetch_site not in {"same-origin", "none"}:
+        # "same-site" is not sufficient: a sibling subdomain is still cross-origin.
         return False
 
     origin = request.headers.get("origin")
