@@ -6,8 +6,8 @@ Click/Payme payments, debit a wallet, contact a supplier, or perform a real top-
 
 from __future__ import annotations
 
-import secrets
 from datetime import datetime, timedelta, timezone
+import secrets
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
