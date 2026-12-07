@@ -939,7 +939,7 @@ gameSelect.addEventListener("change", fillPackages);
 document.querySelector("#preview-button").addEventListener("click", renderOrderPreview);
 document.querySelector("#save-demo-order-button").addEventListener("click", saveDemoOrder);
 
-fetch("/static/data/demo-catalog.json")
+fetch("/api/demo/catalog", { cache: "no-store" })
   .then(response => {
     if (!response.ok) throw new Error("Catalog unavailable");
     return response.json();

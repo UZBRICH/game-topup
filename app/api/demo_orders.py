@@ -9,12 +9,13 @@ from __future__ import annotations
 import secrets
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
 from app.services.account_access import optional_account
+from app.telegram.demo_catalog import GAMES
 from app.web import catalog
 from app.web.games import GAMES_BY_SLUG
 
@@ -45,6 +46,26 @@ _MESSAGES = {
     "ru": "Демо-заказ сохранён. Это не реальная оплата и не пополнение игрового аккаунта.",
     "en": "Demo order saved. No real payment or game-account top-up was made.",
 }
+
+
+@router.get("/catalog")
+async def demo_catalog(response: Response) -> dict:
+    """Return the shared demo catalogue with current operator-managed sample prices."""
+    response.headers["Cache-Control"] = "no-store"
+    games = []
+    for slug, item in GAMES.items():
+        packages = await catalog.list_packages(slug)
+        games.append({
+            "slug": slug,
+            "name": item["name"],
+            "emoji": item["emoji"],
+            "cover": item.get("cover"),
+            "packages": [
+                {"id": package.id, "name": package.name, "price_uzs": package.price_uzs}
+                for package in packages
+            ],
+        })
+    return {"games": games, "demo": True}
 
 
 @router.post("/orders", status_code=201)
