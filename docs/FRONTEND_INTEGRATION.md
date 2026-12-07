@@ -122,7 +122,7 @@ does not yet expose order history or authorize live checkout, payments or suppli
 ## Cross-cutting requests
 
 - **Proxy headers and port on Render:** see [Render deployment configuration](#render-deployment-configuration).
-- **`ALLOWED_HOSTS`** exists in config but is not enforced; consider `TrustedHostMiddleware`.
+- **`ALLOWED_HOSTS`** is enforced by Starlette `TrustedHostMiddleware`. Set it to a JSON list containing every public hostname (the `onrender.com` service hostname and any custom domain); requests with unlisted `Host` headers receive HTTP 400.
 - **Rate limiting** for tracking, promo and player validation (all are guessable-input endpoints).
 - **Logging:** player IDs and contact details should not be logged in clear text.
 - **Publisher assets:** official logos and artwork are not included; tiles use brand-colour
@@ -157,7 +157,7 @@ automatically; it is for whoever creates or edits the service. No `render.yaml` 
 | `DATABASE_URL` | the Render Postgres *internal* URL, in the `postgresql+asyncpg://` form shown in `.env.example` | Render shows `postgresql://`; the scheme must be changed |
 | `REDIS_URL` | the Render Key Value internal URL | Has a localhost default, which will not work on Render |
 | `COOKIE_SECURE` | `true` | The site is HTTPS only |
-| `ALLOWED_HOSTS` | JSON list, e.g. `["your-service.onrender.com","your-domain.uz"]` | Defined in `Settings` but **not enforced yet**; set it now so enabling `TrustedHostMiddleware` later does not break the site |
+| `ALLOWED_HOSTS` | JSON list, e.g. `["your-service.onrender.com","your-domain.uz"]` | Enforced on every request by `TrustedHostMiddleware`; include each hostname customers and Telegram use |
 
 Optional alternative to `PORT=8000`: change the `Dockerfile` command to listen on `$PORT` (it must
 be shell form, because exec form does not expand variables). That is a runtime change to a shared

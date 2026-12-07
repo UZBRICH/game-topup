@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from aiogram import Bot, Dispatcher
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.demo_orders import router as demo_orders_router
 from app.api.account_orders import router as account_orders_router
@@ -114,6 +115,7 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(title="Game Top-Up API", version="0.1.0", lifespan=lifespan)
 install_error_handlers(app)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=get_settings().allowed_hosts)
 
 
 def _is_same_origin_mutation(request: Request) -> bool:

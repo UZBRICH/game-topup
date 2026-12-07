@@ -61,3 +61,15 @@ def test_non_browser_api_clients_without_origin_remain_supported():
     with TestClient(app) as client:
         response = client.post("/api/auth/logout")
     assert response.status_code == 200
+
+
+def test_untrusted_host_header_is_rejected():
+    with TestClient(app) as client:
+        response = client.get("/health", headers={"host": "attacker.example"})
+    assert response.status_code == 400
+
+
+def test_configured_test_host_is_accepted():
+    with TestClient(app) as client:
+        response = client.get("/health", headers={"host": "testserver"})
+    assert response.status_code == 200
