@@ -1,11 +1,13 @@
-""""FastAPI application and optional Telegram webhook lifecycle."""
+"""FastAPI application and optional Telegram webhook lifecycle."""
 import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from aiogram import Bot, Dispatcher
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app.api.demo_orders import router as demo_orders_router
 from app.api.account_orders import router as account_orders_router
@@ -29,6 +31,7 @@ from app.web import install_web
 
 logger = logging.getLogger(__name__)
 WEBHOOK_SECRET_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
+API_MUTATION_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
 def run_database_migrations() -> None:
@@ -49,7 +52,7 @@ async def lifespan(application: FastAPI):
 
     settings = get_settings()
     if settings.run_migrations_on_start:
-        logger.info("Applying database migrations before serving requests.")
+        logger.info("Applying pending database migrations before serving requests.")
         try:
             await asyncio.to_thread(run_database_migrations)
         except Exception:
@@ -113,11 +116,58 @@ app = FastAPI(title="Game Top-Up API", version="0.1.0", lifespan=lifespan)
 install_error_handlers(app)
 
 
+def _is_same_origin_mutation(request: Request) -> bool:
+    """Reject browser mutations initiated by a different origin."""
+    fetch_site = request.headers.get("sec-fetch-site", "").lower()
+    if fetch_site and fetch_site not in {"same-origin", "none"}:
+        # "same-site" is not sufficient: a sibling subdomain is still cross-origin.
+        return False
+
+    origin = request.headers.get("origin")
+    if not origin:
+        # Non-browser clients may not send Origin or Fetch Metadata headers.
+        return True
+
+    try:
+        parsed = urlsplit(origin)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+        ):
+            return False
+
+        request_host = request.headers.get("host", "")
+        if not request_host or parsed.netloc.casefold() != request_host.casefold():
+            return False
+
+        expected_scheme = (
+            "https" if get_settings().app_env == "production" else request.url.scheme
+        )
+        return parsed.scheme == expected_scheme
+    except (TypeError, ValueError):
+        return False
+
+
 @app.middleware("http")
-async def prevent_api_response_caching(request: Request, call_next):
-    """Keep account, order, support and operator API responses out of shared caches."""
+async def secure_api_requests(request: Request, call_next):
+    """Protect browser API mutations and keep API responses out of shared caches."""
+    is_api = request.url.path.startswith("/api/")
+    if is_api and request.method in API_MUTATION_METHODS:
+        if not _is_same_origin_mutation(request):
+            response = JSONResponse(
+                status_code=403,
+                content={"detail": "Cross-origin API requests are not allowed"},
+            )
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
+
     response = await call_next(request)
-    if request.url.path.startswith("/api/"):
+    if is_api:
         response.headers["Cache-Control"] = "private, no-store"
     return response
 
