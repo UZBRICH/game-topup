@@ -18,7 +18,7 @@ def test_public_demo_catalog_uses_current_server_managed_prices(monkeypatch):
         response = client.get("/api/demo/catalog")
 
     assert response.status_code == 200
-    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["cache-control"] == "private, no-store"
     payload = response.json()
     assert payload["demo"] is True
     pubg = next(game for game in payload["games"] if game["slug"] == "pubg-mobile")

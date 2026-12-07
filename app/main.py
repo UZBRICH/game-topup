@@ -1,11 +1,11 @@
-"""FastAPI application and optional Telegram webhook lifecycle."""
+""""FastAPI application and optional Telegram webhook lifecycle."""
 import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from aiogram import Bot, Dispatcher
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 
 from app.api.demo_orders import router as demo_orders_router
 from app.api.account_orders import router as account_orders_router
@@ -111,6 +111,17 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(title="Game Top-Up API", version="0.1.0", lifespan=lifespan)
 install_error_handlers(app)
+
+
+@app.middleware("http")
+async def prevent_api_response_caching(request: Request, call_next):
+    """Keep account, order, support and operator API responses out of shared caches."""
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
 app.include_router(health_router)
 app.include_router(demo_orders_router)
 app.include_router(account_orders_router)
