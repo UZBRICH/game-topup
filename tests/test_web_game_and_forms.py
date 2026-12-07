@@ -163,3 +163,32 @@ def test_catalogue_shows_real_package_availability_and_sort_controls(client):
     script = client.get("/static/js/catalog.js").text
     assert "data-search-text" in script or "searchText" in script
     assert 'sort.value === "available"' in script
+
+
+@pytest.mark.parametrize(
+    ("slug", "field_name", "hint", "numeric"),
+    [
+        ("pubg-mobile", "player_id", "field.hint.player_id", True),
+        ("free-fire", "player_id", "field.hint.player_id", True),
+        ("mobile-legends", "user_id", "field.hint.ml_user_id", True),
+        ("mobile-legends", "zone_id", "field.hint.ml_zone_id", True),
+        ("roblox", "username", "field.hint.roblox_username", False),
+        ("brawl-stars", "player_tag", "field.hint.player_tag", False),
+        ("clash-of-clans", "player_tag", "field.hint.player_tag", False),
+    ],
+)
+def test_game_account_fields_have_contextual_hints_and_mobile_input_modes(client, slug, field_name, hint, numeric):
+    for lang in ("uz", "ru", "en"):
+        html = client.get(f"/{lang}/games/{slug}").text
+        assert f'id="acct-{field_name}-hint"' in html
+        assert hint not in html
+        assert 'aria-describedby="acct-' + field_name + '-hint"' in html
+        if numeric:
+            assert f'id="acct-{field_name}"' in html
+            assert 'inputmode="numeric"' in html
+
+
+def test_checkout_displays_server_confirmed_demo_total_after_order_creation(client):
+    script = client.get("/static/js/checkout.js").text
+    assert "result.total_uzs" in script
+    assert "formatUzs(result.total_uzs" in script

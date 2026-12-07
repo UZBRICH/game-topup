@@ -323,5 +323,10 @@
   "account.orders.support": "Get help",
   "language.uz": "Uzbek",
   "language.ru": "Russian",
-  "language.en": "English"
+  "language.en": "English",
+  "field.hint.player_id": "Enter the numeric Player ID shown in your in-game profile, not your nickname.",
+  "field.hint.ml_user_id": "Enter the User ID from your profile. Keep it separate from the Zone ID.",
+  "field.hint.ml_zone_id": "Enter the Zone ID shown next to your User ID.",
+  "field.hint.roblox_username": "Enter your Roblox username, not your display name.",
+  "field.hint.player_tag": "Enter the player tag exactly as shown in your profile, including the # symbol."
 }

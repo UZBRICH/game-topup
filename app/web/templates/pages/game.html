@@ -49,7 +49,7 @@
       <legend class="section-title">{{ t('game.account.title') }}</legend>
       <p class="text-muted">{{ t('game.account.hint') }}</p>
       {% for f in game.fields %}
-        {{ field("acct-" ~ f.name, f.name, t(f.label_key), required=true, maxlength=f.max_length) }}
+        {{ field("acct-" ~ f.name, f.name, t(f.label_key), required=true, maxlength=f.max_length, inputmode=f.inputmode, hint=t(f.hint_key) if f.hint_key else none) }}
       {% endfor %}
     </fieldset>
     {% endif %}
