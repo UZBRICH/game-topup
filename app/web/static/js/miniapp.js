@@ -35,6 +35,7 @@ const translations = {
     "field.hint.mlUserId": "Profilingizdagi User ID’ni kiriting. Uni Zone ID bilan qo‘shmang.",
     "field.hint.mlZoneId": "User ID yonida ko‘rsatilgan Zone ID’ni kiriting.",
     "field.hint.robloxUsername": "Roblox foydalanuvchi nomini kiriting, ko‘rinadigan ismni emas.",
+    "field.hint.telegramUsername": "Telegram foydalanuvchi nomini bo‘sh joylarsiz kiriting."
     "field.hint.playerTag": "Profilingizda ko‘rsatilgan tegni # belgisi bilan birga aynan kiriting.",
     "common.saveDemo": "Demo buyurtmani saqlash",
     "common.savingDemo": "Saqlanmoqda…",
@@ -145,6 +146,7 @@ const translations = {
     "field.hint.mlUserId": "Укажите User ID из профиля. Не объединяйте его с Zone ID.",
     "field.hint.mlZoneId": "Укажите Zone ID рядом с User ID.",
     "field.hint.robloxUsername": "Укажите имя пользователя Roblox, а не отображаемое имя.",
+    "field.hint.telegramUsername": "Укажите имя пользователя Telegram без пробелов.",
     "field.hint.playerTag": "Введите тег игрока точно как в профиле, включая символ #.",
     "common.saveDemo": "Сохранить демо-заказ",
     "common.savingDemo": "Сохраняем…",
@@ -255,6 +257,7 @@ const translations = {
     "field.hint.mlUserId": "Enter the User ID from your profile. Keep it separate from the Zone ID.",
     "field.hint.mlZoneId": "Enter the Zone ID shown next to your User ID.",
     "field.hint.robloxUsername": "Enter your Roblox username, not your display name.",
+    "field.hint.telegramUsername": "Enter the Telegram username without spaces.",
     "field.hint.playerTag": "Enter the player tag exactly as shown in your profile, including the # symbol.",
     "common.saveDemo": "Save demo order",
     "common.savingDemo": "Saving…",
@@ -348,7 +351,7 @@ const GAME_ACCOUNT_FIELDS = {
     { name: "zone_id", label: "common.zoneId", hint: "field.hint.mlZoneId", inputmode: "numeric", placeholder: "1234", maxLength: 10 }
   ],
   "clash-of-clans": [{ name: "player_tag", label: "common.playerTag", hint: "field.hint.playerTag", placeholder: "#ABC123", maxLength: 40 }],
-  "telegram": [{ name: "username", label: "common.username", hint: "field.hint.robloxUsername", placeholder: "@sample", maxLength: 40 }],
+  "telegram": [{ name: "username", label: "common.username", hint: "field.hint.telegramUsername", placeholder: "@sample", maxLength: 40 }],
   "free-fire": [{ name: "player_id", label: "common.playerId", hint: "field.hint.playerId", inputmode: "numeric", placeholder: "123456789", maxLength: 40 }],
   "roblox": [{ name: "username", label: "common.username", hint: "field.hint.robloxUsername", placeholder: "sample_username", maxLength: 40 }],
   "brawl-stars": [{ name: "player_tag", label: "common.playerTag", hint: "field.hint.playerTag", placeholder: "#ABC123", maxLength: 40 }]
@@ -394,6 +397,7 @@ document.querySelector("#language-button").addEventListener("click", () => {
 function renderPlayerFields(game) {
   const container = document.querySelector("#player-fields");
   const fields = GAME_ACCOUNT_FIELDS[game.slug] || [];
+  container.hidden = !game.packages.length;
   container.replaceChildren(...fields.map(field => {
     const wrapper = document.createElement("div");
     wrapper.className = "space-y-1";
