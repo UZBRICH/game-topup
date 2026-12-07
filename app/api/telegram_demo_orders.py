@@ -19,5 +19,6 @@ async def create_miniapp_demo_order(
         raise HTTPException(
             status_code=422,
             detail="The Mini App only supports demo orders; payments are not enabled.",
+            headers={"Cache-Control": "private, no-store"},
         )
     return await create_demo_order(payload, account)
