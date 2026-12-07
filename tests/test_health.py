@@ -48,6 +48,15 @@ def test_cross_site_fetch_metadata_is_rejected_without_origin():
     assert response.status_code == 403
 
 
+def test_same_site_but_cross_origin_fetch_metadata_is_rejected():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={"Sec-Fetch-Site": "same-site"},
+        )
+    assert response.status_code == 403
+
+
 def test_non_browser_api_clients_without_origin_remain_supported():
     with TestClient(app) as client:
         response = client.post("/api/auth/logout")
