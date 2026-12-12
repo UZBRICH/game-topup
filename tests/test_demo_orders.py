@@ -150,8 +150,12 @@ def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
             pass
 
     session = FakeSession()
+    async def allow_rate_limit(*args, **kwargs):
+        return None
+
     monkeypatch.setattr(catalog, "list_packages", sample_override)
     monkeypatch.setattr(demo_orders, "SessionLocal", lambda: session)
+    monkeypatch.setattr(demo_orders, "enforce_demo_order_rate_limit", allow_rate_limit)
     payload = DemoOrderRequest(
         game="pubg-mobile",
         package_id="pubg-60",
