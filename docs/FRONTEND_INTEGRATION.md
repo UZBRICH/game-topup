@@ -1,199 +1,74 @@
-# Frontend integration contracts
+# Frontend and demo integration contract
 
-Status: **preview catalog, demo checkout and order tracking are implemented.** Telegram-verified website sign-in is available; email/password registration, live payments, supplier fulfillment and support submissions remain disabled.
+Status: **the website and Telegram Mini App are preview/demo experiences.** The storefront supports Uzbek, Russian and English, a shared illustrative catalogue, demo-order creation, private account order history, customer support, and operator tools. No real payment, wallet debit, supplier request, or game top-up is performed.
 
-The backend exposes health checks, Telegram Mini App account verification, and persisted demo-order creation/tracking. Demo orders use illustrative catalog prices and never trigger a payment, wallet debit, supplier request or real top-up.
+## Current user-facing capabilities
 
-## How the storefront is separated from the backend
-
-| Boundary | File | Today |
+| Area | Current implementation | Boundary |
 | --- | --- | --- |
-| Package catalog (server-side, per game page) | `app/web/catalog.py` `list_packages(slug)` | reads the shared illustrative catalog used by the Telegram bot and Mini App |
-| Order and tracking (browser) | `app/web/static/js/api.js` | connected to `/api/demo/orders` and `/api/demo/orders/track`; all results are labelled demo |
-| Feature switch | `app/web/site.py` `DEMO_MODE` | `True`: a site-wide banner explains that no payment or real top-up occurs |
+| Storefront | Jinja2 pages under `/uz`, `/ru`, `/en`; vanilla JavaScript and built Tailwind CSS | All prices and availability are illustrative |
+| Catalogue | `GET /api/demo/catalog`; shared game/package catalogue and operator-managed sample prices | Not a live supplier stock or price feed |
+| Checkout | `POST /api/demo/orders` | Persists a demo order only; no payment or fulfilment |
+| Payment choice | Demo checkout can record a selected method as a preference | Click/Payme are not contacted; no invoice or payment confirmation is created |
+| Public tracking | `POST /api/demo/orders/track` | Retired with HTTP 410; contact-based public lookup is intentionally disabled |
+| Website account | Telegram-verified sign-in via `/api/auth/telegram/start`, `/verify`, `/api/auth/me` and `/logout` | Requires an existing phone-verified Telegram identity |
+| Private order history | `GET /api/account/orders` | Returns only demo orders for the authenticated account; guest orders are not linked |
+| Customer support | `/api/support/tickets` and ticket message endpoints | Authenticated customers only; tickets are not a real-time chat service |
+| Telegram Mini App | Signed Telegram `initData` account verification, demo orders, private order history and support | Mini App order creation accepts only `payment_method: "demo"` |
+| Operator tools | Admin order/status, catalogue-price, support, news and analytics APIs/pages | All order and analytics data is demo data; changes are audited |
 
-Demo orders are persisted for preview and tracking only. The payment choice is recorded as a preference; it does not contact Click or Payme. Promo codes and support submissions remain unavailable. Website sign-in uses a short-lived Telegram code and a signed HttpOnly browser cookie; account-linked order history is not implemented yet.
+## Demo-order contract
 
-## What the existing schema cannot yet support
+The browser sends a game slug, package ID, game-account fields, contact details, a payment-method preference, and language. It **does not send a price**. The server resolves the current illustrative package price and persists the order in the separate demo-order table.
 
-Found by reading `app/models/entities.py` and `enums.py`:
+The response includes an order number, demo status, total in UZS, `payment_status: "not_processed"`, and a localized message that no real payment or top-up occurred.
 
-1. **Guest checkout:** `orders.user_id` is non-nullable and `users.email` is optional. Guests need
-   either a nullable `user_id` or an automatically created guest user, plus the contact
-   (phone and/or email) stored on the order.
-2. **Player identity:** orders have no place for the game account (Player ID, Zone ID, username,
-   Player Tag). The set of required fields per game must come from the backend, not from
-   `app/web/games.py`, which holds indicative values for display only.
-3. **Translated catalog content:** `game_translations` only has `name`. `products.name` is one
-   untranslated string, so Uzbek, Russian and English package names are impossible. Also missing:
-   description, image, sort order, genre/category, a "requires" definition and a customer-facing
-   availability flag.
-4. **Public order lookup:** no order number or public token exists (primary keys are UUIDs). A
-   short human-readable number or an unguessable tracking token is needed.
-5. **Currency:** integer UZS everywhere. The storefront formats it itself, so the API should return
-   integers and never pre-formatted strings.
+Important behavior:
+- Unknown games and unavailable packages are rejected.
+- Game-account fields must match the fields configured for that game.
+- A phone number or email is required; a signed-in user's verified phone can be used when the contact phone is omitted.
+- Promo codes are not enabled.
+- Repeated demo orders have a short-window limit. This is a demo abuse guard, not a production-grade rate limiter.
+- The Mini App rejects Click/Payme selections and accepts only the demo method.
+- Public order-number/contact lookup is disabled to avoid exposing private order information.
 
-## Contracts the storefront needs
+## Authentication and privacy
 
-All error responses should keep the existing envelope
-`{"error": {"code", "message", "request_id"}}`. Machine-readable `code` values let the UI choose a
-translated message; the UI will not display backend `message` text to customers.
+Website sign-in uses a short-lived Telegram challenge delivered by the bot. The challenge is single-use, expires after five minutes, and limits incorrect attempts. Successful verification issues a signed HttpOnly session cookie.
 
-### 1. Catalog (read-only, public, cacheable)
+The Mini App validates Telegram-signed `initData` server-side and maps the Telegram user ID to a phone-verified identity. Never trust user IDs, phone numbers, prices, order ownership, or payment status supplied by browser JavaScript.
 
-Needs, per active game:
+Private account and Mini App responses use `Cache-Control: private, no-store`. Customer order history and support tickets are scoped to the authenticated server-side account. Public order lookup by order number plus phone/email remains disabled.
 
-```json
-{
-  "slug": "mobile-legends",
-  "names": {"uz": "...", "ru": "...", "en": "..."},
-  "genre": "moba",
-  "account_fields": [
-    {"name": "user_id", "required": true, "max_length": 20},
-    {"name": "zone_id", "required": true, "max_length": 10}
-  ],
-  "packages": [
-    {"id": "<uuid>", "names": {"uz": "...", "ru": "...", "en": "..."},
-     "price_uzs": 45000, "available": true}
-  ]
-}
-```
+## Demo-only payment boundary
 
-Question: do you want the field label text in the API, or only stable field names? (The UI
-currently owns labels for `player_id`, `user_id`, `zone_id`, `username`, `player_tag`.)
+The demo wallet shown in the Mini App is illustrative, non-spendable credit. The demo checkout can record a payment-method preference for UI testing, but that preference is not evidence of payment. No browser redirect, screenshot, customer message, or client-side status may ever mark an order as paid.
 
-### 2. Create order (guest or signed in)
+Keep `app/web/site.py` setting `DEMO_MODE = True` until a separately reviewed production payment and fulfilment release is ready. Do not enable live payments or suppliers by changing a flag alone.
 
-Request: `{game, package_id, account: {<field>: <value>}, contact: {phone?, email?},
-payment_method: "click" | "payme", promo_code?, language: "uz"|"ru"|"en"}` plus an
-`Idempotency-Key` header. The UI deliberately **never sends a price**.
+## Future payment integration requirements
 
-Response needs: order number, a way to track it later, order status, and where to send the
-customer to pay (redirect URL or form fields) for the chosen provider.
+See [Payment methods roadmap](PAYMENT_METHODS_ROADMAP.md). Any real provider must be implemented server-side from official merchant documentation and sandbox access. Payment confirmation must come from an authenticated provider callback or reconciliation process, be idempotent, and match the expected order/reference, amount and currency. A customer-facing success page is not proof of payment.
 
-Questions: provider redirect or embedded flow? What is the return URL, and does it carry the
-order number? Which error codes exist (unavailable package, invalid account, promo rejected,
-rate limited)?
+The Paynet cash-terminal idea may be implemented as either:
+1. payment of a specific order using a provider-issued reference; or
+2. a cash deposit into a real customer account balance, followed by a separate wallet payment for an order.
 
-### 3. Promo validation
+These are different financial flows. The second requires a properly designed, immutable ledger and reconciliation; the current demo wallet is not a real balance.
 
-`{code, package_id}` returns either `{valid: true, discount_uzs, total_uzs}` or an error code.
-The UI will show the server's total and never compute discounts itself.
+## Render deployment notes
 
-### 4. Player/account validation (optional)
+The current Render web service is configured to run the Dockerfile and listens on the configured `PORT`. Its health endpoint is `/health`; `/health/ready` also checks database readiness. The frontend CI workflow builds the Docker image and exercises the local container; that does not prove that the live Render hostname, Telegram webhook, or external dependencies are healthy.
 
-If suppliers can verify a Player ID, a check before payment avoids wrong-account top-ups.
-`docs/SECURITY.md` already mentions rate-limiting it. Needs: request, response (verified name or
-a masked nickname), error codes.
+Keep the Render host allowlist aligned with the service hostname and any verified custom domain. Keep `APP_SECRET_KEY`, database credentials, Redis URL, bot token and webhook secret in the Render environment, never in source control or chat.
 
-### 5. Order tracking
+## Known launch blockers
 
-Lookup by order number plus the contact given at checkout (or a tracking token). The response
-should be customer-facing, not raw internal states:
+- No Click or Payme merchant integration, invoices, signed callbacks, settlement reconciliation or refunds.
+- No Paynet cash-terminal integration or real customer-balance deposits.
+- No verified supplier integration, live stock/price feed, or real game fulfilment.
+- No production wallet balance or spendable credit.
+- No formal terms, privacy, refund, support SLA, data-retention, backup-restore or external security review.
+- Render free web service can sleep when idle and is not suitable for time-sensitive production payment webhooks without an appropriate reliability plan.
 
-```json
-{"order_number": "...", "status": "awaiting_payment|processing|completed|failed|cancelled|refunded",
- "game": "...", "package": "...", "total_uzs": 45000, "updated_at": "..."}
-```
-
-Internal states `review_required` (order), `duplicate_capture_review` (payment) and
-`unknown` (fulfillment) must not reach customers as-is. Please define the mapping
-(for example, `review_required` shown as "processing" with a support hint).
-
-### 6. Accounts (optional for customers)
-
-Email/password registration and sign-in are not implemented. Website sign-in is available for an
-existing phone-verified Telegram identity:
-
-1. `POST /api/auth/telegram/start` creates a five-minute Redis challenge and returns a Telegram bot deep link.
-2. The user opens the link; the bot confirms that the sender's Telegram ID is already linked to a phone-verified account, then sends a six-digit one-time code.
-3. `POST /api/auth/telegram/verify` checks the challenge-bound code (maximum five attempts), consumes it once, and issues a signed HttpOnly session cookie.
-4. `GET /api/auth/me` reports the current browser session; `POST /api/auth/logout` clears its cookie.
-
-The session cookie uses `SESSION_COOKIE_NAME`, `SESSION_TTL_SECONDS`, `COOKIE_SECURE` and
-`APP_SECRET_KEY`. Redis (`REDIS_URL`) is required for the temporary login challenge. The session
-does not yet expose order history or authorize live checkout, payments or supplier actions.
-
-### 7. Support messages
-
-`{name, contact, order_number?, message}` from guests and signed-in users. Today
-`support_tickets.user_id` is required, so guest tickets need a schema decision.
-
-## Cross-cutting requests
-
-- **Proxy headers and port on Render:** see [Render deployment configuration](#render-deployment-configuration).
-- **`ALLOWED_HOSTS`** is enforced by Starlette `TrustedHostMiddleware`. Set it to a JSON list containing every public hostname (the `onrender.com` service hostname and any custom domain); requests with unlisted `Host` headers receive HTTP 400.
-- **Rate limiting** for tracking, promo and player validation (all are guessable-input endpoints).
-- **Logging:** player IDs and contact details should not be logged in clear text.
-- **Publisher assets:** official logos and artwork are not included; tiles use brand-colour
-  placeholders. The owner should supply licensed images before launch.
-
-## Render deployment configuration
-
-Scope: what the *Docker web service on Render* needs so the storefront works. Nothing here is applied
-automatically; it is for whoever creates or edits the service. No `render.yaml` is committed.
-
-### What was verified, and how
-
-| Claim | Evidence |
-| --- | --- |
-| Render ends TLS at its edge and forwards plain HTTP to the container | Render docs, "Web services" tutorial |
-| A web service must listen on `0.0.0.0:$PORT`; `PORT` defaults to `10000` and can be overridden with an environment variable | Render docs, "Web Services → Port binding" |
-| If the app listens elsewhere, Render's port scan "will scan 10000 and find nothing" | Render tutorial, "Boot and port binding" |
-| Uvicorn reads proxy headers by default (`--proxy-headers`), but only from addresses in `--forwarded-allow-ips`, which defaults to `$FORWARDED_ALLOW_IPS` or `127.0.0.1`; `*` trusts every sender | Uvicorn settings and source |
-| From a sender that is not `127.0.0.1`, `X-Forwarded-Proto: https` is ignored by default and honoured with `FORWARDED_ALLOW_IPS=*` | Run locally against this app: canonical URL was `http://shop.example.com/en/` by default and `https://shop.example.com/en/` with `FORWARDED_ALLOW_IPS=*` |
-| Render sets `X-Forwarded-Proto` | **Not confirmed in the Render documentation I found.** Check after the first deploy (below) |
-
-### Service settings
-
-| Setting | Value | Why |
-| --- | --- | --- |
-| Runtime | Docker, using the repository `Dockerfile` | The image builds the Tailwind CSS (downloads the pinned CLI from GitHub, so the build needs outbound internet) |
-| Health check path | `/health` | Does not touch the database; `/health/ready` does |
-| `PORT` | `8000` | The `Dockerfile` starts uvicorn on 8000, but Render expects `$PORT` (default 10000). Setting `PORT=8000` is the smallest fix and needs no code change |
-| `FORWARDED_ALLOW_IPS` | `*` | Lets uvicorn use `X-Forwarded-Proto`, so canonical, `hreflang`, `og:url`, `sitemap.xml` and the `robots.txt` sitemap line use `https://` and the public host |
-| `APP_ENV` | `production` | |
-| `APP_SECRET_KEY` | a long random value (Render "Generate" is fine) | Required by `Settings` |
-| `DATABASE_URL` | the Render Postgres *internal* URL, in the `postgresql+asyncpg://` form shown in `.env.example` | Render shows `postgresql://`; the scheme must be changed |
-| `REDIS_URL` | the Render Key Value internal URL | Has a localhost default, which will not work on Render |
-| `COOKIE_SECURE` | `true` | The site is HTTPS only |
-| `ALLOWED_HOSTS` | JSON list, e.g. `["your-service.onrender.com","your-domain.uz"]` | Enforced on every request by `TrustedHostMiddleware`; include each hostname customers and Telegram use |
-
-Optional alternative to `PORT=8000`: change the `Dockerfile` command to listen on `$PORT` (it must
-be shell form, because exec form does not expand variables). That is a runtime change to a shared
-file, so it is left to the backend owner.
-
-### Why `FORWARDED_ALLOW_IPS=*` is acceptable here, and its limit
-
-Render's documentation says the service is "not directly reachable via the public internet", so the
-only sender is Render's proxy, whose address is not fixed. Listing one address would be fragile.
-The storefront uses the headers only to build absolute URLs. **Do not use the client IP for
-security decisions yet** (rate limiting, abuse checks). With `*`, uvicorn takes the first
-`X-Forwarded-For` entry, and community reports describe Render appending to a value the client
-supplied rather than replacing it, while Render staff said the first entry is the real client. Treat
-that as unresolved until it is tested on the real service.
-
-### Check after the first deploy
-
-```bash
-curl -s https://YOUR-HOST/en/ | grep -o 'rel="canonical" href="[^"]*"'
-# expected: https://YOUR-HOST/en/
-curl -s https://YOUR-HOST/robots.txt | grep Sitemap
-# expected: Sitemap: https://YOUR-HOST/sitemap.xml
-```
-
-If either shows `http://`, Render is not sending `X-Forwarded-Proto` (or `FORWARDED_ALLOW_IPS` is not
-set). In that case the fallback is a configured public base URL for these links, which needs a small
-code change.
-
-### CI coverage
-
-`.github/workflows/frontend.yml` job `docker image` builds the repository `Dockerfile` (base image
-`python:3.12-slim`), checks the interpreter is 3.12, checks the Tailwind CSS exists inside the image
-and the CLI binary was removed, then starts the container and requests `/health`, `/uz/` and the
-stylesheet. It does not test Render itself.
-
-## Shared files touched by the storefront
-
-`app/main.py` (two lines: import and `install_web(app)`), `Dockerfile` (CSS build step) and `.dockerignore`.
-Everything else is new files under `app/web/`, `scripts/`, `tests/test_web_*.py`, `docs/`.
+The demo can be used to review the customer and operator journeys, but it is **not production-ready for real customer payments or top-ups**.
