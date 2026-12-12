@@ -57,7 +57,12 @@ export function initAdminDashboard() {
     demo_completed: root.dataset.statusCompleted,
     demo_cancelled: root.dataset.statusCancelled,
   };
-  const options = Object.keys(labels);
+  const transitions = {
+    demo_created: ["demo_reviewing", "demo_cancelled"],
+    demo_reviewing: ["demo_completed", "demo_cancelled"],
+    demo_completed: [],
+    demo_cancelled: [],
+  };
   let orders = [];
   let total = 0;
   let totalAll = 0;
@@ -106,12 +111,13 @@ export function initAdminDashboard() {
       const controls = node("div", "flex flex-wrap items-center gap-3");
       const select = node("select", "input min-w-44");
       select.setAttribute("aria-label", root.dataset.orderStatus);
-      for (const value of options) {
+      const allowedStatuses = [order.status, ...(transitions[order.status] || [])];
+      for (const value of allowedStatuses) {
         const option = node("option", "", labels[value]);
         option.value = value;
         select.append(option);
       }
-      select.value = options.includes(order.status) ? order.status : "demo_created";
+      select.value = allowedStatuses.includes(order.status) ? order.status : "demo_created";
       const save = node("button", "btn btn-secondary", root.dataset.save);
       save.type = "button";
       save.disabled = select.value === order.status;
