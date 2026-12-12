@@ -12,6 +12,7 @@ from app.database import SessionLocal
 from app.models.entities import AdminLog, AdminUser, DemoOrder
 from app.services.account_access import require_operator
 from app.services.orders.demo_timeline import load_demo_order_timelines
+from app.services.orders.demo_status import can_transition_demo_order
 
 router = APIRouter(prefix="/api/admin", tags=["admin-operator"])
 Operator = dict
@@ -103,6 +104,11 @@ async def update_demo_order_status(
         previous_status = order.status
         if previous_status == payload.status:
             return {"order_number": order.order_number, "status": order.status, "demo": True}
+        if not can_transition_demo_order(previous_status, payload.status):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Demo order cannot move from {previous_status} to {payload.status}",
+            )
         order.status = payload.status
         admin = await session.get(AdminUser, operator["admin_user_id"])
         if admin is None:
