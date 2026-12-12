@@ -17,6 +17,7 @@ from sqlalchemy import func, or_, select
 from app.database import SessionLocal
 from app.models.entities import DemoOrder
 from app.services.account_access import optional_account
+from app.services.demo_order_rate_limit import enforce_demo_order_rate_limit
 from app.telegram.demo_catalog import GAMES
 from app.web import catalog
 from app.web.games import GAMES_BY_SLUG
@@ -105,6 +106,16 @@ async def create_demo_order(
     if payload.promo_code:
         raise HTTPException(status_code=422, detail="Promo codes are not enabled in demo mode")
 
+    rate_identity = (
+        f"user:{signed_in_account['user_id']}"
+        if signed_in_account
+        else f"phone:{phone}" if phone else f"email:{email}"
+    )
+    await enforce_demo_order_rate_limit(
+        rate_identity,
+        limit=5 if signed_in_account else 3,
+        window_seconds=15 * 60,
+    )
     package_name, price_uzs = package.name, package.price_uzs
     order_number = f"GT-{secrets.token_hex(6).upper()}"
     order = DemoOrder(
