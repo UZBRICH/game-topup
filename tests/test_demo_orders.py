@@ -10,7 +10,13 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact(monkeypatch):
         assert game_slug == "pubg-mobile"
         return [Package("pubg-60", "60 UC", 23456)]
 
+    async def allow_rate_limit(*args, **kwargs):
+        return None
+
+    from app.api import demo_orders
+
     monkeypatch.setattr(catalog, "list_packages", sample_override)
+    monkeypatch.setattr(demo_orders, "enforce_demo_order_rate_limit", allow_rate_limit)
     with TestClient(app) as client:
         created = client.post(
             "/api/demo/orders",
