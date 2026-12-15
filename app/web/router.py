@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from datetime import datetime, timezone
 from sqlalchemy import desc, or_, select
@@ -237,6 +237,12 @@ NOINDEX_PAGES = ("checkout", "track", "account", "admin", "support")
 @root_router.get("/", include_in_schema=False)
 async def root() -> RedirectResponse:
     return RedirectResponse(f"/{DEFAULT_LANGUAGE}/", status_code=302)
+
+
+@root_router.get("/favicon.ico", include_in_schema=False)
+async def favicon() -> FileResponse:
+    """Serve the storefront favicon at the conventional browser path."""
+    return FileResponse(BASE_DIR / "static" / "images" / "favicon.svg", media_type="image/svg+xml")
 
 
 @root_router.get("/robots.txt", include_in_schema=False)
