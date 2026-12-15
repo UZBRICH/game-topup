@@ -276,3 +276,25 @@ async def test_start_for_unregistered_user_requests_contact(monkeypatch):
     keyboard = message.answer.await_args.kwargs["reply_markup"]
     button = keyboard.keyboard[0][0]
     assert button.request_contact is True
+
+
+@pytest.mark.asyncio
+async def test_telegram_login_challenge_can_only_be_claimed_once():
+    claims = {}
+
+    class FakeRedis:
+        async def set(self, key, value, *, ex, nx):
+            assert ex > 0
+            assert nx is True
+            if key in claims:
+                return None
+            claims[key] = value
+            return True
+
+    redis = FakeRedis()
+    key = "game-topup:telegram-login:challenge-hash"
+
+    assert await telegram_bot._claim_login_challenge(redis, key, 12345, 300) is True
+    assert await telegram_bot._claim_login_challenge(redis, key, 12345, 300) is False
+    assert await telegram_bot._claim_login_challenge(redis, key, 67890, 300) is False
+    assert claims[key + ":claimed"] == "12345"
