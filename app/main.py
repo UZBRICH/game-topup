@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from aiogram import Bot, Dispatcher
+from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError, TelegramUnauthorizedError
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -61,6 +62,15 @@ async def _register_telegram_webhook(
                 allowed_updates=allowed_updates,
             )
             logger.info("Telegram preview webhook registered.")
+            return
+        except (TelegramBadRequest, TelegramForbiddenError, TelegramUnauthorizedError) as exc:
+            # These responses indicate a rejected request or invalid bot credentials;
+            # retrying cannot fix them and would create an endless log loop.
+            logger.error(
+                "Telegram webhook registration was rejected (%s); automatic retries stopped. "
+                "Check the bot token, webhook URL and Telegram webhook configuration.",
+                type(exc).__name__,
+            )
             return
         except Exception as exc:
             logger.warning(
