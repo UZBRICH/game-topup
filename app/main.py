@@ -44,6 +44,34 @@ def run_database_migrations() -> None:
     command.upgrade(Config(str(alembic_config)), "head")
 
 
+async def _register_telegram_webhook(
+    bot: Bot,
+    *,
+    webhook_url: str,
+    webhook_secret: str,
+    allowed_updates: list[str],
+) -> None:
+    """Keep retrying transient Telegram API failures without taking down the storefront."""
+    retry_delay = 5
+    while True:
+        try:
+            await bot.set_webhook(
+                url=webhook_url,
+                secret_token=webhook_secret,
+                allowed_updates=allowed_updates,
+            )
+            logger.info("Telegram preview webhook registered.")
+            return
+        except Exception as exc:
+            logger.warning(
+                "Telegram webhook registration failed (%s); retrying in %s seconds.",
+                type(exc).__name__,
+                retry_delay,
+            )
+            await asyncio.sleep(retry_delay)
+            retry_delay = min(retry_delay * 2, 300)
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     configure_logging()
@@ -51,6 +79,7 @@ async def lifespan(application: FastAPI):
     application.state.telegram_dispatcher = None
     application.state.telegram_webhook_secret = None
 
+    webhook_task = None
     settings = get_settings()
     if settings.run_migrations_on_start:
         logger.info("Applying pending database migrations before serving requests.")
@@ -88,27 +117,30 @@ async def lifespan(application: FastAPI):
         bot = Bot(token=token)
         dispatcher = Dispatcher()
         dispatcher.include_router(telegram_bot_router)
-        try:
-            await bot.set_webhook(
-                url=webhook_url,
-                secret_token=webhook_secret,
-                allowed_updates=dispatcher.resolve_used_update_types(),
-            )
-        except Exception:
-            await bot.session.close()
-            logger.exception("Could not register the Telegram webhook.")
-            raise
-
         application.state.telegram_bot = bot
         application.state.telegram_dispatcher = dispatcher
         application.state.telegram_webhook_secret = webhook_secret
-        logger.info("Telegram preview webhook registered.")
+        webhook_task = asyncio.create_task(
+            _register_telegram_webhook(
+                bot,
+                webhook_url=webhook_url,
+                webhook_secret=webhook_secret,
+                allowed_updates=dispatcher.resolve_used_update_types(),
+            ),
+            name="telegram-webhook-registration",
+        )
     else:
         logger.info("Telegram preview bot is disabled; BOT_TOKEN is not configured.")
 
     try:
         yield
     finally:
+        if webhook_task is not None:
+            webhook_task.cancel()
+            try:
+                await webhook_task
+            except asyncio.CancelledError:
+                pass
         if application.state.telegram_bot is not None:
             await application.state.telegram_bot.session.close()
 
