@@ -172,3 +172,10 @@ def test_account_and_tracking_pages_expose_complete_private_account_ui(client, l
         assert "data-account-retry" in response.text
         assert "data-timeline-title=" in response.text
         assert "data-account-refresh" in response.text
+
+
+def test_favicon_is_served_at_the_conventional_path(client):
+    response = client.get("/favicon.ico")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("image/svg+xml")
+    assert "<svg" in response.text
