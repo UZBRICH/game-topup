@@ -1,9 +1,11 @@
 import json
+import asyncio
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app import main as main_module\nfrom app.main import app
+from app import main as main_module
+from app.main import app
 from app.telegram.demo_catalog import GAMES, TEXT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -202,7 +204,6 @@ def test_miniapp_order_form_has_game_specific_fields_and_demo_only_action():
     assert 'payment_method: "demo"' in script
     assert "GAME_ACCOUNT_FIELDS" in script
     assert "/api/miniapp/demo/orders" in script
-
 
 
 def test_telegram_webhook_registration_retries_after_a_transient_failure(monkeypatch):
