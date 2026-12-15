@@ -233,3 +233,31 @@ def test_telegram_webhook_registration_retries_after_a_transient_failure(monkeyp
     assert len(calls) == 2
     assert calls[0] == calls[1]
     assert calls[1]["url"] == "https://example.test/telegram/webhook"
+
+
+
+def test_telegram_webhook_registration_stops_on_permanent_api_rejection(monkeypatch):
+    from aiogram.exceptions import TelegramBadRequest
+
+    calls = []
+
+    class FakeBot:
+        async def set_webhook(self, **kwargs):
+            calls.append(kwargs)
+            raise TelegramBadRequest(method="setWebhook", message="invalid webhook URL")
+
+    async def no_wait(_seconds):
+        raise AssertionError("Permanent Telegram API errors must not be retried")
+
+    monkeypatch.setattr(main_module.asyncio, "sleep", no_wait)
+
+    async def scenario():
+        await main_module._register_telegram_webhook(
+            FakeBot(),
+            webhook_url="https://example.test/telegram/webhook",
+            webhook_secret="test-secret",
+            allowed_updates=["message"],
+        )
+
+    asyncio.run(scenario())
+    assert len(calls) == 1
