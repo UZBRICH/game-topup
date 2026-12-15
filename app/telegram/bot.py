@@ -89,6 +89,16 @@ async def _save_language(telegram_user_id: int, lang: str) -> None:
             await session.commit()
 
 
+async def _claim_login_challenge(redis, key: str, telegram_user_id: int, ttl: int) -> bool:
+    """Atomically allow only one Telegram account to claim a browser login challenge."""
+    claimed = await redis.set(
+        key + ":claimed",
+        str(telegram_user_id),
+        ex=ttl,
+        nx=True,
+    )
+    return bool(claimed)
+
 def _language_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🇺🇿 Oʻzbekcha", callback_data="lang:uz"),
@@ -119,6 +129,11 @@ async def telegram_website_login(message: Message, command: CommandObject) -> No
             await message.answer("This sign-in link has expired. Return to the website and request a new code.")
             return
         data = json.loads(raw)
+        if data.get("telegram_user_id") is not None:
+            await message.answer(
+                "This sign-in link has already been used. Return to the website and request a new one."
+            )
+            return
         async with SessionLocal() as session:
             result = await session.execute(
                 select(TelegramIdentity).where(
@@ -139,8 +154,14 @@ async def telegram_website_login(message: Message, command: CommandObject) -> No
                 await message.answer("Your account could not be found. Please contact support.")
                 return
 
-        if data.get("telegram_user_id") not in (None, sender.id):
-            await message.answer("This sign-in request is already linked to another Telegram account.")
+        ttl = await redis.ttl(key)
+        if ttl <= 0:
+            await message.answer("This sign-in link has expired. Return to the website and request a new code.")
+            return
+        if not await _claim_login_challenge(redis, key, sender.id, ttl):
+            await message.answer(
+                "This sign-in link has already been used. Return to the website and request a new one."
+            )
             return
 
         code = f"{secrets.randbelow(1_000_000):06d}"
@@ -150,10 +171,6 @@ async def telegram_website_login(message: Message, command: CommandObject) -> No
             "code_hash": code_digest(challenge, code),
             "attempts": 0,
         })
-        ttl = await redis.ttl(key)
-        if ttl <= 0:
-            await message.answer("This sign-in link has expired. Return to the website and request a new code.")
-            return
         await redis.set(key, json.dumps(data), ex=ttl)
         await redis.delete(key + ":attempts")
         await message.answer(
