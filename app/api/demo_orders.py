@@ -96,7 +96,10 @@ async def create_demo_order(
         game_account[name] = value
 
     phone = (payload.contact.phone or "").strip() or None
+    phone_digits = "".join(character for character in (phone or "") if character.isdigit())
     email = (payload.contact.email or "").strip().lower() or None
+    if phone and not 7 <= len(phone_digits) <= 15:
+        raise HTTPException(status_code=422, detail="Invalid phone number")
     if not phone and signed_in_account:
         phone = signed_in_account["phone_number"]
     if not phone and not email:
@@ -116,8 +119,10 @@ async def create_demo_order(
         # Enforce the guest limit against every supplied contact method. Otherwise,
         # rotating one field while keeping the other would bypass the shared limit.
         if phone:
+            # Ignore spaces, punctuation, and formatting differences so the same
+            # phone number always maps to the same shared rate-limit identity.
             await enforce_demo_order_rate_limit(
-                f"phone:{phone}",
+                f"phone:{phone_digits}",
                 limit=3,
                 window_seconds=15 * 60,
             )

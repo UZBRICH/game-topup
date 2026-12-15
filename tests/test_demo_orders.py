@@ -168,7 +168,7 @@ def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
         game="pubg-mobile",
         package_id="pubg-60",
         account={"player_id": "123456789"},
-        contact={"phone": "+998991234567", "email": "player@example.com"},
+        contact={"phone": "+998 (99) 123-45-67", "email": "player@example.com"},
         payment_method="demo",
         language="en",
     )
@@ -187,5 +187,34 @@ def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
         return statuses
 
     assert asyncio.run(submit_orders()) == [201, 201, 201, 429]
-    assert rate_limit_calls.count("phone:+998991234567") == 4
+    assert rate_limit_calls.count("phone:998991234567") == 4
     assert rate_limit_calls.count("email:player@example.com") == 4
+
+
+def test_demo_order_rejects_malformed_phone_numbers(monkeypatch):
+    import asyncio
+
+    from fastapi import HTTPException
+    from app.api import demo_orders
+    from app.api.demo_orders import DemoOrderRequest
+
+    async def sample_override(game_slug):
+        return [Package("pubg-60", "60 UC", 23456)]
+
+    monkeypatch.setattr(catalog, "list_packages", sample_override)
+    payload = DemoOrderRequest(
+        game="pubg-mobile",
+        package_id="pubg-60",
+        account={"player_id": "123456789"},
+        contact={"phone": "abc", "email": "player@example.com"},
+        payment_method="demo",
+        language="en",
+    )
+
+    try:
+        asyncio.run(demo_orders.create_demo_order(payload, None))
+    except HTTPException as error:
+        assert error.status_code == 422
+        assert error.detail == "Invalid phone number"
+    else:
+        raise AssertionError("Malformed phone number should be rejected")
