@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app import main as main_module\nfrom app.main import app
 from app.telegram.demo_catalog import GAMES, TEXT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -202,3 +202,33 @@ def test_miniapp_order_form_has_game_specific_fields_and_demo_only_action():
     assert 'payment_method: "demo"' in script
     assert "GAME_ACCOUNT_FIELDS" in script
     assert "/api/miniapp/demo/orders" in script
+
+
+
+def test_telegram_webhook_registration_retries_after_a_transient_failure(monkeypatch):
+    calls = []
+
+    class FakeBot:
+        async def set_webhook(self, **kwargs):
+            calls.append(kwargs)
+            if len(calls) == 1:
+                raise ConnectionError("temporary Telegram API network failure")
+
+    async def no_wait(_seconds):
+        return None
+
+    monkeypatch.setattr(main_module.asyncio, "sleep", no_wait)
+
+    async def scenario():
+        await main_module._register_telegram_webhook(
+            FakeBot(),
+            webhook_url="https://example.test/telegram/webhook",
+            webhook_secret="test-secret",
+            allowed_updates=["message"],
+        )
+
+    asyncio.run(scenario())
+
+    assert len(calls) == 2
+    assert calls[0] == calls[1]
+    assert calls[1]["url"] == "https://example.test/telegram/webhook"
