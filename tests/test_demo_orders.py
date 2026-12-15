@@ -156,8 +156,10 @@ def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
             pass
 
     session = FakeSession()
-    async def allow_rate_limit(*args, **kwargs):
-        return None
+    rate_limit_calls = []
+
+    async def allow_rate_limit(identity, **kwargs):
+        rate_limit_calls.append(identity)
 
     monkeypatch.setattr(catalog, "list_packages", sample_override)
     monkeypatch.setattr(demo_orders, "SessionLocal", lambda: session)
@@ -166,7 +168,7 @@ def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
         game="pubg-mobile",
         package_id="pubg-60",
         account={"player_id": "123456789"},
-        contact={"phone": "+998991234567", "email": None},
+        contact={"phone": "+998991234567", "email": "player@example.com"},
         payment_method="demo",
         language="en",
     )
@@ -185,3 +187,5 @@ def test_guest_demo_orders_have_a_per_contact_repeat_limit(monkeypatch):
         return statuses
 
     assert asyncio.run(submit_orders()) == [201, 201, 201, 429]
+    assert rate_limit_calls.count("phone:+998991234567") == 4
+    assert rate_limit_calls.count("email:player@example.com") == 4
