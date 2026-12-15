@@ -106,16 +106,27 @@ async def create_demo_order(
     if payload.promo_code:
         raise HTTPException(status_code=422, detail="Promo codes are not enabled in demo mode")
 
-    rate_identity = (
-        f"user:{signed_in_account['user_id']}"
-        if signed_in_account
-        else f"phone:{phone}" if phone else f"email:{email}"
-    )
-    await enforce_demo_order_rate_limit(
-        rate_identity,
-        limit=5 if signed_in_account else 3,
-        window_seconds=15 * 60,
-    )
+    if signed_in_account:
+        await enforce_demo_order_rate_limit(
+            f"user:{signed_in_account['user_id']}",
+            limit=5,
+            window_seconds=15 * 60,
+        )
+    else:
+        # Enforce the guest limit against every supplied contact method. Otherwise,
+        # rotating one field while keeping the other would bypass the shared limit.
+        if phone:
+            await enforce_demo_order_rate_limit(
+                f"phone:{phone}",
+                limit=3,
+                window_seconds=15 * 60,
+            )
+        if email:
+            await enforce_demo_order_rate_limit(
+                f"email:{email}",
+                limit=3,
+                window_seconds=15 * 60,
+            )
     package_name, price_uzs = package.name, package.price_uzs
     order_number = f"GT-{secrets.token_hex(6).upper()}"
     order = DemoOrder(
