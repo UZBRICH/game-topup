@@ -81,7 +81,7 @@
   "checkout.contact.hint": "Buyurtma boʻyicha siz bilan bogʻlanishimiz uchun telefon raqami yoki email kiriting.",
   "checkout.contact.phone": "Telefon raqami",
   "checkout.contact.email": "Email",
-  "checkout.payment.title": "Toʻlov usuli",
+  "checkout.payment.title": "Demo buyurtma rejimi",
   "pay.demo": "Faqat demo",
   "pay.demo.desc": "Bu versiyada hech qanday to‘lov amalga oshirilmaydi.",
 
@@ -128,7 +128,7 @@
   "form.password_mismatch": "Parollar mos kelmadi.",
   "form.contact": "Telefon raqami yoki email kiriting.",
   "form.max": "Eng koʻpi bilan {max} ta belgi kiriting.",
-  "form.payment": "Toʻlov usulini tanlang.",
+  "form.payment": "Demo buyurtma rejimini tanlang.",
   "form.package": "Paketni tanlang.",
   "footer.tagline": "Oʻzbekiston uchun oʻyin hisobini toʻldirish. Narxlar soʻmda.",
   "footer.pay": "Demo versiyada toʻlov yoqilmagan",
