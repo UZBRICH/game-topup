@@ -10,6 +10,7 @@ from sqlalchemy import desc, func, select
 from app.core.errors import DomainError
 from app.database import SessionLocal
 from app.models.entities import Fulfillment, Order, OrderItem, Product, Supplier
+from app.models.enums import FulfillmentStatus
 from app.services.account_access import require_operator
 from app.services.fulfillment.operator import mark_fulfillment_for_manual_review
 
@@ -24,9 +25,9 @@ class ReviewRequest(BaseModel):
 @router.get("")
 async def list_fulfillments(
     _: Operator = Depends(require_operator),
-    status: str | None = Query(default=None, max_length=32),
+    status: FulfillmentStatus | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=100_000),
 ) -> dict:
     async with SessionLocal() as session:
         query = (
@@ -38,12 +39,12 @@ async def list_fulfillments(
         )
         count_query = select(func.count(Fulfillment.id))
         if status:
-            query = query.where(Fulfillment.status == status)
-            count_query = count_query.where(Fulfillment.status == status)
+            query = query.where(Fulfillment.status == status.value)
+            count_query = count_query.where(Fulfillment.status == status.value)
         total = int(await session.scalar(count_query) or 0)
         rows = (
             await session.execute(
-                query.order_by(desc(Fulfillment.created_at))
+                query.order_by(desc(Fulfillment.created_at), desc(Fulfillment.id))
                 .offset(offset)
                 .limit(limit)
             )
