@@ -7,7 +7,6 @@ from app.core.errors import DomainError
 from app.models.entities import (
     AdminLog,
     AdminUser,
-    Fulfillment,
     Game,
     Order,
     OrderItem,
