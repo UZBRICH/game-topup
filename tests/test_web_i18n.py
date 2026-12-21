@@ -73,3 +73,21 @@ def test_javascript_formatter_matches_python():
     ).stdout
     expected = [format_uzs(n, "en").replace("UZS", "U") for n in (500, 45000, 1250000, 999999999)]
     assert json.loads(output) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected_badge"),
+    [
+        ("uz", "Faqat demo rejim"),
+        ("ru", "Только демо-режим"),
+        ("en", "Demo mode only"),
+    ],
+)
+def test_storefront_copy_does_not_imply_live_payment(lang, expected_badge):
+    messages = load_messages(lang)
+    assert messages["hero.trust.pay"] == expected_badge
+    assert "Click" not in messages["hero.lead"]
+    assert "Payme" not in messages["hero.lead"]
+    assert "Click" not in messages["meta.home.description"]
+    assert "Payme" not in messages["meta.home.description"]
+    assert "demo" in messages["hero.lead"].lower() or "demo" in messages["hero.trust.pay"].lower() or lang != "en"
