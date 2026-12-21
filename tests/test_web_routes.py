@@ -187,3 +187,17 @@ def test_checkout_offers_only_a_demo_payment_choice(client, lang):
     assert 'value="demo"' in html
     assert 'value="click"' not in html
     assert 'value="payme"' not in html
+
+
+def test_operator_fulfillment_filter_uses_known_statuses_and_bounded_pagination(client):
+    schema = client.get("/openapi.json").json()
+    operation = schema["paths"]["/api/admin/fulfillments"]["get"]
+    parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
+    status_schema = parameters["status"]["schema"]
+    assert status_schema["$ref"] == "#/components/schemas/FulfillmentStatus"
+    allowed = schema["components"]["schemas"]["FulfillmentStatus"]["enum"]
+    assert set(allowed) == {
+        "queued", "submitted", "processing", "succeeded",
+        "failed", "unknown", "review_required",
+    }
+    assert parameters["offset"]["schema"]["maximum"] == 100000
