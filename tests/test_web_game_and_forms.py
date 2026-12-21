@@ -100,9 +100,9 @@ def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):
 
 def test_checkout_offers_demo_payment_choices_without_starting_payment(client):
     html = client.get("/en/checkout").text
-    assert sorted(re.findall(r'name="payment" value="(\w+)"', html)) == ["click", "payme"]
+    assert re.findall(r'name="payment" value="(\w+)"', html) == ["demo"]
     assert "<form" in html and not re.search(r"<form[^>]*\saction=", html)
-    assert "Choosing Click or Payme does not start a payment" in html
+    assert "Selecting demo mode does not start a payment" in html
     assert "data-status-title" in html and "data-order-number" in html
 
 
