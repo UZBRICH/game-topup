@@ -3,7 +3,6 @@ import uuid
 import pytest
 
 from app.core.errors import DomainError
-from app.database import SessionLocal
 from app.models.entities import Order, User
 from app.services.payments.intents import create_payment_attempt
 
@@ -24,8 +23,8 @@ async def create_test_order(session, *, total_uzs: int = 42_000) -> tuple[User, 
 
 
 @pytest.mark.asyncio
-async def test_payment_attempt_uses_server_order_amount_and_is_idempotent() -> None:
-    async with SessionLocal() as session:
+async def test_payment_attempt_uses_server_order_amount_and_is_idempotent(isolated_session_factory) -> None:
+    async with isolated_session_factory() as session:
         async with session.begin():
             user, order = await create_test_order(session)
             key = f"test-payment:{uuid.uuid4()}"
@@ -52,8 +51,8 @@ async def test_payment_attempt_uses_server_order_amount_and_is_idempotent() -> N
 
 
 @pytest.mark.asyncio
-async def test_payment_attempt_blocks_a_second_pending_attempt() -> None:
-    async with SessionLocal() as session:
+async def test_payment_attempt_blocks_a_second_pending_attempt(isolated_session_factory) -> None:
+    async with isolated_session_factory() as session:
         async with session.begin():
             user, order = await create_test_order(session)
             await create_payment_attempt(
@@ -77,8 +76,8 @@ async def test_payment_attempt_blocks_a_second_pending_attempt() -> None:
 
 
 @pytest.mark.asyncio
-async def test_payment_attempt_cannot_be_created_for_another_users_order() -> None:
-    async with SessionLocal() as session:
+async def test_payment_attempt_cannot_be_created_for_another_users_order(isolated_session_factory) -> None:
+    async with isolated_session_factory() as session:
         async with session.begin():
             owner, order = await create_test_order(session)
             stranger = User(preferred_language="en")
