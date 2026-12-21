@@ -29,6 +29,15 @@
 - [x] Customer-facing real-order progress (account-scoped, read-only status view)
 - [ ] End-to-end sandbox tests with approved supplier
 
+## Phase 4/5 — marketplace operations and reliability
+
+- [x] Operator-only supplier and product-mapping readiness inventory
+- [ ] Demo promotions with explicit preview-only pricing and redemption limits
+- [ ] Loyalty and referral foundations with no cash-equivalent balances
+- [ ] Expanded operational analytics and support workflows
+- [ ] Monitoring, backup/restore verification, and dependency/security checks
+- [ ] Production payment and supplier sandbox integrations (external onboarding prerequisite)
+
 ## Later phases
 
 1. Approved payment-provider sandbox callbacks and reconciliation
