@@ -101,3 +101,10 @@ def test_logout_clears_session_cookie_with_secure_attributes(monkeypatch):
     assert "secure" in cookie
     assert "samesite=lax" in cookie
     assert "path=/" in cookie
+
+
+def test_readiness_endpoint_checks_database_connection():
+    with TestClient(app) as client:
+        response = client.get("/health/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "ok"}
