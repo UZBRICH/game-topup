@@ -174,6 +174,7 @@ def test_catalogue_shows_real_package_availability_and_sort_controls(client):
         ("mobile-legends", "zone_id", "field.hint.ml_zone_id", True),
         ("roblox", "username", "field.hint.roblox_username", False),
         ("brawl-stars", "player_tag", "field.hint.player_tag", False),
+        ("standoff-2", "player_id", "field.hint.player_id", True),
     ],
 )
 def test_game_account_fields_have_contextual_hints_and_mobile_input_modes(client, slug, field_name, hint, numeric):
