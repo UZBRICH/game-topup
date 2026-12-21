@@ -81,7 +81,7 @@
   "checkout.contact.hint": "Enter a phone number or an email so we can reach you about this order.",
   "checkout.contact.phone": "Phone number",
   "checkout.contact.email": "Email",
-  "checkout.payment.title": "Payment method",
+  "checkout.payment.title": "Demo checkout", 
   "pay.demo": "Demo only",
   "pay.demo.desc": "No payment will be processed in this preview.",
 
@@ -128,7 +128,7 @@
   "form.password_mismatch": "Passwords do not match.",
   "form.contact": "Enter a phone number or an email.",
   "form.max": "Use at most {max} characters.",
-  "form.payment": "Choose a payment method.",
+  "form.payment": "Select the demo checkout option.",
   "form.package": "Choose a package.",
   "footer.tagline": "Game top-up for Uzbekistan. Prices in UZS.",
   "footer.pay": "Payments are not enabled in the preview",
