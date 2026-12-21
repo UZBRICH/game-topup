@@ -11,10 +11,10 @@ from app.telegram.demo_catalog import GAMES, TEXT
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_demo_catalog_has_seven_entries_and_valid_sample_packages():
-    assert len(GAMES) == 7
+def test_demo_catalog_has_eight_entries_and_valid_sample_packages():
+    assert len(GAMES) == 8
     package_ids = []
-    preview_only = {"clash-of-clans", "telegram"}
+    preview_only = {"clash-of-clans", "telegram", "standoff-2"}
     for slug, game in GAMES.items():
         assert game["name"]
         if slug in preview_only:
