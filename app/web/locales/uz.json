@@ -349,7 +349,8 @@
   "account.real.fulfillment.succeeded": "Yetkazib beruvchi muvaffaqiyatni bildirdi",
   "account.real.fulfillment.failed": "Muvaffaqiyatsiz",
   "account.real.fulfillment.unknown": "Holat noma’lum",
-  "account.real.fulfillment.review_required": "Qo‘lda tekshirish"
+  "account.real.fulfillment.review_required": "Qo‘lda tekshirish",
+  "suppliers.count": "Yetkazib beruvchilar soni",
   "suppliers.title": "Yetkazib beruvchi tayyorgarligi",
   "suppliers.description": "Yetkazib beruvchilar va mahsulot mosliklarini ko‘rib chiqing.",
   "suppliers.load_error": "Yetkazib beruvchi ma’lumotlarini yuklab bo‘lmadi.",
