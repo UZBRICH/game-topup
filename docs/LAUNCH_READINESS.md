@@ -20,7 +20,9 @@ The following must remain disabled until the relevant launch gates are complete:
 - Operator order search, status filters, and pagination
 - Customer support tickets, private conversation history, operator replies, and status management
 - Operator-managed illustrative package prices shared by the website, demo order creation, and Telegram bot previews
-- Operator-only supplier and product-mapping readiness inventory (configuration visibility only; no supplier API calls)
+- Operator-only supplier and product-mapping readiness inventory and localized dashboard (configuration visibility only; no supplier API calls)
+- Expanded illustrative packages for Clash of Clans, Standoff 2, Telegram Stars, and Telegram Premium; account-field collection is aligned between storefront and Mini App
+- Database readiness endpoint at `/health/ready` and documented monitoring/backup-restore runbook; actual Render backup and alert configuration still requires owner verification
 - Aggregate demo-order analytics with explicit non-revenue labels
 - Operator audit records for administrative changes
 
