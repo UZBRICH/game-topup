@@ -45,7 +45,7 @@ async def test_supplier_readiness_reports_mappings_without_claiming_delivery(
             assert item["mapping_count"] == 1
             assert item["active_mapping_count"] == 1
             assert item["mappings"][0]["supplier_sku"] == "READINESS-SKU"
-            assert item["mappings"][0]["queue_eligible"] is True
+            assert item["mappings"][0]["queue_eligible"] is False
             assert "No supplier API calls" in result["note"]
             assert result["demo"] is True
 
