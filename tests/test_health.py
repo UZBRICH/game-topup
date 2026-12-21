@@ -3,7 +3,6 @@ from types import SimpleNamespace
 
 from fastapi import Response
 from fastapi.testclient import TestClient
-from sqlalchemy import text
 
 from app.api import telegram_login
 from app.database import get_db
