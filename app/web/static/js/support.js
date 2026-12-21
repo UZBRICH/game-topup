@@ -14,6 +14,7 @@ export function initSupport() {
   const list = root.querySelector("[data-support-tickets]");
   const empty = root.querySelector("[data-support-empty]");
   const status = root.querySelector("[data-support-status]");
+  const loadError = root.querySelector("[data-support-error]");
   const submit = root.querySelector("[data-support-submit]");
   const labels = {
     open: root.dataset.statusOpen, in_progress: root.dataset.statusInProgress,
@@ -77,13 +78,26 @@ export function initSupport() {
   };
 
   fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
-    .then((r) => r.json())
+    .then(async (response) => {
+      if (!response.ok) throw new Error(root.dataset.loadError);
+      return response.json();
+    })
     .then(async (account) => {
       if (!account.authenticated) { guest.hidden = false; return; }
       member.hidden = false;
-      await load();
+      try {
+        await load();
+      } catch {
+        loadError.textContent = root.dataset.loadError;
+        loadError.hidden = false;
+      }
     })
-    .catch(() => { guest.hidden = false; });
+    .catch(() => {
+      guest.hidden = true;
+      member.hidden = true;
+      loadError.textContent = root.dataset.loadError;
+      loadError.hidden = false;
+    });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
