@@ -189,6 +189,19 @@ def test_checkout_offers_only_a_demo_payment_choice(client, lang):
     assert 'value="payme"' not in html
 
 
+
+def test_fulfillment_operator_routes_require_verified_operator_session(client):
+    fulfillment_id = "00000000-0000-0000-0000-000000000001"
+
+    listing = client.get("/api/admin/fulfillments")
+    review = client.post(
+        f"/api/admin/fulfillments/{fulfillment_id}/review",
+        json={"reason": "Test review"},
+    )
+
+    assert listing.status_code == 401
+    assert review.status_code == 401
+
 def test_operator_fulfillment_filter_uses_known_statuses_and_bounded_pagination(client):
     schema = client.get("/openapi.json").json()
     operation = schema["paths"]["/api/admin/fulfillments"]["get"]
