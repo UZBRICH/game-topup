@@ -1,23 +1,38 @@
 # Development plan
 
-## Phase 2 — Foundation
+## Phase 1 — demo storefront
 
-- [x] Repository and feature branch
-- [x] Initial configuration and application layout
-- [x] PostgreSQL 16 and Redis 7 Compose services
-- [x] Initial 19 domain models
-- [x] Order, payment and fulfillment transition validators
-- [x] Initial balanced ledger posting helper
-- [x] Alembic baseline migration with PostgreSQL ledger triggers
-- [ ] Run dependency installation, migrations and tests against PostgreSQL
-- [ ] Review concurrency, trigger and refund-cap behavior
+- [x] Localized storefront and demo checkout
+- [x] Demo-only payment wording and order persistence
+- [x] Security and regression tests
+- [x] Deployed demo on Render
+
+## Phase 2 — payment and ledger foundation
+
+- [x] Idempotent ledger transaction anchors
+- [x] Server-priced payment attempts and ownership checks
+- [x] PostgreSQL migration and test coverage
+- [x] Provider and merchant readiness research
+- [ ] Merchant onboarding and provider-specific sandbox verification (external prerequisite)
+
+## Phase 3 — fulfilment foundation
+
+- [x] Paid-order-only local fulfilment queue service
+- [x] Active supplier mapping validation
+- [x] Deterministic request keys and idempotent queue creation
+- [x] Fail-closed behavior for missing supplier mappings
+- [x] PostgreSQL tests for queue eligibility and duplicate calls
+- [ ] Supplier contract and approved integration documentation
+- [ ] Outbox/worker and provider-specific adapter (after supplier approval)
+- [ ] Operator queue management and safe retry/reconciliation
+- [ ] Customer-facing real-order progress
+- [ ] End-to-end sandbox tests with approved supplier
 
 ## Later phases
 
-1. Catalog and admin workflows
-2. Verify official supplier documentation; implement one approved supplier
-3. Click/Payme sandbox integrations after official documentation review
-4. Website and Telegram bot; bot uses authenticated HTTP API
-5. Reconciliation, end-to-end tests and production readiness
+1. Approved payment-provider sandbox callbacks and reconciliation
+2. Approved supplier sandbox integration and end-to-end order fulfilment
+3. Production readiness, privacy/consumer terms, support and launch review
 
-No real credentials or live integrations are part of this phase.
+No live payment or supplier credentials are part of these phases until the
+authorized adult/business representative completes the required onboarding.
