@@ -62,6 +62,36 @@ def test_demo_order_rejects_unknown_packages_without_saving():
     assert response.status_code == 404
 
 
+def test_demo_order_rejects_promo_codes_without_creating_an_order(monkeypatch):
+    from app.api import demo_orders
+
+    async def sample_override(game_slug):
+        assert game_slug == "pubg-mobile"
+        return [Package("pubg-60", "60 UC", 23456)]
+
+    async def rate_limit_must_not_run(*args, **kwargs):
+        raise AssertionError("Promo requests must be rejected before rate limiting or persistence")
+
+    monkeypatch.setattr(catalog, "list_packages", sample_override)
+    monkeypatch.setattr(demo_orders, "enforce_demo_order_rate_limit", rate_limit_must_not_run)
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/demo/orders",
+            json={
+                "game": "pubg-mobile",
+                "package_id": "pubg-60",
+                "account": {"player_id": "123456789"},
+                "contact": {"phone": "+998901234567"},
+                "payment_method": "demo",
+                "promo_code": "SAVE10",
+                "language": "en",
+            },
+        )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Promo codes are not enabled in demo mode"
+
+
 def test_demo_order_rejects_mismatched_game_account_fields():
     with TestClient(app) as client:
         response = client.post(
