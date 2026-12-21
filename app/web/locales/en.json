@@ -349,7 +349,8 @@
   "account.real.fulfillment.succeeded": "Supplier reported success",
   "account.real.fulfillment.failed": "Failed",
   "account.real.fulfillment.unknown": "Status unknown",
-  "account.real.fulfillment.review_required": "Manual review"
+  "account.real.fulfillment.review_required": "Manual review",
+  "suppliers.count": "Supplier count",
   "suppliers.title": "Supplier readiness",
   "suppliers.description": "Review supplier records and product mappings.",
   "suppliers.load_error": "Could not load supplier readiness.",
