@@ -349,7 +349,8 @@
   "account.real.fulfillment.succeeded": "Поставщик сообщил об успехе",
   "account.real.fulfillment.failed": "Ошибка",
   "account.real.fulfillment.unknown": "Статус неизвестен",
-  "account.real.fulfillment.review_required": "Ручная проверка"
+  "account.real.fulfillment.review_required": "Ручная проверка",
+  "suppliers.count": "Количество поставщиков",
   "suppliers.title": "Готовность поставщиков",
   "suppliers.description": "Просмотр поставщиков и связей с товарами.",
   "suppliers.load_error": "Не удалось загрузить данные о поставщиках.",
