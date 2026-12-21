@@ -179,3 +179,10 @@ def test_favicon_is_served_at_the_conventional_path(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("image/svg+xml")
     assert "<svg" in response.text
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_checkout_offers_only_a_demo_payment_choice(client, lang):
+    html = client.get(f"/{lang}/checkout").text
+    assert 'value="demo"' in html
+    assert 'value="click"' not in html
+    assert 'value="payme"' not in html
