@@ -122,12 +122,16 @@ class Payment(UUIDPrimaryKey, TimestampMixin, Base):
     __tablename__ = "payments"
     __table_args__ = (
         UniqueConstraint("provider", "provider_txn_id"),
+        UniqueConstraint(
+            "order_id", "idempotency_key", name="uq_payments_order_id_idempotency_key"
+        ),
         CheckConstraint("amount_uzs >= 0", name="amount_nonnegative"),
     )
 
     order_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("orders.id"))
     provider: Mapped[str] = mapped_column(String(40))
     provider_txn_id: Mapped[str | None] = mapped_column(String(160))
+    idempotency_key: Mapped[str | None] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(40), default="pending")
     amount_uzs: Mapped[int] = mapped_column(BigInteger)
 
