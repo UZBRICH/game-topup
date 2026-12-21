@@ -45,7 +45,23 @@ async def test_supplier_readiness_reports_mappings_without_claiming_delivery(
             assert item["mapping_count"] == 1
             assert item["active_mapping_count"] == 1
             assert item["mappings"][0]["supplier_sku"] == "READINESS-SKU"
+            assert item["mappings"][0]["product_is_active"] is True
+            assert item["mappings"][0]["game_is_active"] is True
             assert item["mappings"][0]["queue_eligible"] is False
+
+            supplier.is_active = True
+            await session.flush()
+            active_result = await build_supplier_readiness(session)
+            active_item = next(row for row in active_result["suppliers"] if row["id"] == str(supplier.id))
+            assert active_item["mappings"][0]["queue_eligible"] is True
+
+            product.is_active = False
+            await session.flush()
+            inactive_product_result = await build_supplier_readiness(session)
+            inactive_product_item = next(
+                row for row in inactive_product_result["suppliers"] if row["id"] == str(supplier.id)
+            )
+            assert inactive_product_item["mappings"][0]["queue_eligible"] is False
             assert "No supplier API calls" in result["note"]
             assert result["demo"] is True
 
