@@ -194,8 +194,11 @@ def test_operator_fulfillment_filter_uses_known_statuses_and_bounded_pagination(
     operation = schema["paths"]["/api/admin/fulfillments"]["get"]
     parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
     status_schema = parameters["status"]["schema"]
-    assert status_schema["$ref"] == "#/components/schemas/FulfillmentStatus"
-    allowed = schema["components"]["schemas"]["FulfillmentStatus"]["enum"]
+    # FastAPI may inline enum schemas for query parameters instead of using a component ref.
+    if "$ref" in status_schema:
+        allowed = schema["components"]["schemas"][status_schema["$ref"].rsplit("/", 1)[-1]]["enum"]
+    else:
+        allowed = status_schema["enum"]
     assert set(allowed) == {
         "queued", "submitted", "processing", "succeeded",
         "failed", "unknown", "review_required",
