@@ -363,6 +363,6 @@
   "suppliers.cost": "Configured cost",
   "suppliers.sku": "Supplier SKU",
   "suppliers.game": "Game",
-  "suppliers.product": "Supplier count",
+  "suppliers.product": "Product",
   "suppliers.demo_note": "Configuration visibility only. This page does not contact suppliers or deliver game credits."
 }
