@@ -26,7 +26,7 @@
 - [x] Audit logging for operator review
 - [ ] Supplier contract and approved integration documentation
 - [ ] Outbox/worker and provider-specific adapter (after supplier approval)
-- [ ] Customer-facing real-order progress
+- [x] Customer-facing real-order progress (account-scoped, read-only status view)
 - [ ] End-to-end sandbox tests with approved supplier
 
 ## Later phases

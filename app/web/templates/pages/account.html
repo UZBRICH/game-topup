@@ -55,5 +55,36 @@
     <p data-order-empty hidden class="text-muted">{{ t('account.orders.empty') }} <a class="font-semibold underline" href="/{{ lang }}/">{{ t('account.orders.shop') }}</a></p>
     <div data-order-items class="grid gap-4"></div>
   </section>
+
+  <section data-account-real-orders hidden class="space-y-4"
+           data-currency-unit="{{ currency_unit }}"
+           data-order-created="{{ t('account.real.status.created') }}"
+           data-order-awaiting-payment="{{ t('account.real.status.awaiting_payment') }}"
+           data-order-paid="{{ t('account.real.status.paid') }}"
+           data-order-processing="{{ t('account.real.status.processing') }}"
+           data-order-completed="{{ t('account.real.status.completed') }}"
+           data-order-failed="{{ t('account.real.status.failed') }}"
+           data-order-cancelled="{{ t('account.real.status.cancelled') }}"
+           data-order-refund-pending="{{ t('account.real.status.refund_pending') }}"
+           data-order-refunded="{{ t('account.real.status.refunded') }}"
+           data-order-review-required="{{ t('account.real.status.review_required') }}"
+           data-fulfillment-not-queued="{{ t('account.real.fulfillment.not_queued') }}"
+           data-fulfillment-queued="{{ t('account.real.fulfillment.queued') }}"
+           data-fulfillment-submitted="{{ t('account.real.fulfillment.submitted') }}"
+           data-fulfillment-processing="{{ t('account.real.fulfillment.processing') }}"
+           data-fulfillment-succeeded="{{ t('account.real.fulfillment.succeeded') }}"
+           data-fulfillment-failed="{{ t('account.real.fulfillment.failed') }}"
+           data-fulfillment-unknown="{{ t('account.real.fulfillment.unknown') }}"
+           data-fulfillment-review-required="{{ t('account.real.fulfillment.review_required') }}"
+           data-note="{{ t('account.real.note') }}">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="section-title">{{ t('account.real.title') }}</h2>
+      <button type="button" data-account-real-refresh class="btn btn-secondary">{{ t('account.orders.refresh') }}</button>
+    </div>
+    <p class="text-sm text-muted">{{ t('account.real.description') }}</p>
+    <p data-real-order-empty hidden class="text-muted">{{ t('account.real.empty') }}</p>
+    <div data-real-order-items class="grid gap-4"></div>
+    <p class="text-xs text-muted">{{ t('account.real.note') }}</p>
+  </section>
 </div>
 {% endblock %}

@@ -32,8 +32,9 @@ contact game-credit suppliers.
 4. Add an outbox/worker with bounded retries, timeouts, idempotency and a
    `review_required` path for ambiguous supplier responses.
 5. Do not retry an unknown supplier result unless the supplier confirms idempotency.
-6. Add customer-facing real-order progress based only on server-side fulfillment
-   records, with strict order ownership checks.
+6. Customer-facing real-order progress is implemented as a read-only, account-scoped
+   view of server-side order and fulfilment records. The view deliberately does not
+   claim payment or game-credit delivery based only on a status label.
 7. Test concurrency, delayed responses, timeouts, partial fulfilment, supplier
    outages, cancellation and refund escalation.
 8. Complete adult-led business, merchant and supplier onboarding before accepting

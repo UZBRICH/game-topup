@@ -96,12 +96,51 @@ function renderOrder(order, history) {
   return card;
 }
 
+
+function realStatusLabel(panel, prefix, status) {
+  const key = String(status || "unknown").replace(/_/g, "-");
+  const label = panel.dataset[prefix + key.replace(/(^|-)([a-z])/g, (_, sep, char) => char.toUpperCase())];
+  return label || String(status || "unknown").replace(/_/g, " ");
+}
+
+function renderRealOrder(order, panel) {
+  const card = element("article", "rounded-2xl border border-line bg-surface p-5 space-y-3");
+  const top = element("div", "flex flex-wrap items-center justify-between gap-2");
+  const shortId = String(order.order_id || "").slice(-8).toUpperCase();
+  top.append(element("strong", "font-bold", "Order #" + shortId));
+  top.append(element("span", "inline-flex rounded-full bg-paper px-3 py-1 text-xs font-semibold",
+    realStatusLabel(panel, "order", order.status)));
+  card.append(top);
+
+  const created = element("time", "text-xs text-muted", formatDate(order.created_at, document.documentElement.lang));
+  created.dateTime = order.created_at || "";
+  card.append(created);
+
+  const items = element("ul", "space-y-3");
+  for (const item of (Array.isArray(order.items) ? order.items : [])) {
+    const row = element("li", "rounded-xl border border-line p-3 space-y-2");
+    row.append(element("p", "font-semibold", item.name + " × " + item.quantity));
+    const states = Array.isArray(item.fulfillment_statuses) ? item.fulfillment_statuses : ["not_queued"];
+    const stateList = element("div", "flex flex-wrap gap-2");
+    for (const state of states) {
+      stateList.append(element("span", "inline-flex rounded-full bg-paper px-2.5 py-1 text-xs font-medium",
+        realStatusLabel(panel, "fulfillment", state)));
+    }
+    row.append(stateList);
+    items.append(row);
+  }
+  card.append(items);
+  card.append(element("p", "font-semibold", formatUzs(order.total_uzs, panel.dataset.currencyUnit || "UZS")));
+  return card;
+}
+
 export function initAccountArea() {
   const root = document.querySelector("[data-account-area]");
   if (!root) return;
   const sessionPanel = root.querySelector("[data-account-session]");
   const guestPanel = root.querySelector("[data-account-guest]");
   const history = root.querySelector("[data-order-history]");
+  const realHistory = root.querySelector("[data-account-real-orders]");
   const errorPanel = root.querySelector("[data-account-error]");
   const retry = root.querySelector("[data-account-retry]");
   const refresh = root.querySelector("[data-account-refresh]");
@@ -111,25 +150,40 @@ export function initAccountArea() {
     if (errorPanel) errorPanel.hidden = false;
     if (guestPanel) guestPanel.hidden = true;
     if (history) history.hidden = true;
+    if (realHistory) realHistory.hidden = true;
   };
 
   async function loadOrders() {
-    if (!history) return;
-    const list = history.querySelector("[data-order-items]");
-    const empty = history.querySelector("[data-order-empty]");
+    const realRefresh = root.querySelector("[data-account-real-refresh]");
+    const list = history?.querySelector("[data-order-items]");
+    const empty = history?.querySelector("[data-order-empty]");
+    const realList = realHistory?.querySelector("[data-real-order-items]");
+    const realEmpty = realHistory?.querySelector("[data-real-order-empty]");
     if (refresh) refresh.disabled = true;
+    if (realRefresh) realRefresh.disabled = true;
     try {
-      const response = await fetch("/api/account/orders", { credentials: "same-origin", cache: "no-store" });
-      if (!response.ok) throw new Error("Could not load orders");
-      const data = await response.json();
-      list.replaceChildren(...data.orders.map(order => renderOrder(order, history)));
-      empty.hidden = data.orders.length > 0;
+      const requests = await Promise.all([
+        fetch("/api/account/orders", { credentials: "same-origin", cache: "no-store" }),
+        fetch("/api/account/real-orders", { credentials: "same-origin", cache: "no-store" }),
+      ]);
+      if (requests.some(response => !response.ok)) throw new Error("Could not load orders");
+      const [demoData, realData] = await Promise.all(requests.map(response => response.json()));
+      if (history && list && empty) {
+        list.replaceChildren(...demoData.orders.map(order => renderOrder(order, history)));
+        empty.hidden = demoData.orders.length > 0;
+        history.hidden = false;
+      }
+      if (realHistory && realList && realEmpty) {
+        realList.replaceChildren(...realData.orders.map(order => renderRealOrder(order, realHistory)));
+        realEmpty.hidden = realData.orders.length > 0;
+        realHistory.hidden = false;
+      }
       if (errorPanel) errorPanel.hidden = true;
-      history.hidden = false;
     } catch {
       showError();
     } finally {
       if (refresh) refresh.disabled = false;
+      if (realRefresh) realRefresh.disabled = false;
     }
   }
 
@@ -173,6 +227,7 @@ export function initAccountArea() {
 
   retry?.addEventListener("click", loadAccount);
   refresh?.addEventListener("click", loadOrders);
+  root.querySelector("[data-account-real-refresh]")?.addEventListener("click", loadOrders);
   const logout = root.querySelector("[data-account-logout]");
   logout?.addEventListener("click", async () => {
     logout.disabled = true;
