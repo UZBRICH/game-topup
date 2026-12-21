@@ -20,6 +20,7 @@ The following must remain disabled until the relevant launch gates are complete:
 - Operator order search, status filters, and pagination
 - Customer support tickets, private conversation history, operator replies, and status management
 - Operator-managed illustrative package prices shared by the website, demo order creation, and Telegram bot previews
+- Operator-only supplier and product-mapping readiness inventory (configuration visibility only; no supplier API calls)
 - Aggregate demo-order analytics with explicit non-revenue labels
 - Operator audit records for administrative changes
 
