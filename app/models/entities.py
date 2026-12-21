@@ -176,7 +176,7 @@ class LedgerEntry(UUIDPrimaryKey, Base):
     __table_args__ = (CheckConstraint("amount_uzs > 0", name="amount_positive"),)
 
     txn_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("ledger_transactions.id"), index=True
+        UUID(as_uuid=True), ForeignKey("ledger_transactions.id", ondelete="RESTRICT"), index=True
     )
     account: Mapped[str] = mapped_column(String(60))
     direction: Mapped[str] = mapped_column(String(6))
