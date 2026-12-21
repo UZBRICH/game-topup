@@ -40,9 +40,6 @@ async def create_payment_attempt(
         raise DomainError("order_not_found", "Order was not found", status_code=404)
     if order.total_uzs <= 0:
         raise DomainError("invalid_order_amount", "Order amount must be positive")
-    if order.status not in {"created", "awaiting_payment"}:
-        raise DomainError("order_not_payable", "This order cannot accept a payment attempt", 409)
-
     existing = await session.scalar(
         select(Payment).where(
             Payment.order_id == order.id,
@@ -57,6 +54,9 @@ async def create_payment_attempt(
                 status_code=409,
             )
         return existing
+
+    if order.status not in {"created", "awaiting_payment"}:
+        raise DomainError("order_not_payable", "This order cannot accept a payment attempt", 409)
 
     pending = await session.scalar(
         select(Payment)
