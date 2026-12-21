@@ -54,9 +54,9 @@ def test_package_names_are_escaped(client, sample_packages):
         ("free-fire", ["player_id"]),
         ("roblox", ["username"]),
         ("brawl-stars", ["player_tag"]),
-        ("clash-of-clans", []),
-        ("telegram", []),
-        ("standoff-2", []),
+        ("clash-of-clans", ["player_tag"]),
+        ("telegram", ["username"]),
+        ("standoff-2", ["player_id"]),
     ],
 )
 def test_game_account_fields(client, slug, expected):
@@ -65,21 +65,18 @@ def test_game_account_fields(client, slug, expected):
     assert names == expected
 
 
-def test_new_catalog_entries_are_preview_only(client):
-    clash = client.get("/en/games/clash-of-clans").text
-    telegram = client.get("/en/games/telegram").text
-    standoff = client.get("/en/games/standoff-2").text
-    assert "Packages are not available yet" in clash
-    assert "Packages are not available yet" in telegram
-    assert "Packages are not available yet" in standoff
-    assert 'id="acct-username"' not in telegram
-
-
-def test_preview_only_entries_do_not_render_account_inputs(client):
-    for slug in ("clash-of-clans", "telegram", "standoff-2"):
+def test_expanded_catalog_entries_render_demo_packages_and_account_inputs(client):
+    expected_fields = {
+        "clash-of-clans": 'name="player_tag"',
+        "telegram": 'name="username"',
+        "standoff-2": 'name="player_id"',
+    }
+    for slug, field in expected_fields.items():
         html = client.get(f"/en/games/{slug}").text
-        assert 'id="acct-' not in html
-        assert 'data-continue disabled' in html
+        assert 'data-package-name="' in html
+        assert 'data-price="' in html
+        assert field in html
+        assert "Packages are not available yet" not in html
 
 
 def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):
@@ -159,9 +156,9 @@ def test_operator_dashboard_search_uses_safe_text_rendering(client):
 def test_catalogue_shows_real_package_availability_and_sort_controls(client):
     html = client.get("/en/").text
     assert 'data-available="true"' in html
-    assert 'data-available="false"' in html
+    assert 'data-available="false"' not in html
     assert "Sample packages available" in html
-    assert "Coming soon" in html
+    assert "Coming soon" not in html
     assert 'data-sort' in html and 'data-reset' in html
     script = client.get("/static/js/catalog.js").text
     assert "data-search-text" in script or "searchText" in script
