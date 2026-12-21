@@ -349,5 +349,20 @@
   "account.real.fulfillment.succeeded": "Supplier reported success",
   "account.real.fulfillment.failed": "Failed",
   "account.real.fulfillment.unknown": "Status unknown",
-  "account.real.fulfillment.review_required": "Manual review"
+  "account.real.fulfillment.review_required": "Manual review",
+  "suppliers.count": "Supplier count",
+  "suppliers.title": "Supplier readiness",
+  "suppliers.description": "Review supplier records and product mappings.",
+  "suppliers.load_error": "Could not load supplier readiness.",
+  "suppliers.empty": "No supplier mappings are configured.",
+  "suppliers.active": "Active",
+  "suppliers.inactive": "Inactive",
+  "suppliers.eligible": "Eligible for internal queue",
+  "suppliers.not_eligible": "Not eligible for internal queue",
+  "suppliers.mappings": "mappings",
+  "suppliers.cost": "Configured cost",
+  "suppliers.sku": "Supplier SKU",
+  "suppliers.game": "Game",
+  "suppliers.product": "Product",
+  "suppliers.demo_note": "Configuration visibility only. This page does not contact suppliers or deliver game credits."
 }

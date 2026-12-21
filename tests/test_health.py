@@ -5,6 +5,7 @@ from fastapi import Response
 from fastapi.testclient import TestClient
 
 from app.api import telegram_login
+from app.database import get_db
 from app.main import app
 
 
@@ -101,3 +102,28 @@ def test_logout_clears_session_cookie_with_secure_attributes(monkeypatch):
     assert "secure" in cookie
     assert "samesite=lax" in cookie
     assert "path=/" in cookie
+
+
+def test_readiness_endpoint_runs_database_probe():
+    class ProbeSession:
+        def __init__(self):
+            self.statements = []
+
+        async def execute(self, statement):
+            self.statements.append(str(statement))
+
+    session = ProbeSession()
+
+    async def override_get_db():
+        yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            response = client.get("/health/ready")
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "ok"}
+    assert session.statements == ["SELECT 1"]

@@ -48,7 +48,8 @@ GAMES: tuple[Game, ...] = (
          (GameField("username", "field.username", hint_key="field.hint.roblox_username"),)),
     Game("brawl-stars", "Brawl Stars", "BS", "action",
          (GameField("player_tag", "field.player_tag", hint_key="field.hint.player_tag"),)),
-    Game("standoff-2", "Standoff 2", "ST", "action", ()),
+    Game("standoff-2", "Standoff 2", "ST", "action",
+         (GameField("player_id", "field.player_id", hint_key="field.hint.player_id", inputmode="numeric"),)),
 )
 
 GAMES_BY_SLUG = {game.slug: game for game in GAMES}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set noindex = true %}
+{% block title %}{{ t('suppliers.title') }} | {{ site_name }}{% endblock %}
+{% block description %}{{ t('suppliers.description') }}{% endblock %}
+{% block content %}
+<section class="space-y-6" data-admin-suppliers
+ data-load-error="{{ t('suppliers.load_error') }}"
+ data-empty="{{ t('suppliers.empty') }}"
+ data-active="{{ t('suppliers.active') }}"
+ data-inactive="{{ t('suppliers.inactive') }}"
+ data-eligible="{{ t('suppliers.eligible') }}"
+ data-not-eligible="{{ t('suppliers.not_eligible') }}"
+ data-mappings="{{ t('suppliers.mappings') }}"
+ data-cost="{{ t('suppliers.cost') }}"
+ data-sku="{{ t('suppliers.sku') }}"
+ data-game="{{ t('suppliers.game') }}"
+ data-supplier-count="{{ t('suppliers.count') }}">
+ <div class="flex flex-wrap items-end justify-between gap-4">
+  <div><p class="eyebrow">{{ t('admin.eyebrow') }}</p><h1 class="page-title">{{ t('suppliers.title') }}</h1><p class="mt-2 text-muted">{{ t('suppliers.description') }}</p></div>
+  <div class="flex gap-2"><button class="btn btn-secondary" type="button" data-suppliers-refresh>{{ t('admin.refresh') }}</button><a class="btn btn-secondary" href="/{{ lang }}/admin">{{ t('admin.title') }}</a></div>
+ </div>
+ <p class="rounded-xl border border-line bg-surface p-4 text-sm text-muted">{{ t('suppliers.demo_note') }}</p>
+ <p data-suppliers-status class="text-sm" role="status" aria-live="polite"></p>
+ <div data-suppliers-metrics class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+ <div data-suppliers-list class="grid gap-4"></div>
+</section>
+{% endblock %}

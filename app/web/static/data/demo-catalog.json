@@ -51,14 +51,61 @@
       "name": "Clash of Clans",
       "emoji": "🛡️",
       "cover": "/static/images/games/clash-of-clans.svg",
-      "packages": []
+      "packages": [
+        {
+          "id": "coc-gems-80",
+          "name": "80 Gems",
+          "price_uzs": 14000
+        },
+        {
+          "id": "coc-gems-500",
+          "name": "500 Gems",
+          "price_uzs": 70000
+        },
+        {
+          "id": "coc-gems-1200",
+          "name": "1,200 Gems",
+          "price_uzs": 140000
+        }
+      ]
     },
     {
       "slug": "telegram",
       "name": "Telegram",
       "emoji": "✈️",
       "cover": "/static/images/games/telegram.svg",
-      "packages": []
+      "packages": [
+        {
+          "id": "tg-stars-50",
+          "name": "50 Telegram Stars",
+          "price_uzs": 16000
+        },
+        {
+          "id": "tg-stars-100",
+          "name": "100 Telegram Stars",
+          "price_uzs": 31000
+        },
+        {
+          "id": "tg-stars-250",
+          "name": "250 Telegram Stars",
+          "price_uzs": 76000
+        },
+        {
+          "id": "tg-premium-3m",
+          "name": "Telegram Premium · 3 months",
+          "price_uzs": 165000
+        },
+        {
+          "id": "tg-premium-6m",
+          "name": "Telegram Premium · 6 months",
+          "price_uzs": 310000
+        },
+        {
+          "id": "tg-premium-12m",
+          "name": "Telegram Premium · 12 months",
+          "price_uzs": 590000
+        }
+      ]
     },
     {
       "slug": "free-fire",
@@ -108,7 +155,23 @@
       "slug": "standoff-2",
       "name": "Standoff 2",
       "emoji": "🎯",
-      "packages": [],
+      "packages": [
+        {
+          "id": "so2-gold-100",
+          "name": "100 Gold",
+          "price_uzs": 17000
+        },
+        {
+          "id": "so2-gold-500",
+          "name": "500 Gold",
+          "price_uzs": 75000
+        },
+        {
+          "id": "so2-gold-1000",
+          "name": "1,000 Gold",
+          "price_uzs": 145000
+        }
+      ],
       "cover": "/static/images/games/standoff-2.svg"
     },
     {

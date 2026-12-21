@@ -29,6 +29,20 @@
 - [x] Customer-facing real-order progress (account-scoped, read-only status view)
 - [ ] End-to-end sandbox tests with approved supplier
 
+## Phase 4/5 — marketplace operations and reliability
+
+- [x] Operator-only supplier and product-mapping readiness API and localized dashboard
+- [x] Expanded illustrative catalogue with customer account fields in storefront and Mini App
+- [x] Database readiness endpoint regression coverage
+- [x] Monitoring and backup/restore operations runbook
+- [ ] Verify actual Render backup configuration and complete an isolated restore exercise
+- [ ] Configure workspace alerts and review operational thresholds
+- [ ] Demo promotions with safe preview pricing, per-customer limits, and idempotent redemption records
+- [ ] Loyalty and referral foundations after real paid-order events exist; no rewards for demo orders
+- [ ] Review remaining analytics and support workflow gaps
+- [ ] Dependency/security checks and production verification
+- [ ] Production payment and supplier sandbox integrations (external onboarding prerequisite)
+
 ## Later phases
 
 1. Approved payment-provider sandbox callbacks and reconciliation
