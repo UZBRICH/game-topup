@@ -14,6 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.api.demo_orders import router as demo_orders_router
 from app.api.account_orders import router as account_orders_router
 from app.api.admin import router as admin_router
+from app.api.admin_fulfillment import router as admin_fulfillment_router
 from app.api.support import router as support_router
 from app.api.admin_support import router as admin_support_router
 from app.api.admin_catalog import router as admin_catalog_router
@@ -64,8 +65,6 @@ async def _register_telegram_webhook(
             logger.info("Telegram preview webhook registered.")
             return
         except (TelegramBadRequest, TelegramForbiddenError, TelegramUnauthorizedError) as exc:
-            # These responses indicate a rejected request or invalid bot credentials;
-            # retrying cannot fix them and would create an endless log loop.
             logger.error(
                 "Telegram webhook registration was rejected (%s); automatic retries stopped. "
                 "Check the bot token, webhook URL and Telegram webhook configuration.",
@@ -164,12 +163,10 @@ def _is_same_origin_mutation(request: Request) -> bool:
     """Reject browser mutations initiated by a different origin."""
     fetch_site = request.headers.get("sec-fetch-site", "").lower()
     if fetch_site and fetch_site not in {"same-origin", "none"}:
-        # "same-site" is not sufficient: a sibling subdomain is still cross-origin.
         return False
 
     origin = request.headers.get("origin")
     if not origin:
-        # Non-browser clients may not send Origin or Fetch Metadata headers.
         return True
 
     try:
@@ -220,6 +217,7 @@ app.include_router(health_router)
 app.include_router(demo_orders_router)
 app.include_router(account_orders_router)
 app.include_router(admin_router)
+app.include_router(admin_fulfillment_router)
 app.include_router(support_router)
 app.include_router(admin_support_router)
 app.include_router(admin_catalog_router)

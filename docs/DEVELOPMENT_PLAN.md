@@ -22,9 +22,10 @@
 - [x] Deterministic request keys and idempotent queue creation
 - [x] Fail-closed behavior for missing supplier mappings
 - [x] PostgreSQL tests for queue eligibility and duplicate calls
+- [x] Operator queue visibility and manual-review action
+- [x] Audit logging for operator review
 - [ ] Supplier contract and approved integration documentation
 - [ ] Outbox/worker and provider-specific adapter (after supplier approval)
-- [ ] Operator queue management and safe retry/reconciliation
 - [ ] Customer-facing real-order progress
 - [ ] End-to-end sandbox tests with approved supplier
 
