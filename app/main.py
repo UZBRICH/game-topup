@@ -13,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.demo_orders import router as demo_orders_router
 from app.api.account_orders import router as account_orders_router
+from app.api.account_real_orders import router as account_real_orders_router
 from app.api.admin import router as admin_router
 from app.api.admin_fulfillment import router as admin_fulfillment_router
 from app.api.support import router as support_router
@@ -216,6 +217,7 @@ async def secure_api_requests(request: Request, call_next):
 app.include_router(health_router)
 app.include_router(demo_orders_router)
 app.include_router(account_orders_router)
+app.include_router(account_real_orders_router)
 app.include_router(admin_router)
 app.include_router(admin_fulfillment_router)
 app.include_router(support_router)
