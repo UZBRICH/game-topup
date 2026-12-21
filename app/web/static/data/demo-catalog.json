@@ -108,7 +108,8 @@
       "slug": "standoff-2",
       "name": "Standoff 2",
       "emoji": "🎯",
-      "packages": []
+      "packages": [],
+      "cover": "/static/images/games/standoff-2.svg"
     },
     {
       "slug": "brawl-stars",
