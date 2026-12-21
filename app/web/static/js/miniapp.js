@@ -351,7 +351,8 @@ const GAME_ACCOUNT_FIELDS = {
   "telegram": [{ name: "username", label: "common.username", hint: "field.hint.telegramUsername", placeholder: "@sample", maxLength: 40 }],
   "free-fire": [{ name: "player_id", label: "common.playerId", hint: "field.hint.playerId", inputmode: "numeric", placeholder: "123456789", maxLength: 40 }],
   "roblox": [{ name: "username", label: "common.username", hint: "field.hint.robloxUsername", placeholder: "sample_username", maxLength: 40 }],
-  "brawl-stars": [{ name: "player_tag", label: "common.playerTag", hint: "field.hint.playerTag", placeholder: "#ABC123", maxLength: 40 }]
+  "brawl-stars": [{ name: "player_tag", label: "common.playerTag", hint: "field.hint.playerTag", placeholder: "#ABC123", maxLength: 40 }],
+  "standoff-2": [{ name: "player_id", label: "common.playerId", hint: "field.hint.playerId", inputmode: "numeric", placeholder: "123456789", maxLength: 40 }]
 };
 
 
