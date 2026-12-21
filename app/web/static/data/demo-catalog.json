@@ -105,6 +105,12 @@
       ]
     },
     {
+      "slug": "standoff-2",
+      "name": "Standoff 2",
+      "emoji": "🎯",
+      "packages": []
+    },
+    {
       "slug": "brawl-stars",
       "name": "Brawl Stars",
       "emoji": "⭐",
