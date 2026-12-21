@@ -1,8 +1,6 @@
 import uuid
 
 import pytest
-from sqlalchemy import select
-
 from app.models.entities import Game, Product, Supplier, SupplierProduct
 from app.api.admin_suppliers import build_supplier_readiness
 
