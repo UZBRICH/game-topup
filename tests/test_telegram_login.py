@@ -32,3 +32,23 @@ def test_expired_or_tampered_session_token_is_rejected():
     token = create_session_token(user_id, now=1_700_000_000)
     assert read_session_token(token, now=1_700_100_000) is None
     assert read_session_token(token[:-1] + ("0" if token[-1] != "0" else "1"), now=1_700_000_001) is None
+
+
+def test_session_token_expires_at_the_exact_boundary():
+    user_id = uuid.uuid4()
+    token = create_session_token(user_id, now=1_700_000_000)
+    settings_expiry = 1_700_000_000 + 86400
+    assert read_session_token(token, now=settings_expiry - 1) == user_id
+    assert read_session_token(token, now=settings_expiry) is None
+
+
+def test_malformed_session_tokens_are_rejected():
+    for token in (
+        "",
+        "not-a-session",
+        "not-a-uuid.1700000000.signature",
+        f"{uuid.uuid4()}.not-a-timestamp.signature",
+        f"{uuid.uuid4()}.1700000000.",
+        f"{uuid.uuid4()}.1700000000.signature.extra",
+    ):
+        assert read_session_token(token, now=1_700_000_001) is None
