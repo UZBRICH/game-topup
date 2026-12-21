@@ -25,7 +25,7 @@ def test_demo_order_can_be_created_and_tracked_by_checkout_contact(monkeypatch):
                 "package_id": "pubg-60",
                 "account": {"player_id": "123456789"},
                 "contact": {"phone": "+998901234567", "email": None},
-                "payment_method": "click",
+                "payment_method": "demo",
                 "language": "en",
             },
         )
@@ -54,7 +54,7 @@ def test_demo_order_rejects_unknown_packages_without_saving():
                 "package_id": "not-a-real-package",
                 "account": {"player_id": "123456789"},
                 "contact": {"phone": "+998901234567"},
-                "payment_method": "payme",
+                "payment_method": "demo",
                 "language": "uz",
             },
         )
@@ -70,7 +70,7 @@ def test_demo_order_rejects_mismatched_game_account_fields():
                 "package_id": "ml-86",
                 "account": {"player_id": "123456789"},
                 "contact": {"email": "player@example.com"},
-                "payment_method": "click",
+                "payment_method": "demo",
                 "language": "en",
             },
         )
@@ -218,3 +218,19 @@ def test_demo_order_rejects_malformed_phone_numbers(monkeypatch):
         assert error.detail == "Invalid phone number"
     else:
         raise AssertionError("Malformed phone number should be rejected")
+
+
+@pytest.mark.parametrize("method", ["click", "payme"])
+def test_demo_order_request_rejects_unavailable_live_payment_methods(method):
+    from pydantic import ValidationError
+    from app.api.demo_orders import DemoOrderRequest
+
+    with pytest.raises(ValidationError):
+        DemoOrderRequest(
+            game="pubg-mobile",
+            package_id="pubg-60",
+            account={"player_id": "123456789"},
+            contact={"phone": "+998901234567"},
+            payment_method=method,
+            language="en",
+        )
