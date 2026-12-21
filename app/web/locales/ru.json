@@ -350,4 +350,18 @@
   "account.real.fulfillment.failed": "Ошибка",
   "account.real.fulfillment.unknown": "Статус неизвестен",
   "account.real.fulfillment.review_required": "Ручная проверка"
+  "suppliers.title": "Готовность поставщиков",
+  "suppliers.description": "Просмотр поставщиков и связей с товарами.",
+  "suppliers.load_error": "Не удалось загрузить данные о поставщиках.",
+  "suppliers.empty": "Связи с поставщиками не настроены.",
+  "suppliers.active": "Активен",
+  "suppliers.inactive": "Неактивен",
+  "suppliers.eligible": "Допущен во внутреннюю очередь",
+  "suppliers.not_eligible": "Не допущен во внутреннюю очередь",
+  "suppliers.mappings": "связей",
+  "suppliers.cost": "Указанная себестоимость",
+  "suppliers.sku": "SKU поставщика",
+  "suppliers.game": "Игра",
+  "suppliers.product": "Количество поставщиков",
+  "suppliers.demo_note": "Только просмотр настроек. Страница не связывается с поставщиками и не доставляет игровые кредиты."
 }
