@@ -1,5 +1,6 @@
 import uuid
 
+from app.config import get_settings
 from app.services.telegram_login import (
     challenge_key,
     code_digest,
@@ -36,10 +37,11 @@ def test_expired_or_tampered_session_token_is_rejected():
 
 def test_session_token_expires_at_the_exact_boundary():
     user_id = uuid.uuid4()
-    token = create_session_token(user_id, now=1_700_000_000)
-    settings_expiry = 1_700_000_000 + 86400
-    assert read_session_token(token, now=settings_expiry - 1) == user_id
-    assert read_session_token(token, now=settings_expiry) is None
+    issued_at = 1_700_000_000
+    token = create_session_token(user_id, now=issued_at)
+    expires_at = issued_at + get_settings().session_ttl_seconds
+    assert read_session_token(token, now=expires_at - 1) == user_id
+    assert read_session_token(token, now=expires_at) is None
 
 
 def test_malformed_session_tokens_are_rejected():
