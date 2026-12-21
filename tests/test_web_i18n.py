@@ -91,8 +91,8 @@ def test_storefront_copy_does_not_imply_live_payment(lang, expected_badge):
     assert not re.search(r"\bClick\b", messages["meta.home.description"], flags=re.IGNORECASE)
     assert not re.search(r"\bPayme\b", messages["meta.home.description"], flags=re.IGNORECASE)
     assert "demo" in messages["hero.lead"].lower() or "demo" in messages["hero.trust.pay"].lower() or lang != "en"
-    assert "Click" not in messages["meta.game.description"]
-    assert "Payme" not in messages["meta.game.description"]
-    assert "Click" not in messages["meta.checkout.description"]
-    assert "Payme" not in messages["meta.checkout.description"]
+    assert not re.search(r"\\bClick\\b", messages["meta.game.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\\bPayme\\b", messages["meta.game.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\\bClick\\b", messages["meta.checkout.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\\bPayme\\b", messages["meta.checkout.description"], flags=re.IGNORECASE)
     assert "demo" in messages["checkout.submit"].lower() or lang != "en"
