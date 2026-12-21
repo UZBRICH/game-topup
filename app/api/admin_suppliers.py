@@ -40,8 +40,15 @@ async def build_supplier_readiness(session) -> dict:
             "supplier_sku": mapping.supplier_sku,
             "cost_uzs": int(mapping.cost_uzs),
             "is_active": bool(mapping.is_active),
+            "product_is_active": bool(product.is_active),
+            "game_is_active": bool(game.is_active),
             # This means eligible for the internal queue only, not supplier delivery.
-            "queue_eligible": bool(mapping.is_active and supplier_active.get(supplier_id, False)),
+            "queue_eligible": bool(
+                mapping.is_active
+                and supplier_active.get(supplier_id, False)
+                and product.is_active
+                and game.is_active
+            ),
         })
 
     items = []
