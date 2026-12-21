@@ -1,5 +1,10 @@
+import asyncio
+from types import SimpleNamespace
+
+from fastapi import Response
 from fastapi.testclient import TestClient
 
+from app.api import telegram_login
 from app.main import app
 
 
@@ -73,3 +78,26 @@ def test_configured_test_host_is_accepted():
     with TestClient(app) as client:
         response = client.get("/health", headers={"host": "testserver"})
     assert response.status_code == 200
+
+
+def test_logout_clears_session_cookie_with_secure_attributes(monkeypatch):
+    monkeypatch.setattr(
+        telegram_login,
+        "get_settings",
+        lambda: SimpleNamespace(
+            session_cookie_name="game_topup_session",
+            cookie_secure=True,
+            app_env="production",
+        ),
+    )
+    response = Response()
+    result = asyncio.run(telegram_login.logout(response))
+
+    cookie = response.headers["set-cookie"].lower()
+    assert result == {"authenticated": False}
+    assert "game_topup_session=" in cookie
+    assert "max-age=0" in cookie
+    assert "httponly" in cookie
+    assert "secure" in cookie
+    assert "samesite=lax" in cookie
+    assert "path=/" in cookie
