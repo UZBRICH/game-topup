@@ -117,6 +117,7 @@ def test_support_and_operator_tools_render_in_all_languages(client):
         assert support.status_code == inbox.status_code == prices.status_code == analytics.status_code == news_admin.status_code == 200
         assert "data-support-app" in support.text
         assert "data-support-form" in support.text
+        assert "data-support-error" in support.text
         assert "data-admin-support" in inbox.text
         assert "data-admin-catalog" in prices.text
         assert "data-admin-analytics" in analytics.text
