@@ -81,7 +81,7 @@
   "checkout.contact.hint": "Укажите телефон или email, чтобы мы могли связаться с вами по заказу.",
   "checkout.contact.phone": "Номер телефона",
   "checkout.contact.email": "Email",
-  "checkout.payment.title": "Способ оплаты",
+  "checkout.payment.title": "Режим оформления заказа",
   "pay.demo": "Только демо",
   "pay.demo.desc": "В этой версии оплата не производится.",
 
@@ -128,7 +128,7 @@
   "form.password_mismatch": "Пароли не совпадают.",
   "form.contact": "Введите телефон или email.",
   "form.max": "Не более {max} символов.",
-  "form.payment": "Выберите способ оплаты.",
+  "form.payment": "Выберите демо-режим оформления заказа.",
   "form.package": "Выберите пакет.",
   "footer.tagline": "Пополнение игр для Узбекистана. Цены в сумах.",
   "footer.pay": "Оплата в демо-версии недоступна",
