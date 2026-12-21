@@ -37,3 +37,33 @@ def test_api_responses_are_not_cacheable():
         response = client.get("/api/auth/me")
     assert response.status_code == 200
     assert response.headers["cache-control"] == "private, no-store"
+
+
+def test_api_mutations_reject_sibling_subdomain_origin():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "https://attacker.example.test"},
+        )
+    assert response.status_code == 403
+
+
+def test_api_mutations_reject_opaque_null_origin():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "null"},
+        )
+    assert response.status_code == 403
+
+
+def test_api_mutations_reject_same_site_but_cross_origin_fetch_metadata():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/auth/logout",
+            headers={
+                "Origin": "https://attacker.example",
+                "Sec-Fetch-Site": "same-site",
+            },
+        )
+    assert response.status_code == 403
