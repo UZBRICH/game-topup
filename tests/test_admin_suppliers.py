@@ -73,3 +73,20 @@ def test_supplier_readiness_endpoint_rejects_anonymous_visitors():
     with TestClient(app) as client:
         response = client.get("/api/admin/suppliers/readiness")
     assert response.status_code == 401
+
+
+def test_supplier_readiness_operator_page_is_localized_and_uses_safe_rendering():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    with TestClient(app) as client:
+        for language in ("uz", "ru", "en"):
+            response = client.get(f"/{language}/admin/suppliers")
+            assert response.status_code == 200
+            assert 'data-admin-suppliers' in response.text
+            assert 'data-suppliers-refresh' in response.text
+        script = client.get("/static/js/admin-suppliers.js").text
+
+    assert "textContent" in script
+    assert "innerHTML" not in script
+    assert "/api/admin/suppliers/readiness" in script
