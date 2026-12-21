@@ -28,6 +28,7 @@ async def build_supplier_readiness(session) -> dict:
         .join(Game, Game.id == Product.game_id)
         .order_by(SupplierProduct.supplier_id, Game.slug, Product.name, SupplierProduct.supplier_sku)
     )
+    supplier_active = {str(supplier.id): bool(supplier.is_active) for supplier in suppliers}
     mappings_by_supplier: dict[str, list[dict]] = {}
     for mapping, product, game in mappings_result.all():
         supplier_id = str(mapping.supplier_id)
@@ -40,7 +41,7 @@ async def build_supplier_readiness(session) -> dict:
             "cost_uzs": int(mapping.cost_uzs),
             "is_active": bool(mapping.is_active),
             # This means eligible for the internal queue only, not supplier delivery.
-            "queue_eligible": bool(mapping.is_active),
+            "queue_eligible": bool(mapping.is_active and supplier_active.get(supplier_id, False)),
         })
 
     items = []
