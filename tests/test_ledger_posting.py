@@ -4,17 +4,16 @@ import pytest
 from sqlalchemy import select
 
 from app.core.errors import DomainError
-from app.database import SessionLocal
 from app.models.entities import LedgerEntry
 from app.services.ledger.posting import post_transaction
 
 
 @pytest.mark.asyncio
-async def test_ledger_posting_is_idempotent_for_identical_retry() -> None:
+async def test_ledger_posting_is_idempotent_for_identical_retry(isolated_session_factory) -> None:
     reference_id = uuid.uuid4()
     key = f"test-capture:{uuid.uuid4()}"
 
-    async with SessionLocal() as session:
+    async with isolated_session_factory() as session:
         async with session.begin():
             first_id = await post_transaction(
                 session,
@@ -46,11 +45,11 @@ async def test_ledger_posting_is_idempotent_for_identical_retry() -> None:
 
 
 @pytest.mark.asyncio
-async def test_ledger_rejects_idempotency_key_reuse_with_different_amount() -> None:
+async def test_ledger_rejects_idempotency_key_reuse_with_different_amount(isolated_session_factory) -> None:
     reference_id = uuid.uuid4()
     key = f"test-conflict:{uuid.uuid4()}"
 
-    async with SessionLocal() as session:
+    async with isolated_session_factory() as session:
         async with session.begin():
             await post_transaction(
                 session,
@@ -76,8 +75,8 @@ async def test_ledger_rejects_idempotency_key_reuse_with_different_amount() -> N
 
 
 @pytest.mark.asyncio
-async def test_ledger_rejects_non_positive_amount() -> None:
-    async with SessionLocal() as session:
+async def test_ledger_rejects_non_positive_amount(isolated_session_factory) -> None:
+    async with isolated_session_factory() as session:
         with pytest.raises(DomainError) as error:
             await post_transaction(
                 session,
