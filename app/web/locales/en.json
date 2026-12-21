@@ -81,7 +81,7 @@
   "checkout.contact.hint": "Enter a phone number or an email so we can reach you about this order.",
   "checkout.contact.phone": "Phone number",
   "checkout.contact.email": "Email",
-  "checkout.payment.title": "Demo checkout", 
+  "checkout.payment.title": "Demo checkout",
   "pay.demo": "Demo only",
   "pay.demo.desc": "No payment will be processed in this preview.",
 
