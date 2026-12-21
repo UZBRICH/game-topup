@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Standoff 2 preview</title>
+  <desc id="desc">Original dark tactical-inspired preview artwork with a geometric target emblem and Standoff 2 lettering.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#18212b"/>
+      <stop offset="1" stop-color="#090d13"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5c84c"/>
+      <stop offset="1" stop-color="#e77732"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/>
+  <path d="M0 280 210 70h80L80 360H0zm420-280h78L230 360h-78z" fill="#ffffff" opacity=".035"/>
+  <circle cx="320" cy="132" r="66" fill="none" stroke="url(#accent)" stroke-width="10"/>
+  <circle cx="320" cy="132" r="36" fill="none" stroke="#f5c84c" stroke-width="7"/>
+  <path d="M320 44v48m0 80v48m-88-88h48m80 0h48" stroke="#f5c84c" stroke-width="7" stroke-linecap="round"/>
+  <path d="m302 114 18-18 18 18-18 18z" fill="#f5c84c"/>
+  <text x="320" y="270" text-anchor="middle" fill="#f8fafc" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="800" letter-spacing="3">STANDOFF 2</text>
+  <text x="320" y="310" text-anchor="middle" fill="#a8b3c1" font-family="Arial, Helvetica, sans-serif" font-size="16" letter-spacing="5">PREVIEW CATALOG</text>
+</svg>
