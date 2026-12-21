@@ -21,7 +21,7 @@ export function initAdminSuppliers() {
     metrics.replaceChildren(
       metric(root.dataset.mappings, data.suppliers.reduce((sum, supplier) => sum + supplier.mapping_count, 0)),
       metric(root.dataset.active, data.active_supplier_count),
-      metric(root.dataset.product, data.supplier_count),
+      metric(root.dataset.supplierCount, data.supplier_count),
     );
     list.replaceChildren();
     if (!data.suppliers.length) {
