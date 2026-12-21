@@ -63,14 +63,14 @@ async def create_paid_order(session, *, status: str = "paid"):
     )
     session.add(mapping)
     await session.flush()
-    return order, item, supplier, mapping
+    return order, item, supplier
 
 
 @pytest.mark.asyncio
 async def test_queue_requires_order_to_be_paid(isolated_session_factory):
     async with isolated_session_factory() as session:
         async with session.begin():
-            order, _, _, _ = await create_paid_order(session, status="awaiting_payment")
+            order, _, _ = await create_paid_order(session, status="awaiting_payment")
             with pytest.raises(DomainError) as error:
                 await queue_paid_order_fulfillments(session, order_id=order.id)
             assert error.value.code == "order_not_paid"
@@ -82,7 +82,7 @@ async def test_queue_creates_one_row_per_item_and_moves_order_to_processing(
 ):
     async with isolated_session_factory() as session:
         async with session.begin():
-            order, item, supplier, _ = await create_paid_order(session)
+            order, item, supplier = await create_paid_order(session)
             first = await queue_paid_order_fulfillments(session, order_id=order.id)
             second = await queue_paid_order_fulfillments(session, order_id=order.id)
 
@@ -102,7 +102,7 @@ async def test_queue_creates_one_row_per_item_and_moves_order_to_processing(
 async def test_queue_refuses_item_without_supplier_sku(isolated_session_factory):
     async with isolated_session_factory() as session:
         async with session.begin():
-            order, item, _, _ = await create_paid_order(session)
+            order, item, _ = await create_paid_order(session)
             item.supplier_sku_snapshot = None
 
             with pytest.raises(DomainError) as error:
@@ -121,10 +121,54 @@ async def test_queue_refuses_when_no_active_supplier_mapping_exists(
 ):
     async with isolated_session_factory() as session:
         async with session.begin():
-            order, _, _, mapping = await create_paid_order(session)
+            order, _, supplier = await create_paid_order(session)
+            mapping = await session.scalar(
+                select(SupplierProduct).where(
+                    SupplierProduct.supplier_id == supplier.id
+                )
+            )
             mapping.is_active = False
 
             with pytest.raises(DomainError) as error:
                 await queue_paid_order_fulfillments(session, order_id=order.id)
 
             assert error.value.code == "active_supplier_unavailable"
+
+
+@pytest.mark.asyncio
+async def test_queue_validates_all_items_before_creating_any_fulfillment(
+    isolated_session_factory,
+):
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            order, first_item, _ = await create_paid_order(session)
+            first_product = await session.get(Product, first_item.product_id)
+            second_product = Product(
+                game_id=first_product.game_id,
+                sku=f"second-sku-{uuid.uuid4()}",
+                name="Unmapped package",
+                price_uzs=5_000,
+                is_active=True,
+            )
+            session.add(second_product)
+            await session.flush()
+            session.add(
+                OrderItem(
+                    order_id=order.id,
+                    product_id=second_product.id,
+                    product_name_snapshot=second_product.name,
+                    unit_price_uzs=5_000,
+                    quantity=1,
+                    supplier_sku_snapshot="NO-MAPPING",
+                )
+            )
+            await session.flush()
+
+            with pytest.raises(DomainError) as error:
+                await queue_paid_order_fulfillments(session, order_id=order.id)
+
+            assert error.value.code == "active_supplier_unavailable"
+            assert order.status == "paid"
+            assert await session.scalar(
+                select(Fulfillment).where(Fulfillment.order_item_id == first_item.id)
+            ) is None

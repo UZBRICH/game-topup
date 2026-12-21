@@ -55,11 +55,11 @@ async def queue_paid_order_fulfillments(
             "order_has_no_items", "Order has no items to fulfill", status_code=409
         )
 
-    queued: list[Fulfillment] = []
+    # Validate the entire order before adding any new rows. If a later item has
+    # no approved mapping, callers cannot accidentally commit a partial queue
+    # merely because they caught the domain error inside their transaction.
+    planned: list[tuple[OrderItem, Fulfillment | None, SupplierProduct | None]] = []
     for item in items:
-        request_key = (
-            f"fulfillment:order:{order.id}:item:{item.id}:attempt:1"
-        )
         existing = await session.scalar(
             select(Fulfillment).where(
                 Fulfillment.order_item_id == item.id,
@@ -67,7 +67,7 @@ async def queue_paid_order_fulfillments(
             )
         )
         if existing is not None:
-            queued.append(existing)
+            planned.append((item, existing, None))
             continue
 
         if not item.supplier_sku_snapshot:
@@ -95,7 +95,16 @@ async def queue_paid_order_fulfillments(
                 "No active approved supplier mapping exists for this item",
                 status_code=409,
             )
+        planned.append((item, None, supplier_product))
 
+    queued: list[Fulfillment] = []
+    for item, existing, supplier_product in planned:
+        if existing is not None:
+            queued.append(existing)
+            continue
+
+        assert supplier_product is not None
+        request_key = f"fulfillment:order:{order.id}:item:{item.id}:attempt:1"
         fulfillment = Fulfillment(
             order_item_id=item.id,
             supplier_id=supplier_product.supplier_id,
