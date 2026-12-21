@@ -94,3 +94,32 @@ async def test_payment_attempt_cannot_be_created_for_another_users_order(isolate
                 )
 
             assert error.value.code == "order_not_found"
+
+
+
+@pytest.mark.asyncio
+async def test_idempotent_retry_returns_original_attempt_after_order_progresses(
+    isolated_session_factory,
+) -> None:
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            user, order = await create_test_order(session)
+            key = f"completed-retry:{uuid.uuid4()}"
+            original = await create_payment_attempt(
+                session,
+                user_id=user.id,
+                order_id=order.id,
+                provider="click",
+                idempotency_key=key,
+            )
+            order.status = "paid"
+
+            retry = await create_payment_attempt(
+                session,
+                user_id=user.id,
+                order_id=order.id,
+                provider="click",
+                idempotency_key=key,
+            )
+
+            assert retry.id == original.id
