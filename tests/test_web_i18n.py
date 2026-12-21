@@ -73,3 +73,26 @@ def test_javascript_formatter_matches_python():
     ).stdout
     expected = [format_uzs(n, "en").replace("UZS", "U") for n in (500, 45000, 1250000, 999999999)]
     assert json.loads(output) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected_badge"),
+    [
+        ("uz", "Faqat demo rejim"),
+        ("ru", "Только демо-режим"),
+        ("en", "Demo mode only"),
+    ],
+)
+def test_storefront_copy_does_not_imply_live_payment(lang, expected_badge):
+    messages = load_messages(lang)
+    assert messages["hero.trust.pay"] == expected_badge
+    assert not re.search(r"\bClick\b", messages["hero.lead"], flags=re.IGNORECASE)
+    assert not re.search(r"\bPayme\b", messages["hero.lead"], flags=re.IGNORECASE)
+    assert not re.search(r"\bClick\b", messages["meta.home.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\bPayme\b", messages["meta.home.description"], flags=re.IGNORECASE)
+    assert "demo" in messages["hero.lead"].lower() or "demo" in messages["hero.trust.pay"].lower() or lang != "en"
+    assert not re.search(r"\bClick\b", messages["meta.game.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\bPayme\b", messages["meta.game.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\bClick\b", messages["meta.checkout.description"], flags=re.IGNORECASE)
+    assert not re.search(r"\bPayme\b", messages["meta.checkout.description"], flags=re.IGNORECASE)
+    assert "demo" in messages["checkout.submit"].lower() or lang != "en"

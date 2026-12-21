@@ -23,8 +23,7 @@
       <p class="text-sm text-muted">{{ t('checkout.demo.payment_note') }}</p>
       <legend class="section-title">{{ t('checkout.payment.title') }}</legend>
       <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ t('checkout.payment.title') }}">
-        {{ choice("payment", "click", t('pay.click'), t('pay.click.desc')) }}
-        {{ choice("payment", "payme", t('pay.payme'), t('pay.payme.desc')) }}
+        {{ choice("payment", "demo", t('pay.demo'), t('pay.demo.desc')) }}
       </div>
       <p class="field-error" data-payment-error hidden></p>
     </fieldset>

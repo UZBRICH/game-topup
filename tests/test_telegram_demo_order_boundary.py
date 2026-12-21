@@ -36,7 +36,11 @@ def test_miniapp_rejects_real_payment_methods_before_order_creation(monkeypatch)
                     },
                 )
                 assert response.status_code == 422
-                assert "only supports demo orders" in response.json()["detail"]
+                assert any(
+                    item.get("loc") == ["body", "payment_method"]
+                    and "demo" in item.get("msg", "").lower()
+                    for item in response.json()["detail"]
+                )
                 assert response.headers["cache-control"] == "private, no-store"
         assert called is False
     finally:

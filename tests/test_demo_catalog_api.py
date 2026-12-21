@@ -26,6 +26,7 @@ def test_public_demo_catalog_uses_current_server_managed_prices(monkeypatch):
         {"id": "pubg-60", "name": "60 UC", "price_uzs": 19999}
     ]
     assert any(game["slug"] == "clash-of-clans" and game["packages"] == [] for game in payload["games"])
+    assert any(game["slug"] == "standoff-2" and game["packages"] == [] for game in payload["games"])
 
 
 def test_miniapp_loads_catalog_from_dynamic_demo_endpoint():

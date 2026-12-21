@@ -56,6 +56,7 @@ def test_package_names_are_escaped(client, sample_packages):
         ("brawl-stars", ["player_tag"]),
         ("clash-of-clans", []),
         ("telegram", []),
+        ("standoff-2", []),
     ],
 )
 def test_game_account_fields(client, slug, expected):
@@ -67,13 +68,15 @@ def test_game_account_fields(client, slug, expected):
 def test_new_catalog_entries_are_preview_only(client):
     clash = client.get("/en/games/clash-of-clans").text
     telegram = client.get("/en/games/telegram").text
+    standoff = client.get("/en/games/standoff-2").text
     assert "Packages are not available yet" in clash
     assert "Packages are not available yet" in telegram
+    assert "Packages are not available yet" in standoff
     assert 'id="acct-username"' not in telegram
 
 
 def test_preview_only_entries_do_not_render_account_inputs(client):
-    for slug in ("clash-of-clans", "telegram"):
+    for slug in ("clash-of-clans", "telegram", "standoff-2"):
         html = client.get(f"/en/games/{slug}").text
         assert 'id="acct-' not in html
         assert 'data-continue disabled' in html
@@ -97,9 +100,9 @@ def test_requested_game_covers_are_rendered_in_website_and_miniapp(client):
 
 def test_checkout_offers_demo_payment_choices_without_starting_payment(client):
     html = client.get("/en/checkout").text
-    assert sorted(re.findall(r'name="payment" value="(\w+)"', html)) == ["click", "payme"]
+    assert re.findall(r'name="payment" value="(\w+)"', html) == ["demo"]
     assert "<form" in html and not re.search(r"<form[^>]*\saction=", html)
-    assert "Choosing Click or Payme does not start a payment" in html
+    assert "Selecting demo mode does not start a payment" in html
     assert "data-status-title" in html and "data-order-number" in html
 
 
