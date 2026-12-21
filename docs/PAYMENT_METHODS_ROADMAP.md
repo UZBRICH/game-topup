@@ -12,41 +12,31 @@ Keep all real-money operations disabled while the project is in demo mode.
 | --- | --- | --- |
 | Click | Pay an order online | Planned; no merchant integration |
 | Payme | Pay an order online | Planned; no merchant integration |
-| Paynet cash terminals | Pay cash at a physical terminal using a reference, or potentially deposit cash into a customer balance | Future investigation; no integration |
-| Additional methods | Provider-specific checkout or cash-in flow | Add through the same server-side payment boundary |
+| Paynet cash terminals | Pay a specific order at an approved terminal | Future investigation; no integration |
+| Customer wallet deposits | Deposit cash/card funds for later spending | Deferred pending separate legal, accounting and provider review |
 
-## Paynet: two possible product flows
-
-The phrase “fill up balance with cash” can mean two different things. Keep these flows separate in the design:
+## Paynet: distinguish the product flows
 
 ### A. Pay for a particular order at a terminal
 
-1. Customer creates an order and selects Paynet.
+1. Customer creates an order and selects an approved Paynet flow.
 2. The server creates a pending payment and obtains a provider-approved payment reference/invoice.
-3. The customer enters the required reference at an eligible terminal and pays cash.
-4. The provider sends an authenticated server-to-server confirmation, or the platform verifies the transaction through an official status/reconciliation endpoint.
-5. The server validates provider identity, reference, expected amount, currency, and current payment state.
-6. An idempotent state transition records the payment. Only then may the order proceed to fulfilment in a future production release.
+3. Customer pays against that reference using the provider's documented channel.
+4. The platform receives an authenticated server-to-server confirmation or independently verifies status using the official provider API.
+5. The server validates provider identity, merchant, reference, expected amount, currency and current payment state.
+6. An idempotent database transaction records the capture and balanced ledger posting. Only then may the order proceed to a separately authorized fulfillment workflow.
 
-A browser return page or customer-uploaded receipt must never count as payment confirmation.
+A browser return page, customer-uploaded receipt or customer message must never count as payment confirmation.
 
-### B. Deposit cash into a customer balance
+### B. Deposit funds into a reusable customer balance
 
-1. Customer requests a balance deposit amount.
-2. The server creates a pending wallet-funding transaction and a unique provider reference.
-3. Customer pays cash at a terminal.
-4. The server independently verifies the provider confirmation and reconciles it.
-5. A balanced, immutable ledger posting credits the customer's account exactly once.
-6. The customer can later use that ledger-backed balance to pay for an order.
-
-This requires a real wallet liability model, double-entry ledger controls, deposit limits, reversals/refunds, account ownership rules, reconciliation and clear customer terms. The current demo wallet is not reusable as a real-money wallet simply by changing its displayed balance.
+This is a separate product, not a shortcut for paying orders. It would require provider and legal approval for stored customer funds, a wallet liability account, double-entry ledger controls, deposit limits, reversals/refunds, account ownership rules, reconciliation and clear customer terms. The current demo wallet is not a real-money wallet.
 
 ## Architecture principles
 
 - Keep the storefront independent from provider-specific APIs.
-- Use a server-side payment service boundary with provider adapters (for example, Click, Payme and a future Paynet adapter).
-- Store provider transaction identifiers and internal payment references with unique constraints.
-- Create payment intents on the server using server-calculated order totals; never trust a price sent by the browser.
+- Use a server-side payment service boundary with provider adapters.
+- Create payment attempts on the server using server-calculated order totals; never trust a price sent by the browser.
 - Verify callbacks using the provider's official signature/authentication mechanism and documented source requirements.
 - Make callbacks idempotent and safe against duplicates, retries, delays and out-of-order delivery.
 - Match provider, merchant account, payment reference, amount and currency before accepting a success event.
@@ -58,14 +48,7 @@ This requires a real wallet liability model, double-entry ledger controls, depos
 
 ## Required before implementing a real provider
 
-- Authorized merchant onboarding and provider approval.
-- Current official integration documentation for the exact merchant product and flow.
-- Sandbox credentials, callback requirements, signature rules, test cards/references and status-query behavior.
-- Confirmation whether the provider supports direct order payments, account deposits, or both.
-- Settlement timing, fees, refund/reversal rules, terminal availability and support escalation details.
-- A reviewed operational and legal setup handled by an authorized adult/business representative.
-
-Do not invent endpoints, signature algorithms, terminal workflows or credentials. Implement only what the provider's official documentation specifies.
+See [Phase 2 provider and merchant readiness](PHASE_2_PROVIDER_READINESS.md) for current official provider documentation and the go-live checklist. The authorized adult/business representative must confirm provider eligibility, merchant contract, business settlement account, fiscalization, refunds and other operating requirements.
 
 ## Safe demo treatment
 

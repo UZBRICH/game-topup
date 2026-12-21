@@ -122,12 +122,16 @@ class Payment(UUIDPrimaryKey, TimestampMixin, Base):
     __tablename__ = "payments"
     __table_args__ = (
         UniqueConstraint("provider", "provider_txn_id"),
+        UniqueConstraint(
+            "order_id", "idempotency_key", name="uq_payments_order_id_idempotency_key"
+        ),
         CheckConstraint("amount_uzs >= 0", name="amount_nonnegative"),
     )
 
     order_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("orders.id"))
     provider: Mapped[str] = mapped_column(String(40))
     provider_txn_id: Mapped[str | None] = mapped_column(String(160))
+    idempotency_key: Mapped[str | None] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(40), default="pending")
     amount_uzs: Mapped[int] = mapped_column(BigInteger)
 
@@ -157,11 +161,27 @@ class Refund(UUIDPrimaryKey, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(32), default="pending")
 
 
+class LedgerTransaction(UUIDPrimaryKey, Base):
+    """Idempotency anchor for one immutable, balanced ledger transaction."""
+
+    __tablename__ = "ledger_transactions"
+    __table_args__ = (UniqueConstraint("idempotency_key"),)
+
+    idempotency_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    ref_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    ref_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+
 class LedgerEntry(UUIDPrimaryKey, Base):
     __tablename__ = "ledger_entries"
     __table_args__ = (CheckConstraint("amount_uzs > 0", name="amount_positive"),)
 
-    txn_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    txn_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ledger_transactions.id", ondelete="RESTRICT"), index=True
+    )
     account: Mapped[str] = mapped_column(String(60))
     direction: Mapped[str] = mapped_column(String(6))
     amount_uzs: Mapped[int] = mapped_column(BigInteger)
