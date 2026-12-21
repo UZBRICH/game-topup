@@ -16,6 +16,7 @@
   <p class="font-semibold">{{ t('support.login_required') }}</p>
   <a class="btn btn-primary" href="/{{ lang }}/account/login">{{ t('account.login') }}</a>
  </div>
+ <p data-support-error hidden class="rounded-xl border border-line p-4 text-sm" role="status" aria-live="polite"></p>
  <div data-support-member hidden class="space-y-6">
   <form class="rounded-2xl border border-line bg-surface p-5 space-y-4" data-support-form>
    <h2 class="section-title">{{ t('support.new_ticket') }}</h2>
